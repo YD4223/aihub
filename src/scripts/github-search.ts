@@ -75,7 +75,7 @@ const PER_PAGE = 100
 // 三个都是标量/单层 connection，开销可控。
 // 不要在这里加 owner 的 followers/repositories —— 那要对每个 repo 展开 owner
 // 子查询，实测直接把 search 撞上 "Resource limits for this query exceeded"（第 2/5 组失败）。
-const GQL_FIELDS = "name description url homepageUrl createdAt stargazerCount forkCount diskUsage watchers{totalCount} repositoryTopics(first:5){nodes{topic{name}}} owner{login}"
+const GQL_FIELDS = "name description url homepageUrl createdAt stargazerCount forkCount diskUsage watchers{totalCount} licenseInfo{spdxId} primaryLanguage{name} repositoryTopics(first:5){nodes{topic{name}}} owner{login}"
 const GQL_QUERY = "query($searchQuery:String!){search(query:$searchQuery,type:REPOSITORY,first:" + PER_PAGE + "){nodes{...on Repository{" + GQL_FIELDS + "}}}}"
 
 interface GitHubTool {
@@ -89,6 +89,10 @@ interface GitHubTool {
   watchers?: number
   /** 仓库体量（KB）。刷星农场的代码只有几十到几百 KB，却挂着几百颗星 */
   sizeKB?: number
+  /** SPDX 许可证 ID。农场多为 NONE / NOASSERTION（批量生成不会选协议） */
+  license?: string
+  /** 主语言。盗版/农场页面常以 HTML 伪装（营销页而非代码） */
+  language?: string
   publishedAt: string
   source: string
   sourceUrl: string
@@ -101,6 +105,8 @@ function pickRepoMeta(repo: any) {
     forks: repo.forkCount ?? 0,
     watchers: repo.watchers?.totalCount ?? 0,
     sizeKB: repo.diskUsage ?? 0,
+    license: repo.licenseInfo?.spdxId ?? 'NONE',
+    language: repo.primaryLanguage?.name ?? '',
   }
 }
 
@@ -165,6 +171,8 @@ async function searchGitHubTools(): Promise<GitHubTool[]> {
           source: `github-${i}`,
           sourceUrl: repo.url,
           tags,
+          // 完整 topic 列表给过滤器用（tags 只保留前 3 个做展示，会漏掉盗版的营销后缀）
+          topicsAll: topics.join(','),
           isOpenSource: true,
         })
         newCount++
@@ -225,6 +233,7 @@ async function searchPopularGitHubTools(): Promise<GitHubTool[]> {
           source: `hot-${i}`,
           sourceUrl: repo.url,
           tags,
+          topicsAll: topics.join(','),
           isOpenSource: true,
         })
         newCount++

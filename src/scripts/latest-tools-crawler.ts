@@ -347,8 +347,33 @@ function dropSeoFarms<T extends { name?: string; githubUrl?: string; shortDesc?:
  * 注意：`crack` 单独不能判——计算机视觉里 crack 指「裂缝检测」（concrete-crack-detection
  * 是真实项目）。所以必须跟 version/download/free/年份 这类变现词组合。
  */
-function dropPiracy<T extends { name?: string; shortDesc?: string; description?: string; tags?: string }>(tools: T[]): T[] {
+function dropPiracy<T extends { name?: string; shortDesc?: string; description?: string; tags?: string; topicsAll?: string }>(tools: T[]): T[] {
   const textOf = (t: T) => `${t.name || ''} ${t.tags || ''} ${t.shortDesc || ''} ${t.description || ''}`
+
+  /**
+   * topics 变现后缀堆砌：盗版分发的固定动作，把同一个名字换 4~6 种营销词全贴一遍。
+   * 实例（2026-11-25 批次）：
+   *   play-ht-pro-2026 → play-ht-pro-2026-download / -free / -installer / -setup / -windows
+   *   matlab-r2024b     → matlab-r2024b-free / -installer / -setup
+   * 真项目不会这么贴标签。注意**不能**把 windows-10 / windows-11 算进营销词——
+   * 真实 Windows 桌面应用普遍带这两个 tag，会大批误杀。
+   *
+   * 注意 `tags` 在两条链路里格式不同：爬虫传来的 `topicsAll` 是逗号分隔，
+   * 从库里读出来的是 JSON 数组字符串。两种都要能解析，否则规则正好在线上失效。
+   */
+  const MARKETING_SUFFIX = /[-_](free|download|installer|setup|cracked?|nulled|full-version|alternative|no-limits)$/i
+  const parseTagList = (raw: string | undefined): string[] => {
+    if (!raw) return []
+    try {
+      const arr = JSON.parse(raw)
+      if (Array.isArray(arr)) return arr.filter((x: any) => typeof x === 'string')
+    } catch {
+      /* 不是 JSON，按逗号分隔处理 */
+    }
+    return raw.split(',').map(s => s.trim()).filter(Boolean)
+  }
+  const countMarketingTags = (raw: string | undefined): number =>
+    parseTagList(raw).filter(x => MARKETING_SUFFIX.test(x)).length
 
   const RULES: Array<[RegExp, string]> = [
     // 破解版/注册机/激活器（必须带变现词，避免误杀「裂缝检测」类项目）
@@ -374,6 +399,9 @@ function dropPiracy<T extends { name?: string; shortDesc?: string; description?:
       /\b(cheat|hack|aimbot|triggerbot|rage[-_ ]?bot|esp[-_ ]?wallhack)\b/i.test(all)
     if (isGameCheat || hasCheatTool) { spam.add(t); console.log(`   跳过(作弊工具): ${t.name}`); continue }
     if (PIRACY_NAME_RE.test(t.name || '')) { spam.add(t); console.log(`   跳过(商业软件盗版包): ${t.name}`); continue }
+    // topics 里堆了 3 个以上变现后缀 → 盗版分发的固定动作
+    // 优先看 topicsAll（完整的 5 个 topic），tags 只有前 3 个会漏
+    if (countMarketingTags(t.topicsAll || t.tags) >= 3) { spam.add(t); console.log(`   跳过(盗版topics收割): ${t.name}`); continue }
     for (const [re, label] of RULES) {
       if (re.test(all)) { spam.add(t); console.log(`   跳过(${label}): ${t.name}`); break }
     }
@@ -397,7 +425,7 @@ function dropPiracy<T extends { name?: string; shortDesc?: string; description?:
  * connection，会直接把 search 查询撞上复杂度上限（实测第 2/5 组报
  * Resource limits exceeded），得不偿失。
  */
-function dropStarFarms<T extends { name?: string; stars?: number; forks?: number; watchers?: number; sizeKB?: number }>(tools: T[]): T[] {
+function dropStarFarms<T extends { name?: string; stars?: number; forks?: number; watchers?: number; sizeKB?: number; websiteUrl?: string; license?: string; language?: string }>(tools: T[]): T[] {
   const spam = new Set<T>()
   for (const t of tools) {
     const stars = t.stars || 0
@@ -406,12 +434,32 @@ function dropStarFarms<T extends { name?: string; stars?: number; forks?: number
     // 缺字段的旧调用方（手工导入）不拿缺失当证据
     if (t.sizeKB === undefined) continue
     // 有真实代码体量的项目放过：刷星归刷星，内容本身对导航站有价值。
-    // 门槛定 200KB —— 实测 270KB 的 VibeCodingAssistant（Codex/Claude Code
-    // 交叉审计工具，479★/0fork/0watch）功能真实，只是星被刷过，不该删；
+    // 门槛定 200KB —— 实测 270KB 的 VibeCodingAssistant（GPL-3.0 / TypeScript /
+    // 首页留空，479★/0fork/0watch）功能真实，只是星被刷过，不该删。
     // 200KB 以下的空壳才是批量生成的农场（实测垃圾样本 111~159KB）。
-    if (t.sizeKB >= 200) continue
+    //
+    // 但 2026-11-25 出现新变种：盗版分发把包装做到 240~330KB，正好卡在 200KB 门槛外。
+    // 它们的硬指纹是 **github.io 落地页**（真项目即便刷星也不会用 GitHub Pages 卖软件）：
+    //   play-ht-pro-2026    290KB  shashanks44.github.io/play-ht-pro-2026/
+    //   putty               256KB  ruslanxue.github.io/putty/      （Rust + NOASSERTION 伪装）
+    //   matlab-r2024b       271KB  volkannowak.github.io/matlab-r2024b/
+    // 真项目对照组 VibeCodingAssistant：首页为空、GPL-3.0，不会被误判。
+    //
+    // 另一条新指纹：**没有许可证**。批量生成的空壳不会去选协议，licenseInfo 是 NONE。
+    // 实测 163★ 那一批（crypto-accumulation-scanner / echomind-voice-assistant /
+    // interview-copilot，281~326KB）全是 NONE；而真项目对照组都有明确协议：
+    //   VibeCodingAssistant 270KB GPL-3.0、EvalForge 380KB MIT —— 都安全放过。
+    //
+    // 第三条：**主语言是 HTML**。卖家把页面做成 HTML 营销页（不是真正编译的代码），
+    // 即便选了 MIT 也藏不住。真项目对照组是 Python / TypeScript。
+    const isGhPages = /\.github\.io(\/|$)/i.test(t.websiteUrl || '')
+    const noLicense = !t.license || t.license === 'NONE' || t.license === 'NOASSERTION'
+    const isHtmlShell = (t.language || '').toUpperCase() === 'HTML' && t.sizeKB < 550
+    const isFarm = t.sizeKB < 200 || (isGhPages && t.sizeKB < 400) || (noLicense && t.sizeKB < 400) || isHtmlShell
+    if (!isFarm) continue
     spam.add(t)
-    console.log(`   跳过(刷星 ${stars}★/0fork/0watch/${t.sizeKB}KB): ${t.name}`)
+    const why = t.sizeKB < 200 ? '' : isGhPages ? '/gh-pages' : noLicense ? '/无协议' : '/HTML壳'
+    console.log(`   跳过(刷星 ${stars}★/0fork/0watch/${t.sizeKB}KB${why}): ${t.name}`)
   }
   if (spam.size > 0) console.log(`🧹 过滤刷星农场: ${spam.size} 条`)
   return tools.filter(t => !spam.has(t))
