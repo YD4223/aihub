@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import { verifyCode } from '@/lib/email'
+import { findBannedIdentity } from '@/lib/banned'
 
 // 写入验证码日志
 async function logVerification(params: {
@@ -46,6 +47,13 @@ export async function POST(request: NextRequest) {
     // 邮箱格式校验（仅支持QQ邮箱）
     if (!email.endsWith('@qq.com')) {
       return NextResponse.json({ error: '目前仅支持QQ邮箱注册' }, { status: 400 })
+    }
+
+    // 永久封禁邮箱黑名单：账号被删除后仍禁止重新注册
+    const bannedIdentity = await findBannedIdentity({ email })
+    if (bannedIdentity) {
+      await logVerification({ email, ipAddress, userAgent, success: false, reason: '邮箱已永久封禁，禁止注册' })
+      return NextResponse.json({ error: '该邮箱已被永久封禁，无法注册' }, { status: 403 })
     }
 
     // 校验验证码

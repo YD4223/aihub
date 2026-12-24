@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { 
-  Users, Search, RefreshCw, Loader2, Ban, Unlock, Shield,
+  Users, Search, RefreshCw, Loader2, Ban, Unlock, Shield, Trash2,
   ChevronLeft, ChevronRight, Clock, User, MapPin, Link as LinkIcon,
   Calendar, X
 } from 'lucide-react'
@@ -159,6 +159,28 @@ export default function AdminUsersPage() {
     } catch (err) {
       console.error('解封失败:', err)
       alert('解封失败：网络错误，请重试')
+    }
+  }
+
+  const handleDeleteUser = async (user: User) => {
+    if (user.status !== 'banned' || user.bannedUntil) return
+    if (!confirm(
+      `确定永久删除用户「${user.username}」吗？\n\n` +
+      `将删除该账号及其全部分享、评论、收藏、通知等数据，且不可恢复。\n` +
+      `邮箱 ${user.email || '（无）'} 会保留在永久封禁名单中，之后无法再用该邮箱或绑定的 GitHub 账号重新注册。`
+    )) return
+
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, { method: 'DELETE' })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        loadUsers(page)
+      } else {
+        alert(data.error || `删除失败（${res.status}）`)
+      }
+    } catch (err) {
+      console.error('删除用户失败:', err)
+      alert('删除失败：网络错误，请重试')
     }
   }
 
@@ -357,13 +379,25 @@ export default function AdminUsersPage() {
                       </button>
                       {user.role !== 'ADMIN' && (
                         user.status === 'banned' ? (
-                          <button
-                            onClick={() => handleUnban(user.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-600 bg-green-50 hover:bg-green-100 rounded-lg"
-                          >
-                            <Unlock className="w-4 h-4" />
-                            解封
-                          </button>
+                          <>
+                            <button
+                              onClick={() => handleUnban(user.id)}
+                              className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-600 bg-green-50 hover:bg-green-100 rounded-lg"
+                            >
+                              <Unlock className="w-4 h-4" />
+                              解封
+                            </button>
+                            {!user.bannedUntil && (
+                              <button
+                                onClick={() => handleDeleteUser(user)}
+                                className="flex items-center gap-1 px-3 py-1.5 text-sm text-white bg-red-600 hover:bg-red-700 rounded-lg"
+                                title="永久删除该用户及其全部数据"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                删除
+                              </button>
+                            )}
+                          </>
                         ) : (
                           <button
                             onClick={() => { setBanError(''); setShowBanModal(user.id) }}
@@ -601,12 +635,23 @@ export default function AdminUsersPage() {
                 关闭
               </button>
               {showDetailModal.role === 'ADMIN' ? null : showDetailModal.status === 'banned' ? (
-                <button
-                  onClick={() => { setShowDetailModal(null); handleUnban(showDetailModal.id) }}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700"
-                >
-                  解封用户
-                </button>
+                <>
+                  {!showDetailModal.bannedUntil && (
+                    <button
+                      onClick={() => { const target = showDetailModal; setShowDetailModal(null); handleDeleteUser(target) }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-red-700 text-white rounded-lg text-sm font-medium hover:bg-red-800"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      删除用户
+                    </button>
+                  )}
+                  <button
+                    onClick={() => { setShowDetailModal(null); handleUnban(showDetailModal.id) }}
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700"
+                  >
+                    解封用户
+                  </button>
+                </>
               ) : (
                 <button
                   onClick={() => { setShowDetailModal(null); setBanError(''); setShowBanModal(showDetailModal.id) }}

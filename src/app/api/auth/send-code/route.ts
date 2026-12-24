@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateCode, saveVerificationCode, sendVerificationCode } from '@/lib/email'
+import { findBannedIdentity } from '@/lib/banned'
 import { prisma } from '@/lib/prisma'
 
 // 频率限制：记录每个邮箱的最近发送时间
@@ -46,6 +47,12 @@ export async function POST(request: NextRequest) {
     // 邮箱格式校验（仅支持QQ邮箱）
     if (!email.endsWith('@qq.com')) {
       return NextResponse.json({ error: '目前仅支持QQ邮箱注册' }, { status: 400 })
+    }
+
+    // 永久封禁邮箱黑名单：不再发送验证码
+    const bannedIdentity = await findBannedIdentity({ email })
+    if (bannedIdentity) {
+      return NextResponse.json({ error: '该邮箱已被永久封禁，无法注册' }, { status: 403 })
     }
 
     const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
+import { findBannedIdentity } from '@/lib/banned'
 
 // 登录频率限制：每 IP 最多连续失败 5 次，锁定 5 分钟
 const loginAttempts = new Map<string, { count: number; lockedUntil: number }>()
@@ -80,6 +81,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (!user) {
+      // 已被永久封禁并删除的账号：仍提示封禁，而不是「用户不存在」
+      const bannedIdentity = await findBannedIdentity({ email: email || null, username: username || null })
+      if (bannedIdentity) {
+        return NextResponse.json(
+          { error: '账号已被永久封禁，无法登录' },
+          { status: 403 }
+        )
+      }
       return NextResponse.json(
         { error: '用户不存在' },
         { status: 404 }

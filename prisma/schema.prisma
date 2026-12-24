@@ -484,3 +484,18 @@ model OnlineVisitor {
   @@index([lastSeen])
   @@map("online_visitors")
 }
+
+// 永久封禁身份黑名单（用户删除后仍保留，阻止用同一邮箱 / GitHub 账号重新注册）
+model BannedEmail {
+  id             Int      @id @default(autoincrement())
+  email          String?  @unique
+  githubId       String?  @unique
+  githubUsername String?
+  username       String?
+  reason         String?
+  originalUserId Int?
+  bannedBy       Int?
+  createdAt      DateTime @default(now())
+
+  @@map("banned_emails")
+}

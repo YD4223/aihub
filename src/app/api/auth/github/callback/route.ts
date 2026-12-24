@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import crypto from 'crypto'
+import { findBannedIdentity } from '@/lib/banned'
 
 export const dynamic = 'force-dynamic'
 
@@ -93,6 +94,14 @@ export async function GET(request: NextRequest) {
         )
       }
     } else {
+      // 新 GitHub 账号：先查永久封禁黑名单（同 GitHub ID 或同邮箱），防止删号后重新注册
+      const bannedIdentity = await findBannedIdentity({ githubId, email: email || null })
+      if (bannedIdentity) {
+        return NextResponse.redirect(
+          `${process.env.NEXT_PUBLIC_APP_URL || 'https://ai999999.top'}/login?error=banned`
+        )
+      }
+
       // ⚠️ 绝对不能按邮箱匹配已有账号！别人 GitHub 同邮箱会登录到站长号
       // 直接创建独立新账号
       const username = await generateUniqueUsername(githubUser.login)
