@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
         t."shortDesc" as "toolShortDesc",
         t.description as "toolDescription",
         t."websiteUrl" as "toolWebsiteUrl",
+        t."githubUrl" as "toolGithubUrl",
         t.tags as "toolTags",
         c.name as "categoryName",
         c.slug as "categorySlug",
@@ -87,6 +88,7 @@ export async function GET(request: NextRequest) {
         shortDesc: s.toolShortDesc,
         description: s.toolDescription,
         websiteUrl: s.toolWebsiteUrl,
+        githubUrl: s.toolGithubUrl || null,
         tags: s.toolTags,
         category: s.categoryName ? {
           name: s.categoryName,
@@ -99,8 +101,13 @@ export async function GET(request: NextRequest) {
         shortDesc: s.submitToolDesc,
         description: s.submitToolDesc,
         websiteUrl: s.submitToolWebsite,
+        githubUrl: s.submitToolGithub || null,
+        logoUrl: s.submitToolLogo || null,
         tags: null,
-        category: null
+        category: s.submitToolCategory ? {
+          name: s.submitToolCategory,
+          slug: ''
+        } : null
       } : null),
       _count: {
         comments: Number(s.commentsCount || 0)

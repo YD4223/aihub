@@ -12,6 +12,24 @@ const CORS = {
   'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
 }
 
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+function isGithubUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && /(^|\.)github\.com$/i.test(url.hostname)
+  } catch {
+    return false
+  }
+}
+
 // OPTIONS 预检
 export async function OPTIONS() {
   return NextResponse.json(null, { headers: CORS })
@@ -102,13 +120,27 @@ export async function POST(request: NextRequest) {
     }
 
     // 验证必填字段
-    if (!name?.trim()) {
+    const toolName = typeof name === 'string' ? name.trim() : ''
+    const website = typeof websiteUrl === 'string' ? websiteUrl.trim() : ''
+    const github = typeof githubUrl === 'string' ? githubUrl.trim() : ''
+    const shortDescription = typeof shortDesc === 'string' ? shortDesc.trim() : ''
+
+    if (!toolName) {
       return NextResponse.json({ error: '工具名称不能为空' }, { status: 400 })
     }
-    if (!websiteUrl?.trim()) {
+    if (!website) {
       return NextResponse.json({ error: '官网链接不能为空' }, { status: 400 })
     }
-    if (!shortDesc?.trim()) {
+    if (website.length > 500 || !isHttpUrl(website)) {
+      return NextResponse.json({ error: '官网链接格式不对，需以 http:// 或 https:// 开头' }, { status: 400 })
+    }
+    if (!github) {
+      return NextResponse.json({ error: 'GitHub 链接不能为空' }, { status: 400 })
+    }
+    if (github.length > 500 || !isGithubUrl(github)) {
+      return NextResponse.json({ error: 'GitHub 链接需填写 github.com 地址，例如 https://github.com/用户名/仓库' }, { status: 400 })
+    }
+    if (!shortDescription) {
       return NextResponse.json({ error: '一句话介绍不能为空' }, { status: 400 })
     }
 
@@ -160,20 +192,20 @@ export async function POST(request: NextRequest) {
     const share = await prisma.share.create({
       data: {
         type: 'tool',
-        content: description?.trim() || shortDesc.trim(),
+        content: (typeof description === 'string' ? description.trim() : '') || shortDescription,
         images: images && images.length > 0 ? JSON.stringify(images) : null,
         userId: submitterId!,
         status: toolStatus,
         tags: tags || null,
         ...(isAdmin ? { pinnedUntil: new Date(Date.now() + 24 * 60 * 60 * 1000) } : {}),
         // 存储用户提交的工具信息
-        submitToolName: name.trim(),
-        submitToolWebsite: websiteUrl.trim(),
-        submitToolDesc: shortDesc.trim(),
+        submitToolName: toolName,
+        submitToolWebsite: website,
+        submitToolDesc: shortDescription,
         submitToolCategory: categoryName,
         submitToolPricing: pricingType || 'FREE',
-        submitToolGithub: githubUrl?.trim() || null,
-        submitToolLogo: logoUrl?.trim() || null
+        submitToolGithub: github,
+        submitToolLogo: typeof logoUrl === 'string' && logoUrl.trim() ? logoUrl.trim() : null
       }
     })
 
@@ -187,7 +219,7 @@ export async function POST(request: NextRequest) {
               userId: admin.id,
               type: 'system',
               title: '新工具待审核',
-              content: `用户提交了工具「${name.trim()}」`,
+              content: `用户提交了工具「${toolName}」`,
               link: '/admin'
             }).catch(() => {})
           })

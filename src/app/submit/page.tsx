@@ -93,6 +93,30 @@ export default function SubmitToolPage() {
     }
     const user = JSON.parse(userStr)
 
+    // 官网 + GitHub 链接均必填
+    const website = formData.websiteUrl.trim()
+    const github = formData.githubUrl.trim()
+    const isHttpUrl = (value: string) => {
+      try {
+        const u = new URL(value)
+        return u.protocol === 'http:' || u.protocol === 'https:'
+      } catch {
+        return false
+      }
+    }
+    if (!website || !isHttpUrl(website)) {
+      setSubmitError('官网链接格式不对，需以 http:// 或 https:// 开头')
+      return
+    }
+    if (!github) {
+      setSubmitError('请填写 GitHub 链接')
+      return
+    }
+    if (!isHttpUrl(github) || !/(^|\.)github\.com$/i.test(new URL(github).hostname)) {
+      setSubmitError('GitHub 链接需填写 github.com 地址，例如 https://github.com/用户名/仓库')
+      return
+    }
+
     setIsSubmitting(true)
     
     try {
@@ -101,6 +125,8 @@ export default function SubmitToolPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          websiteUrl: website,
+          githubUrl: github,
           tags: tagList.length > 0 ? tagList.join(',') : null,
           images: uploadedImages.length > 0 ? uploadedImages : undefined,
           userId: user.id
@@ -448,10 +474,11 @@ export default function SubmitToolPage() {
 
             <div>
               <label className="block text-sm font-mono text-cyber-muted-foreground mb-2">
-                GitHub 链接（开源项目填写）
+                GitHub 链接 <span className="text-neon-red">*</span>
               </label>
               <input
                 type="url"
+                required
                 value={formData.githubUrl}
                 onChange={e => setFormData(prev => ({ ...prev, githubUrl: e.target.value }))}
                 placeholder="https://github.com/..."
@@ -460,6 +487,9 @@ export default function SubmitToolPage() {
                   clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                 }}
               />
+              <p className="text-xs text-cyber-muted-foreground mt-2 font-mono">
+                {'>'} 必填，请填写 github.com 链接，例如 https://github.com/用户名/仓库
+              </p>
             </div>
 
             <div>

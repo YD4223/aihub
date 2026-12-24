@@ -8,7 +8,8 @@ import {
   Heart, MessageCircle, Share2, Send, MoreHorizontal,
   Smile, Image as ImageIcon, AtSign, Hash, ThumbsUp,
   Trash2, Flag, Bookmark, Link2, Check, X,
-  ChevronDown, ChevronUp, CornerDownRight, Loader2, Zap
+  ChevronDown, ChevronUp, CornerDownRight, Loader2, Zap,
+  Globe, Github
 } from 'lucide-react'
 import ReportModal from './ReportModal'
 import Avatar from './Avatar'
@@ -997,6 +998,36 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                     </span>
                   ))}
                 </div>
+                {(toExternalUrl(tool.websiteUrl) || toExternalUrl(tool.githubUrl)) && (
+                  <div className="flex items-center gap-2 mt-3 flex-wrap">
+                    {toExternalUrl(tool.websiteUrl) && (
+                      <a
+                        href={toExternalUrl(tool.websiteUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="打开官网"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold text-[#00d4ff] bg-[#00d4ff]/10 border border-[#00d4ff]/30 hover:bg-[#00d4ff]/20 hover:border-[#00d4ff] transition-colors"
+                        style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
+                      >
+                        <Globe className="w-3.5 h-3.5" />
+                        官网
+                      </a>
+                    )}
+                    {toExternalUrl(tool.githubUrl) && (
+                      <a
+                        href={toExternalUrl(tool.githubUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="打开 GitHub"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold text-[#e0e0e0] bg-[#1c1c2e] border border-[#2a2a3a] hover:text-[#f59e0b] hover:border-[#f59e0b] hover:bg-[#f59e0b]/10 transition-colors"
+                        style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
+                      >
+                        <Github className="w-3.5 h-3.5" />
+                        GitHub
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1546,4 +1577,14 @@ function adjustColor(color: string, amount: number): string {
   const g = Math.max(0, Math.min(255, parseInt(hex.substring(2, 4), 16) + amount))
   const b = Math.max(0, Math.min(255, parseInt(hex.substring(4, 6), 16) + amount))
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
+}
+
+// 仅放行 http/https 外链，缺失协议时补 https://
+function toExternalUrl(value?: string | null): string | null {
+  if (!value) return null
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  if (/^\/\//.test(trimmed)) return `https:${trimmed}`
+  return `https://${trimmed.replace(/^\/+/, '')}`
 }
