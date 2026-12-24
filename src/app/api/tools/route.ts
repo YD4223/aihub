@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { requireUser } from '@/lib/auth'
 import { createNotification } from '@/lib/notification'
 import { uploadImage, parseBase64Image, isR2Configured } from '@/lib/r2'
+import { validateToolLinks } from '@/lib/tool-links'
 
 // CORS 头 + 缓存控制（5分钟CDN缓存，降低Supabase带宽消耗）
 const CORS = { 
@@ -10,24 +11,6 @@ const CORS = {
   'Access-Control-Allow-Methods': 'GET, OPTIONS', 
   'Access-Control-Allow-Headers': 'Content-Type',
   'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
-function isGithubUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return (url.protocol === 'http:' || url.protocol === 'https:') && /(^|\.)github\.com$/i.test(url.hostname)
-  } catch {
-    return false
-  }
 }
 
 // OPTIONS 预检
@@ -128,17 +111,9 @@ export async function POST(request: NextRequest) {
     if (!toolName) {
       return NextResponse.json({ error: '工具名称不能为空' }, { status: 400 })
     }
-    if (!website) {
-      return NextResponse.json({ error: '官网链接不能为空' }, { status: 400 })
-    }
-    if (website.length > 500 || !isHttpUrl(website)) {
-      return NextResponse.json({ error: '官网链接格式不对，需以 http:// 或 https:// 开头' }, { status: 400 })
-    }
-    if (!github) {
-      return NextResponse.json({ error: 'GitHub 链接不能为空' }, { status: 400 })
-    }
-    if (github.length > 500 || !isGithubUrl(github)) {
-      return NextResponse.json({ error: 'GitHub 链接需填写 github.com 地址，例如 https://github.com/用户名/仓库' }, { status: 400 })
+    const linkError = validateToolLinks(website, github)
+    if (linkError) {
+      return NextResponse.json({ error: linkError }, { status: 400 })
     }
     if (!shortDescription) {
       return NextResponse.json({ error: '一句话介绍不能为空' }, { status: 400 })

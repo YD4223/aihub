@@ -2414,7 +2414,7 @@ export default function AdminPage() {
                         type="url"
                         value={editForm.submitToolWebsite || ''}
                         onChange={e => setEditForm(prev => ({ ...prev, submitToolWebsite: e.target.value }))}
-                        placeholder="https://example.com"
+                        placeholder="https://example.com（不能填 github.com）"
                         className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                       />
                     </div>
@@ -2449,12 +2449,12 @@ export default function AdminPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-gray-600">GitHub 链接</label>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">GitHub 链接（须为 github.com 项目地址）</label>
                       <input
                         type="url"
                         value={editForm.submitToolGithub || ''}
                         onChange={e => setEditForm(prev => ({ ...prev, submitToolGithub: e.target.value }))}
-                        placeholder="https://github.com/owner/repo（可选）"
+                        placeholder="https://github.com/owner/repo"
                         className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
                       />
                     </div>

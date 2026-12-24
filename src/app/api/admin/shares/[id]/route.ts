@@ -1,17 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { verifyAdmin } from '@/lib/auth'
+import { isHttpUrl, validateToolWebsite, validateToolGithub, normalizeLinkForCompare } from '@/lib/tool-links'
 
 const ALLOWED_PRICING = ['FREE', 'FREEMIUM', 'PAID', 'OPEN_SOURCE']
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
 
 // PATCH /api/admin/shares/[id] 编辑分享 / 用户提交的工具信息
 export async function PATCH(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -51,9 +43,9 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
 
       if (body.submitToolWebsite !== undefined) {
         const website = typeof body.submitToolWebsite === 'string' ? body.submitToolWebsite.trim() : ''
-        if (!website) return NextResponse.json({ error: '官网链接不能为空' }, { status: 400 })
-        if (website.length > 500 || !isHttpUrl(website)) {
-          return NextResponse.json({ error: '官网链接格式不对，需以 http:// 或 https:// 开头' }, { status: 400 })
+        const websiteError = validateToolWebsite(website)
+        if (websiteError) {
+          return NextResponse.json({ error: websiteError }, { status: 400 })
         }
         data.submitToolWebsite = website
       }
@@ -85,17 +77,22 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
         data.submitToolPricing = pricing || null
       }
 
-      for (const [bodyKey, dbKey, label] of [
-        ['submitToolGithub', 'submitToolGithub', 'GitHub 链接'],
-        ['submitToolLogo', 'submitToolLogo', 'Logo 链接'],
-      ] as const) {
-        if (body[bodyKey] !== undefined) {
-          const value = typeof body[bodyKey] === 'string' ? body[bodyKey].trim() : ''
-          if (value && (value.length > 500 || !isHttpUrl(value))) {
-            return NextResponse.json({ error: `${label}格式不对，需以 http:// 或 https:// 开头` }, { status: 400 })
-          }
-          data[dbKey] = value || null
+      if (body.submitToolGithub !== undefined) {
+        const github = typeof body.submitToolGithub === 'string' ? body.submitToolGithub.trim() : ''
+        // 后台编辑允许留空旧数据，但填写了就必须是 github.com 上的项目地址
+        const githubError = validateToolGithub(github, false)
+        if (githubError) {
+          return NextResponse.json({ error: githubError }, { status: 400 })
         }
+        data.submitToolGithub = github || null
+      }
+
+      if (body.submitToolLogo !== undefined) {
+        const logo = typeof body.submitToolLogo === 'string' ? body.submitToolLogo.trim() : ''
+        if (logo && (logo.length > 500 || !isHttpUrl(logo))) {
+          return NextResponse.json({ error: 'Logo 链接格式不对，需以 http:// 或 https:// 开头' }, { status: 400 })
+        }
+        data.submitToolLogo = logo || null
       }
     }
 
@@ -103,6 +100,14 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
       const tags = typeof body.tags === 'string' ? body.tags.trim() : ''
       if (tags.length > 200) return NextResponse.json({ error: '标签过长（最多 200 字）' }, { status: 400 })
       data.tags = tags || null
+    }
+
+    if (isTool) {
+      const finalWebsite = data.submitToolWebsite !== undefined ? data.submitToolWebsite : existing.submitToolWebsite
+      const finalGithub = data.submitToolGithub !== undefined ? data.submitToolGithub : existing.submitToolGithub
+      if (finalWebsite && finalGithub && normalizeLinkForCompare(finalWebsite) === normalizeLinkForCompare(finalGithub)) {
+        return NextResponse.json({ error: '官网链接和 GitHub 链接不能相同' }, { status: 400 })
+      }
     }
 
     if (Object.keys(data).length === 0) {

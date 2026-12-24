@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Zap, CheckCircle, Upload, X, Loader2, AlertCircle, Terminal, Cpu, Rocket } from 'lucide-react'
+import { validateToolLinks } from '@/lib/tool-links'
 
 interface Category {
   id: number
@@ -93,27 +94,12 @@ export default function SubmitToolPage() {
     }
     const user = JSON.parse(userStr)
 
-    // 官网 + GitHub 链接均必填
+    // 官网 + GitHub 链接均必填：官网不能是 github.com 地址，GitHub 必须是 github.com 项目地址，且两者不能重复
     const website = formData.websiteUrl.trim()
     const github = formData.githubUrl.trim()
-    const isHttpUrl = (value: string) => {
-      try {
-        const u = new URL(value)
-        return u.protocol === 'http:' || u.protocol === 'https:'
-      } catch {
-        return false
-      }
-    }
-    if (!website || !isHttpUrl(website)) {
-      setSubmitError('官网链接格式不对，需以 http:// 或 https:// 开头')
-      return
-    }
-    if (!github) {
-      setSubmitError('请填写 GitHub 链接')
-      return
-    }
-    if (!isHttpUrl(github) || !/(^|\.)github\.com$/i.test(new URL(github).hostname)) {
-      setSubmitError('GitHub 链接需填写 github.com 地址，例如 https://github.com/用户名/仓库')
+    const linkError = validateToolLinks(website, github)
+    if (linkError) {
+      setSubmitError(linkError)
       return
     }
 
@@ -327,12 +313,15 @@ export default function SubmitToolPage() {
                   required
                   value={formData.websiteUrl}
                   onChange={e => setFormData(prev => ({ ...prev, websiteUrl: e.target.value }))}
-                  placeholder="https://..."
+                  placeholder="https://example.com"
                   className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-magenta focus:outline-none transition-colors"
                   style={{
                     clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                   }}
                 />
+                <p className="text-xs text-cyber-muted-foreground mt-2 font-mono">
+                  {'>'} 必填，请填写工具官网地址，不能填写 github.com 地址（GitHub 请填在下方）
+                </p>
               </div>
             </div>
 
@@ -488,7 +477,7 @@ export default function SubmitToolPage() {
                 }}
               />
               <p className="text-xs text-cyber-muted-foreground mt-2 font-mono">
-                {'>'} 必填，请填写 github.com 链接，例如 https://github.com/用户名/仓库
+                {'>'} 必填，需填写 github.com 上的项目地址，例如 https://github.com/用户名/仓库
               </p>
             </div>
 
