@@ -11,8 +11,11 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
 
   try {
     const userId = parseInt(params.id)
+    if (!Number.isInteger(userId)) {
+      return NextResponse.json({ error: '无效的用户ID' }, { status: 400 })
+    }
     const body = await request.json()
-    const { action, reason, duration, adminId } = body
+    const { action, reason, duration } = body
 
     if (!action || !['ban', 'unban'].includes(action)) {
       return NextResponse.json({ error: '无效的操作' }, { status: 400 })
@@ -20,66 +23,80 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
 
     if (action === 'ban') {
       // 封禁用户
-      if (!reason) {
+      const cleanReason = typeof reason === 'string' ? reason.trim() : ''
+      if (!cleanReason) {
         return NextResponse.json({ error: '封禁原因不能为空' }, { status: 400 })
       }
-
-      let bannedUntil = null
-      
-      // 计算解封时间（null表示永久封禁）
-      if (duration && duration !== 'permanent') {
-        const now = new Date()
-        switch (duration) {
-          case '1d':
-            bannedUntil = new Date(now.getTime() + 24 * 60 * 60 * 1000)
-            break
-          case '3d':
-            bannedUntil = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000)
-            break
-          case '7d':
-            bannedUntil = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
-            break
-          case '30d':
-            bannedUntil = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
-            break
-          case '90d':
-            bannedUntil = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000)
-            break
-          case '365d':
-            bannedUntil = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000)
-            break
-        }
+      if (cleanReason.length > 200) {
+        return NextResponse.json({ error: '封禁原因不能超过 200 字' }, { status: 400 })
+      }
+      if (userId === auth.userId) {
+        return NextResponse.json({ error: '不能封禁自己' }, { status: 400 })
       }
 
-      await prisma.$executeRaw`
-        UPDATE users 
-        SET 
+      const target = await prisma.$queryRaw<Array<{ role: string }>>`
+        SELECT role FROM users WHERE id = ${userId} LIMIT 1
+      `
+      if (!target.length) {
+        return NextResponse.json({ error: '用户不存在' }, { status: 404 })
+      }
+      if (target[0].role === 'ADMIN') {
+        return NextResponse.json({ error: '不能封禁管理员账号' }, { status: 400 })
+      }
+
+      const DURATION_MS: Record<string, number> = {
+        '1d': 1, '3d': 3, '7d': 7, '30d': 30, '90d': 90, '365d': 365,
+      }
+      const DAY = 24 * 60 * 60 * 1000
+      let bannedUntil: Date | null = null
+      if (duration && duration !== 'permanent') {
+        const days = DURATION_MS[duration]
+        if (!days) {
+          return NextResponse.json({ error: '无效的封禁时长' }, { status: 400 })
+        }
+        bannedUntil = new Date(Date.now() + days * DAY)
+      }
+
+      // 显式 CAST：Prisma 通过参数绑定传时间/数字时会按 text 推断，直接写 timestamp/int 列会报 42804
+      const affected = await prisma.$executeRaw`
+        UPDATE users
+        SET
           status = 'banned',
-          bannedAt = NOW(),
-          bannedUntil = ${bannedUntil ? bannedUntil.toISOString() : null},
-          bannedReason = ${reason},
-          bannedBy = ${adminId || null},
-          updatedAt = NOW()
+          "bannedAt" = NOW(),
+          "bannedUntil" = CAST(${bannedUntil ? bannedUntil.toISOString() : null} AS timestamp),
+          "bannedReason" = ${cleanReason},
+          "bannedBy" = CAST(${auth.userId} AS integer),
+          "updatedAt" = NOW()
         WHERE id = ${userId}
       `
 
-      return NextResponse.json({ 
-        success: true, 
-        message: duration === 'permanent' ? '用户已永久封禁' : `用户已封禁至 ${bannedUntil?.toLocaleString('zh-CN')}`
+      if (affected === 0) {
+        return NextResponse.json({ error: '用户不存在' }, { status: 404 })
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: bannedUntil
+          ? `用户已封禁至 ${bannedUntil.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}`
+          : '用户已永久封禁'
       })
     } else {
       // 解封用户
-      await prisma.$executeRaw`
-        UPDATE users 
-        SET 
+      const affected = await prisma.$executeRaw`
+        UPDATE users
+        SET
           status = 'active',
-          bannedAt = null,
-          bannedUntil = null,
-          bannedReason = null,
-          bannedBy = null,
-          updatedAt = NOW()
+          "bannedAt" = NULL,
+          "bannedUntil" = NULL,
+          "bannedReason" = NULL,
+          "bannedBy" = NULL,
+          "updatedAt" = NOW()
         WHERE id = ${userId}
       `
+
+      if (affected === 0) {
+        return NextResponse.json({ error: '用户不存在' }, { status: 404 })
+      }
 
       return NextResponse.json({ success: true, message: '用户已解封' })
     }

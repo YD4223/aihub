@@ -121,6 +121,20 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // 4.5 封禁校验：永久封禁或未到期 → 拒绝登录；已到期 → 自动解封
+    if (user.status === 'banned') {
+      const until = user.bannedUntil ? new Date(user.bannedUntil) : null
+      if (!until || until.getTime() > Date.now()) {
+        return NextResponse.redirect(
+          `${process.env.NEXT_PUBLIC_APP_URL || 'https://ai999999.top'}/login?error=banned`
+        )
+      }
+      await prisma.$executeRawUnsafe(
+        `UPDATE users SET status = 'active', "bannedAt" = NULL, "bannedUntil" = NULL, "bannedReason" = NULL, "bannedBy" = NULL WHERE id = $1`,
+        user.id
+      )
+    }
+
     // 5. 生成 sessionToken & 设置 cookie
     const sessionToken = crypto.randomUUID()
     await prisma.$executeRawUnsafe(

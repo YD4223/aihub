@@ -69,6 +69,7 @@ export default function AdminUsersPage() {
   const [banReason, setBanReason] = useState('')
   const [banDuration, setBanDuration] = useState('permanent')
   const [processingBan, setProcessingBan] = useState(false)
+  const [banError, setBanError] = useState('')
   
   // 用户详情弹窗
   const [showDetailModal, setShowDetailModal] = useState<User | null>(null)
@@ -110,33 +111,31 @@ export default function AdminUsersPage() {
 
   const handleBan = async (userId: number) => {
     if (!banReason.trim()) return
-    
-    // 获取当前登录用户ID
-    const userStr = localStorage.getItem('user')
-    const currentUser = userStr ? JSON.parse(userStr) : null
-    const adminId = currentUser?.id || null
-    
+
     setProcessingBan(true)
+    setBanError('')
     try {
       const res = await fetch(`/api/admin/users/${userId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'ban',
-          reason: banReason,
+          reason: banReason.trim(),
           duration: banDuration,
-          adminId: adminId
         })
       })
-      
+      const data = await res.json().catch(() => ({}))
       if (res.ok) {
         setShowBanModal(null)
         setBanReason('')
         setBanDuration('permanent')
         loadUsers(page)
+      } else {
+        setBanError(data.error || `封禁失败（${res.status}）`)
       }
     } catch (err) {
       console.error('封禁失败:', err)
+      setBanError('封禁失败：网络错误，请重试')
     } finally {
       setProcessingBan(false)
     }
@@ -151,12 +150,15 @@ export default function AdminUsersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'unban' })
       })
-      
+      const data = await res.json().catch(() => ({}))
       if (res.ok) {
         loadUsers(page)
+      } else {
+        alert(data.error || `解封失败（${res.status}）`)
       }
     } catch (err) {
       console.error('解封失败:', err)
+      alert('解封失败：网络错误，请重试')
     }
   }
 
@@ -345,22 +347,24 @@ export default function AdminUsersPage() {
                       >
                         详情
                       </button>
-                      {user.status === 'banned' ? (
-                        <button
-                          onClick={() => handleUnban(user.id)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-600 bg-green-50 hover:bg-green-100 rounded-lg"
-                        >
-                          <Unlock className="w-4 h-4" />
-                          解封
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => setShowBanModal(user.id)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 bg-red-50 hover:bg-red-100 rounded-lg"
-                        >
-                          <Ban className="w-4 h-4" />
-                          封禁
-                        </button>
+                      {user.role !== 'ADMIN' && (
+                        user.status === 'banned' ? (
+                          <button
+                            onClick={() => handleUnban(user.id)}
+                            className="flex items-center gap-1 px-3 py-1.5 text-sm text-green-600 bg-green-50 hover:bg-green-100 rounded-lg"
+                          >
+                            <Unlock className="w-4 h-4" />
+                            解封
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => { setBanError(''); setShowBanModal(user.id) }}
+                            className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 bg-red-50 hover:bg-red-100 rounded-lg"
+                          >
+                            <Ban className="w-4 h-4" />
+                            封禁
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
@@ -448,9 +452,15 @@ export default function AdminUsersPage() {
               </div>
             </div>
 
+            {banError && (
+              <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+                {banError}
+              </div>
+            )}
+
             <div className="flex justify-end gap-3 mt-6">
               <button
-                onClick={() => { setShowBanModal(null); setBanReason(''); setBanDuration('permanent') }}
+                onClick={() => { setShowBanModal(null); setBanReason(''); setBanDuration('permanent'); setBanError('') }}
                 className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
               >
                 取消
@@ -582,7 +592,7 @@ export default function AdminUsersPage() {
               >
                 关闭
               </button>
-              {showDetailModal.status === 'banned' ? (
+              {showDetailModal.role === 'ADMIN' ? null : showDetailModal.status === 'banned' ? (
                 <button
                   onClick={() => { setShowDetailModal(null); handleUnban(showDetailModal.id) }}
                   className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700"
@@ -591,7 +601,7 @@ export default function AdminUsersPage() {
                 </button>
               ) : (
                 <button
-                  onClick={() => { setShowDetailModal(null); setShowBanModal(showDetailModal.id) }}
+                  onClick={() => { setShowDetailModal(null); setBanError(''); setShowBanModal(showDetailModal.id) }}
                   className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700"
                 >
                   封禁用户

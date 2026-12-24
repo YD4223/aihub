@@ -109,6 +109,22 @@ export async function POST(request: NextRequest) {
     // 登录成功，清除失败记录
     resetAttempts(ip)
 
+    // 封禁校验：永久封禁或未到期 → 拒绝登录；已到期 → 自动解封
+    if (user.status === 'banned') {
+      const until = user.bannedUntil ? new Date(user.bannedUntil) : null
+      if (!until || until.getTime() > Date.now()) {
+        const untilText = until ? `，解封时间：${until.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}` : ''
+        return NextResponse.json(
+          { error: `账号已被封禁${untilText}${user.bannedReason ? `，原因：${user.bannedReason}` : ''}` },
+          { status: 403 }
+        )
+      }
+      await prisma.$executeRawUnsafe(
+        `UPDATE users SET status = 'active', "bannedAt" = NULL, "bannedUntil" = NULL, "bannedReason" = NULL, "bannedBy" = NULL WHERE id = $1`,
+        user.id
+      )
+    }
+
     // 明文密码自动升级为 bcrypt
     if (needsUpgrade) {
       const hashed = await bcrypt.hash(password, 10)

@@ -28,6 +28,7 @@ export default function LoginPage() {
         create_user_failed: '创建用户失败',
         server_error: '服务器错误，请稍后重试',
         access_denied: '你取消了 GitHub 授权',
+        banned: '该账号已被封禁，无法登录',
       }
       // 如果有详细错误信息，追加显示
       const errDetail = params.get('err')

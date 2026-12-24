@@ -97,7 +97,7 @@ export async function requireUser(request: NextRequest): Promise<UserAuthResult 
     }
 
     const rows = await prisma.$queryRawUnsafe<Array<any>>(
-      `SELECT id, role FROM users WHERE "sessionToken" = $1 LIMIT 1`,
+      `SELECT id, role, status, "bannedUntil" FROM users WHERE "sessionToken" = $1 LIMIT 1`,
       token
     )
 
@@ -105,7 +105,20 @@ export async function requireUser(request: NextRequest): Promise<UserAuthResult 
       return NextResponse.json({ error: '登录已过期，请重新登录' }, { status: 401 })
     }
 
-    return { userId: rows[0].id, role: rows[0].role }
+    const user = rows[0]
+    // 封禁校验：永久封禁或未到期 → 拒绝；已到期 → 自动恢复为正常用户
+    if (user.status === 'banned') {
+      const until = user.bannedUntil ? new Date(user.bannedUntil) : null
+      if (!until || until.getTime() > Date.now()) {
+        return NextResponse.json({ error: '账号已被封禁，无法执行此操作' }, { status: 403 })
+      }
+      await prisma.$executeRawUnsafe(
+        `UPDATE users SET status = 'active', "bannedAt" = NULL, "bannedUntil" = NULL, "bannedReason" = NULL, "bannedBy" = NULL WHERE id = $1`,
+        user.id
+      ).catch(() => {})
+    }
+
+    return { userId: user.id, role: user.role }
   } catch (error: any) {
     console.error('[Auth] requireUser 失败:', error)
     return NextResponse.json({ error: '鉴权失败' }, { status: 500 })
