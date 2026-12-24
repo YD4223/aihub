@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import { verifyCode } from '@/lib/email'
 import { findBannedIdentity } from '@/lib/banned'
+import { verifySubmissionGuard } from '@/lib/anti-bot'
 
 // 写入验证码日志
 async function logVerification(params: {
@@ -25,7 +26,13 @@ async function logVerification(params: {
 
 export async function POST(request: NextRequest) {
   try {
-    const { username, email: rawEmail, password, code } = await request.json()
+    const body = await request.json()
+    const { username, email: rawEmail, password, code } = body
+
+    // 防机器人：蜜罐 + 时间戳 + Turnstile（如已配置）
+    const guardError = await verifySubmissionGuard(request, body)
+    if (guardError) return guardError
+
     const email = rawEmail?.toLowerCase()
     const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || null
     const userAgent = request.headers.get('user-agent') || null
@@ -121,7 +128,7 @@ export async function POST(request: NextRequest) {
 
     const res = NextResponse.json({
       message: '注册成功',
-      user: userWithoutPassword,
+      user: { ...userWithoutPassword, level: 1, exp: 0 },
       sessionToken
     })
     res.cookies.set('auth_token', sessionToken, {

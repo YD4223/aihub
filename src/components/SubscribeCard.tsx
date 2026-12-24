@@ -2,8 +2,11 @@
 
 import { useState } from 'react'
 import { Mail, Check, Loader2 } from 'lucide-react'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 export default function SubscribeCard() {
+  const guard = useFormGuard()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -17,7 +20,7 @@ export default function SubscribeCard() {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() })
+        body: JSON.stringify({ email: email.trim(), ...guard.guardFields() })
       })
       const data = await res.json()
 
@@ -32,6 +35,8 @@ export default function SubscribeCard() {
     } catch {
       setStatus('error')
       setMessage('网络错误，请稍后重试')
+    } finally {
+      guard.resetGuard()
     }
   }
 
@@ -58,6 +63,7 @@ export default function SubscribeCard() {
             <h3 className="font-orbitron font-semibold text-cyber-foreground mb-1.5 text-sm">订阅AI周刊</h3>
             <p className="text-cyber-muted-foreground text-xs mb-3 font-mono">每周精选AI行业动态，直达邮箱</p>
             <form onSubmit={handleSubmit}>
+              <HoneypotInput inputRef={guard.hpRef} />
               <div className="relative mb-2.5">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neon-cyan" />
                 <input
@@ -73,6 +79,11 @@ export default function SubscribeCard() {
               {status === 'error' && (
                 <p className="text-neon-red text-xs mb-2 font-mono">{message}</p>
               )}
+              <TurnstileWidget
+                onToken={guard.setTurnstileToken}
+                resetKey={guard.turnstileResetKey}
+                className="mb-2.5"
+              />
               <button 
                 type="submit"
                 disabled={status === 'loading'}

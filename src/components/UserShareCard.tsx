@@ -14,6 +14,8 @@ import {
 import ReportModal from './ReportModal'
 import Avatar from './Avatar'
 import { getShareImages } from '@/lib/share-image'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 interface UserShareCardProps {
   share: {
@@ -82,6 +84,7 @@ function isAIUser(name: string): boolean {
 
 export default function UserShareCard({ share }: UserShareCardProps) {
   const { tool, user } = share
+  const guard = useFormGuard()
   const isPinned = share.pinnedUntil && new Date(share.pinnedUntil) > new Date()
   const isAdmin = user.role === 'ADMIN'
   const [isCommentModalOpen, setIsCommentModalOpen] = useState(false)
@@ -409,7 +412,8 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         body: JSON.stringify({ 
           content: comment, 
           userId: currentUser.id,
-          parentId: replyTo ? replyTo.id : null
+          parentId: replyTo ? replyTo.id : null,
+          ...guard.guardFields()
         })
       })
       
@@ -455,6 +459,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
       console.error('发表评论失败:', error)
     } finally {
       setIsSubmitting(false)
+      guard.resetGuard()
     }
   }
 
@@ -1054,7 +1059,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
           
           {/* 评论 */}
           <button
-            onClick={() => setIsCommentModalOpen(true)}
+            onClick={() => { guard.resetGuard(); guard.markFormStart(); setIsCommentModalOpen(true) }}
             className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2.5 text-[#6b7280] hover:text-[#e0e0e0] hover:bg-[#1c1c2e] transition-all duration-200 whitespace-nowrap flex-shrink-0"
             style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
           >
@@ -1417,6 +1422,14 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                 </div>
               )}
               
+              {/* 人机验证（配置 Cloudflare Turnstile 后显示） */}
+              <HoneypotInput inputRef={guard.hpRef} />
+              <TurnstileWidget
+                onToken={guard.setTurnstileToken}
+                resetKey={guard.turnstileResetKey}
+                className="mb-3"
+              />
+
               {/* 输入框区域 */}
               <div className="flex items-end gap-3">
                 <div 

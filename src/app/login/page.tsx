@@ -4,8 +4,11 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, Sparkles, KeyRound, Zap, Github } from 'lucide-react'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 export default function LoginPage() {
+  const guard = useFormGuard()
   const router = useRouter()
   const [isLogin, setIsLogin] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
@@ -91,13 +94,13 @@ export default function LoginPage() {
     try {
       const res = await fetch('/api/auth/send-code', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: formData.email }),
+        body: JSON.stringify({ email: formData.email, ...guard.guardFields() }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.message || data.error || '发送失败')
       setCodeSent(true); setCodeSuccess(data.message || '验证码已发送，请查收邮件'); setCountdown(60)
     } catch (err: any) { setError(err.message) }
-    finally { setSendingCode(false) }
+    finally { setSendingCode(false); guard.resetGuard() }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -107,9 +110,9 @@ export default function LoginPage() {
       let body: any
       if (isLogin) {
         const isEmail = formData.account.includes('@')
-        body = { [isEmail ? 'email' : 'username']: formData.account, password: formData.password }
+        body = { [isEmail ? 'email' : 'username']: formData.account, password: formData.password, ...guard.guardFields() }
       } else {
-        body = { username: formData.username, email: formData.email, password: formData.password, code: formData.code }
+        body = { username: formData.username, email: formData.email, password: formData.password, code: formData.code, ...guard.guardFields() }
       }
       
       const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -119,7 +122,7 @@ export default function LoginPage() {
       if (data.sessionToken) localStorage.setItem('sessionToken', data.sessionToken)
       router.push('/user-center'); router.refresh()
     } catch (err: any) { setError(err.message) }
-    finally { setLoading(false) }
+    finally { setLoading(false); guard.resetGuard() }
   }
 
   // 统一样式常量
@@ -208,6 +211,7 @@ export default function LoginPage() {
 
         {/* 表单 */}
         <form onSubmit={handleSubmit}>
+          <HoneypotInput inputRef={guard.hpRef} />
           {/* 用户名 - 注册时显示 */}
           {!isLogin && (
             <div style={{ marginBottom: '14px' }}>
@@ -352,6 +356,13 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* 人机验证（配置 Cloudflare Turnstile 后显示） */}
+          <TurnstileWidget
+            onToken={guard.setTurnstileToken}
+            resetKey={guard.turnstileResetKey}
+            className="mb-4 flex justify-center"
+          />
+
           {/* 提交按钮 */}
           <button type="submit" disabled={loading}
             style={{
@@ -384,7 +395,7 @@ export default function LoginPage() {
           <p style={{ color: '#888', fontSize: '14px' }}>
             {isLogin ? '还没有账号？' : '已有账号？'}
             <button type="button"
-              onClick={() => { setIsLogin(!isLogin); setError(''); setCodeSuccess('') }}
+              onClick={() => { setIsLogin(!isLogin); setError(''); setCodeSuccess(''); guard.resetGuard() }}
               style={{
                 background: 'none', border: 'none',
                 color: neonGreen, fontWeight: 600, cursor: 'pointer', marginLeft: '4px',

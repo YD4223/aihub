@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/auth'
 import { createNotification } from '@/lib/notification'
 import { uploadImage, parseBase64Image, isR2Configured } from '@/lib/r2'
 import { validateToolLinks } from '@/lib/tool-links'
+import { verifySubmissionGuard } from '@/lib/anti-bot'
 
 // CORS 头 + 缓存控制（5分钟CDN缓存，降低Supabase带宽消耗）
 const CORS = { 
@@ -84,6 +85,11 @@ export async function POST(request: NextRequest) {
     if (auth instanceof NextResponse) return auth
 
     const body = await request.json()
+
+    // 防机器人：蜜罐 + 时间戳 + Turnstile（如已配置）
+    const guardError = await verifySubmissionGuard(request, body)
+    if (guardError) return guardError
+
     const { 
       name, 
       websiteUrl, 

@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Image as ImageIcon, Send, Loader2, GripVertical, Bold, Italic, Code, Link, Heading1, ImagePlus } from 'lucide-react'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 interface Props {
   isOpen: boolean
@@ -12,6 +14,7 @@ interface Props {
 }
 
 export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', onSuccess }: Props) {
+  const guard = useFormGuard()
   const MAX_CONTENT = mode === 'tech' ? 1500 : (mode === 'qa' ? 200 : 100)
   const MAX_IMAGES = mode === 'qa' ? 0 : 9
   const isTechMode = mode === 'tech'
@@ -111,6 +114,8 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
       setSelectedTags([])
       setTagInput('')
       setReviewNotice(false)
+      guard.markFormStart()
+      guard.resetGuard()
     }
   }, [isOpen])
 
@@ -226,7 +231,8 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
           content: content.trim(),
           images: isQaMode ? null : (images.length > 0 ? images : null),
           userId: user.id,
-          tags: selectedTags.length > 0 ? selectedTags.join(',') : null
+          tags: selectedTags.length > 0 ? selectedTags.join(',') : null,
+          ...guard.guardFields()
         })
       })
       const data = await res.json()
@@ -248,6 +254,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
       setError(err.message || '发布失败')
     } finally {
       setIsSubmitting(false)
+      guard.resetGuard()
     }
   }
 
@@ -493,6 +500,13 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
             )}
           </div>
           )}
+
+          <HoneypotInput inputRef={guard.hpRef} />
+          <TurnstileWidget
+            onToken={guard.setTurnstileToken}
+            resetKey={guard.turnstileResetKey}
+            className="mt-4 flex justify-center"
+          />
 
           {/* 错误提示 */}
           {error && (

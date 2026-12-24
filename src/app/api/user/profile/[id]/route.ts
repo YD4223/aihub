@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getLevelByExp } from '@/lib/level'
 
 // GET /api/user/profile/[id] - 获取用户公开资料（根据隐私设置过滤）
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     const user = await prisma.$queryRaw`
       SELECT 
         id, username, "avatarUrl", bio, location, website, "githubId",
-        role, status, "createdAt",
+        role, status, "createdAt", level, exp,
         "profilePublic", "showEmail", "showLocation", "showWebsite", "allowComment", "showStats"
       FROM users
       WHERE id = ${userId}
@@ -70,6 +71,9 @@ export async function GET(request: NextRequest, props: { params: Promise<{ id: s
     // 自己看自己的资料才返回敏感字段
     if (isSelf) {
       result.githubId = userData.githubId
+      const exp = Number(userData.exp || 0)
+      result.exp = exp
+      result.level = Math.max(Number(userData.level || 1), getLevelByExp(exp))
     }
 
     // 自己查看或设置了公开才显示

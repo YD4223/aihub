@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Send, Loader2, Heart, MessageCircle, Sparkles } from 'lucide-react'
 import { useExpToast } from '@/components/ExpToast'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 interface Comment {
   id: number
@@ -21,6 +23,7 @@ interface Props {
 }
 
 export default function ShareDetailClient({ shareId, shareType }: Props) {
+  const guard = useFormGuard()
   const [user, setUser] = useState<any>(null)
   const [comments, setComments] = useState<Comment[]>([])
   const [newComment, setNewComment] = useState('')
@@ -62,7 +65,7 @@ export default function ShareDetailClient({ shareId, shareType }: Props) {
       const res = await fetch(`/api/shares/${shareId}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id, content: newComment.trim(), parentId: null }),
+        body: JSON.stringify({ userId: user.id, content: newComment.trim(), parentId: null, ...guard.guardFields() }),
       })
       const data = await res.json()
       if (data.error) { setError(data.error); return }
@@ -73,6 +76,7 @@ export default function ShareDetailClient({ shareId, shareType }: Props) {
       setError('提交失败，请重试')
     } finally {
       setSubmitting(false)
+      guard.resetGuard()
     }
   }
 
@@ -160,7 +164,14 @@ export default function ShareDetailClient({ shareId, shareType }: Props) {
       {/* 评论输入框 */}
       <div className="px-4 sm:px-6 py-4 border-t border-cyber-border">
         {canComment ? (
-          <div className="flex gap-3">
+          <div>
+            <HoneypotInput inputRef={guard.hpRef} />
+            <TurnstileWidget
+              onToken={guard.setTurnstileToken}
+              resetKey={guard.turnstileResetKey}
+              className="mb-2"
+            />
+            <div className="flex gap-3">
             <input
               ref={inputRef}
               type="text"
@@ -183,6 +194,7 @@ export default function ShareDetailClient({ shareId, shareType }: Props) {
               )}
               发送
             </button>
+            </div>
           </div>
         ) : (
           <p className="text-center text-sm text-cyber-muted-foreground font-mono">

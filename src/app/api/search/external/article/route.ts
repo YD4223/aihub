@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireWebSearchAccess } from '@/lib/user-level'
 
 // GET /api/search/external/article?id=12345
 // 获取 Wikipedia 文章全文（通过 Vercel 代理，解决被墙问题）
 export async function GET(request: NextRequest) {
+  // 等级门槛（与全网搜索一致：必须登录且达到 Lv.2）
+  const access = await requireWebSearchAccess(request)
+  if (access instanceof NextResponse) return access
+
   const id = request.nextUrl.searchParams.get('id')
   const title = request.nextUrl.searchParams.get('title')
 
@@ -44,7 +49,7 @@ export async function GET(request: NextRequest) {
       text: page.extract?.replace(/<\/?[^>]+>/g, '').trim() || '暂无内容',
       image: page.thumbnail?.source ? (page.thumbnail.source.startsWith('//') ? 'https:' + page.thumbnail.source : page.thumbnail.source) : null,
     }, {
-      headers: { 'Cache-Control': 'public, s-maxage=7200, stale-while-revalidate=14400' }
+      headers: { 'Cache-Control': 'private, max-age=600' }
     })
   } catch (error: any) {
     console.error('获取文章失败:', error.message)

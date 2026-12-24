@@ -5,6 +5,8 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Zap, CheckCircle, Upload, X, Loader2, AlertCircle, Terminal, Cpu, Rocket } from 'lucide-react'
 import { validateToolLinks } from '@/lib/tool-links'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 interface Category {
   id: number
@@ -13,6 +15,7 @@ interface Category {
 }
 
 export default function SubmitToolPage() {
+  const guard = useFormGuard()
   const [uploadedImages, setUploadedImages] = useState<string[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
@@ -115,7 +118,8 @@ export default function SubmitToolPage() {
           githubUrl: github,
           tags: tagList.length > 0 ? tagList.join(',') : null,
           images: uploadedImages.length > 0 ? uploadedImages : undefined,
-          userId: user.id
+          userId: user.id,
+          ...guard.guardFields()
         })
       })
 
@@ -130,6 +134,7 @@ export default function SubmitToolPage() {
       setSubmitError('网络错误: ' + (err.message || '请稍后重试'))
     } finally {
       setIsSubmitting(false)
+      guard.resetGuard()
     }
   }
 
@@ -287,6 +292,7 @@ export default function SubmitToolPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            <HoneypotInput inputRef={guard.hpRef} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-mono text-cyber-muted-foreground mb-2">
@@ -550,6 +556,12 @@ export default function SubmitToolPage() {
                 </div>
               ))}
             </div>
+
+            <TurnstileWidget
+              onToken={guard.setTurnstileToken}
+              resetKey={guard.turnstileResetKey}
+              className="flex justify-center"
+            />
 
             <button
               type="submit"

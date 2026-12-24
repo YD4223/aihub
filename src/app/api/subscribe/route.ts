@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { verifySubmissionGuard } from '@/lib/anti-bot'
 // 动态导入确保获取最新的 Prisma Client
 let prisma: any
 try {
@@ -15,6 +16,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const { email } = body
+
+    // 防机器人：蜜罐 + 时间戳 + Turnstile（如已配置）
+    const guardError = await verifySubmissionGuard(request, body)
+    if (guardError) return guardError
 
     if (!email || typeof email !== 'string') {
       return NextResponse.json({ error: '请输入邮箱地址' }, { status: 400 })

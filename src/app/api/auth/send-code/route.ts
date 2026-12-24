@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateCode, saveVerificationCode, sendVerificationCode } from '@/lib/email'
 import { findBannedIdentity } from '@/lib/banned'
 import { prisma } from '@/lib/prisma'
+import { verifySubmissionGuard } from '@/lib/anti-bot'
 
 // 频率限制：记录每个邮箱的最近发送时间
 const sendCooldowns = new Map<string, number>()
@@ -38,11 +39,16 @@ async function logVerification(params: {
 // 发送邮箱验证码
 export async function POST(request: NextRequest) {
   try {
-    const { email } = await request.json()
+    const body = await request.json()
+    const { email } = body
 
     if (!email || typeof email !== 'string') {
       return NextResponse.json({ error: '请输入邮箱地址' }, { status: 400 })
     }
+
+    // 防机器人：蜜罐 + 时间戳 + Turnstile（如已配置）
+    const guardError = await verifySubmissionGuard(request, body)
+    if (guardError) return guardError
 
     // 邮箱格式校验（仅支持QQ邮箱）
     if (!email.endsWith('@qq.com')) {

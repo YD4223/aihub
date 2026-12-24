@@ -12,6 +12,9 @@ const LEVEL_CONFIG = [
   { level: 10, expRequired: 5000, title: '传奇' },
 ]
 
+// 全网搜索解锁所需等级
+export const WEB_SEARCH_MIN_LEVEL = 2
+
 export function getLevelConfig(level: number) {
   return LEVEL_CONFIG.find(l => l.level === level) || LEVEL_CONFIG[0]
 }

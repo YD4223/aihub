@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Search, Image as ImageIcon, Video, Send, Loader2, CheckCircle, Sparkles, Play, XCircle, Info } from 'lucide-react'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 interface Tool {
   id: number
@@ -50,6 +52,7 @@ const VIDEO_CONFIG = {
 }
 
 export default function CreateShareModal({ isOpen, onClose, defaultTool, onSuccess, mode = 'tool' }: CreateShareModalProps) {
+  const guard = useFormGuard()
   const [user, setUser] = useState<{ id: number; username: string } | null>(null)
   const [content, setContent] = useState('')
   const [selectedTool, setSelectedTool] = useState<Tool | null>(defaultTool || null)
@@ -113,6 +116,8 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
       setToolResults([])
       setShowToolDropdown(false)
       if (!defaultTool) setSelectedTool(null)
+      guard.markFormStart()
+      guard.resetGuard()
       setTimeout(() => textareaRef.current?.focus(), 100)
       // 阻止背景滚动
       document.body.style.overflow = 'hidden'
@@ -351,6 +356,10 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
           formData.append('toolId', String(selectedTool.id))
         }
         formData.append('video', videoFile)
+        const guardFields = guard.guardFields()
+        formData.append('_hp', guardFields._hp)
+        formData.append('_ts', String(guardFields._ts))
+        formData.append('turnstileToken', guardFields.turnstileToken)
         body = formData
       } else {
         // 使用 JSON 上传图片
@@ -359,7 +368,8 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
           content: content.trim(),
           toolId: selectedTool?.id,
           images: images.length > 0 ? images : null,
-          userId: user.id
+          userId: user.id,
+          ...guard.guardFields()
         })
         headers = { 'Content-Type': 'application/json' }
       }
@@ -381,6 +391,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
       setError(err.message || '发布失败，请重试')
     } finally {
       setIsSubmitting(false)
+      guard.resetGuard()
     }
   }
 
@@ -596,6 +607,13 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
               )}
             </div>
             
+            <HoneypotInput inputRef={guard.hpRef} />
+            <TurnstileWidget
+              onToken={guard.setTurnstileToken}
+              resetKey={guard.turnstileResetKey}
+              className="mb-2 flex justify-center"
+            />
+
             {/* 错误提示 - 统一显示 */}
             {(error || videoError) && (
               <div className="mt-3 flex items-center gap-2 p-2.5 bg-neon-pink/10 border border-neon-pink/30 rounded-lg text-xs text-neon-pink font-mono">

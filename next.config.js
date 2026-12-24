@@ -17,12 +17,13 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline'",           // unsafe-eval 已移除
+              "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",           // unsafe-eval 已移除；Turnstile 验证脚本
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "img-src 'self' data: blob: https:",
               "font-src 'self' https://fonts.gstatic.com",
-              "connect-src 'self' https:",
+              "connect-src 'self' https: https://challenges.cloudflare.com",
+              "frame-src https://challenges.cloudflare.com",                        // Cloudflare Turnstile 人机验证框
               "frame-ancestors 'none'",                 // 禁止 iframe 嵌套
               "base-uri 'self'",                         // 防止 base 标签劫持
               "form-action 'self'",                      // 限制表单提交目标

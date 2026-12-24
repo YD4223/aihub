@@ -1,9 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { Search, Menu, X, Zap, Plus, User, Bell, BrainCircuit, Sun, Moon, ChevronDown } from 'lucide-react'
-import { useState, useEffect, useCallback } from 'react'
+import { Search, Menu, X, Zap, Plus, User, Bell, BrainCircuit, Sun, Moon, ChevronDown, Globe, Lock, Check } from 'lucide-react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import dynamic from 'next/dynamic'
+import { WEB_SEARCH_MIN_LEVEL, getLevelConfig, getLevelByExp } from '@/lib/level'
 
 const ExternalSearch = dynamic(() => import('@/components/ExternalSearch'), { ssr: false })
 import { useRouter, usePathname } from 'next/navigation'
@@ -14,6 +15,9 @@ interface UserData {
   username: string
   email: string
   avatarUrl?: string | null
+  role?: string
+  level?: number
+  exp?: number
 }
 
 // 赛博朋克风格主题切换按钮 - 小巧精致版
@@ -152,8 +156,73 @@ export default function Navbar() {
   const [user, setUser] = useState<UserData | null>(null)
   const [unreadCount, setUnreadCount] = useState(0)
   const [toast, setToast] = useState<string | null>(null)
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const router = useRouter()
   const pathname = usePathname()
+
+  const showToast = useCallback((message: string) => {
+    setToast(message)
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(null), 2800)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current)
+    }
+  }, [])
+
+  // 当前等级（以服务端返回的 level/exp 为准）
+  const userLevel = user ? Math.max(Number(user.level || 1), getLevelByExp(Number(user.exp || 0))) : 1
+  const userExp = Number(user?.exp || 0)
+  const canUseWebSearch = !!user && userLevel >= WEB_SEARCH_MIN_LEVEL
+  const webSearchRequiredExp = getLevelConfig(WEB_SEARCH_MIN_LEVEL).expRequired
+
+  // 拉取最新等级/经验（签到升级后无需刷新页面即可解锁全网搜索）
+  const refreshUserLevel = useCallback(async (): Promise<{ level: number; exp: number } | null> => {
+    if (!user?.id) return null
+    try {
+      const res = await fetch(`/api/user/profile/${user.id}?viewerId=${user.id}`)
+      if (!res.ok) return null
+      const data = await res.json()
+      const u = data?.user
+      if (!u) return null
+      const exp = Number(u.exp || 0)
+      const level = Math.max(Number(u.level || 1), getLevelByExp(exp))
+      setUser(prev => {
+        if (!prev || prev.id !== user.id) return prev
+        const merged = { ...prev, ...u, level, exp }
+        try { localStorage.setItem('user', JSON.stringify(merged)) } catch {}
+        return merged
+      })
+      return { level, exp }
+    } catch {
+      return null
+    }
+  }, [user?.id])
+
+  // 选择搜索范围：全网搜索需登录且达到 Lv.2
+  const selectSearchMode = async (mode: 'site' | 'web') => {
+    setModeMenuOpen(false)
+    if (mode === 'site') {
+      setSearchMode('site')
+      return
+    }
+    if (!user) {
+      showToast(`请先登录，并达到 Lv.${WEB_SEARCH_MIN_LEVEL} 后解锁全网搜索`)
+      return
+    }
+    // 先拉取最新等级，避免刚签到/升级后状态未刷新
+    const fresh = await refreshUserLevel()
+    const level = fresh?.level ?? userLevel
+    const exp = fresh?.exp ?? userExp
+    if (level < WEB_SEARCH_MIN_LEVEL) {
+      const remain = Math.max(0, webSearchRequiredExp - exp)
+      showToast(`全网搜索需达到 Lv.${WEB_SEARCH_MIN_LEVEL} 解锁（当前 Lv.${level}，还差 ${remain} 经验）。签到、分享、评论均可获得经验`)
+      return
+    }
+    setSearchMode('web')
+  }
 
   // 获取登录用户信息 + 校验单设备登录
   const doVerifySession = useCallback(() => {
@@ -264,16 +333,21 @@ export default function Navbar() {
     if (q) {
       // 未登录不能搜索（站内和全网都需要登录）
       if (!user) {
-        setToast('请先登录后再使用搜索功能')
+        showToast('请先登录后再使用搜索功能')
         setIsSearchOpen(false)
         setSearchQuery('')
         setTimeout(() => {
-          setToast(null)
           router.push('/login?redirect=' + encodeURIComponent(pathname))
         }, 1500)
         return
       }
       if (searchMode === 'web') {
+        // 二次校验等级（防止登录态/等级过期或前端状态被篡改）
+        if (!canUseWebSearch) {
+          setSearchMode('site')
+          showToast(`全网搜索需达到 Lv.${WEB_SEARCH_MIN_LEVEL} 解锁（当前 Lv.${userLevel}）`)
+          return
+        }
         setExternalQuery(q)
         setShowExternal(true)
       } else {
@@ -282,6 +356,90 @@ export default function Navbar() {
       setIsSearchOpen(false)
       setSearchQuery('')
     }
+  }
+
+  // 搜索范围下拉菜单（桌面端 / 移动端共用）
+  const renderSearchModeMenu = () => {
+    const remainExp = Math.max(0, webSearchRequiredExp - userExp)
+    return (
+      <div
+        className="absolute top-full left-0 mt-2 w-[236px] bg-cyber-card/95 backdrop-blur-md border border-neon-cyan/25 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(0,212,255,0.12)] z-50 overflow-hidden"
+        style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
+      >
+        <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5">
+          <span className="text-[9px] font-mono uppercase tracking-[0.22em] text-cyber-muted-foreground/70">搜索范围</span>
+          <span className="text-[9px] font-mono text-cyber-muted-foreground/40">SEARCH SCOPE</span>
+        </div>
+        <div className="px-1.5 pb-1.5 space-y-1">
+          <button
+            type="button"
+            onClick={() => selectSearchMode('site')}
+            className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-all duration-150 border ${
+              searchMode === 'site'
+                ? 'bg-neon-green/10 text-neon-green border-neon-green/30'
+                : 'text-cyber-foreground/80 hover:bg-cyber-muted/20 hover:text-cyber-foreground border-transparent'
+            }`}
+          >
+            <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center border ${
+              searchMode === 'site'
+                ? 'border-neon-green/40 bg-neon-green/10 text-neon-green'
+                : 'border-cyber-border/60 bg-cyber-background/50 text-cyber-muted-foreground'
+            }`}>
+              <Search className="w-3.5 h-3.5" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-xs font-mono font-bold">站内搜索</span>
+              <span className="block text-[10px] font-mono text-cyber-muted-foreground/60 truncate mt-0.5">本站工具 / 分享 / 资讯</span>
+            </span>
+            {searchMode === 'site' && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => selectSearchMode('web')}
+            className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-all duration-150 border ${
+              searchMode === 'web'
+                ? 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/30'
+                : canUseWebSearch
+                  ? 'text-cyber-foreground/80 hover:bg-neon-cyan/5 hover:text-neon-cyan border-transparent'
+                  : 'text-cyber-muted-foreground/70 hover:bg-cyber-muted/10 border-transparent'
+            }`}
+          >
+            <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center border ${
+              searchMode === 'web'
+                ? 'border-neon-cyan/40 bg-neon-cyan/10 text-neon-cyan'
+                : canUseWebSearch
+                  ? 'border-cyber-border/60 bg-cyber-background/50 text-neon-cyan/80'
+                  : 'border-cyber-border/40 bg-cyber-background/50 text-cyber-muted-foreground/50'
+            }`}>
+              {canUseWebSearch ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="flex items-center gap-1.5 text-xs font-mono font-bold">
+                全网搜索
+                <span className={`px-1.5 py-0.5 text-[9px] font-mono leading-none border ${
+                  canUseWebSearch
+                    ? 'text-neon-cyan border-neon-cyan/40 bg-neon-cyan/10'
+                    : 'text-yellow-400 border-yellow-500/40 bg-yellow-500/10'
+                }`}>
+                  {canUseWebSearch ? `Lv.${WEB_SEARCH_MIN_LEVEL} 已解锁` : `Lv.${WEB_SEARCH_MIN_LEVEL} 解锁`}
+                </span>
+              </span>
+              <span className="block text-[10px] font-mono text-cyber-muted-foreground/60 truncate mt-0.5">Wikipedia 百科全网检索</span>
+            </span>
+            {searchMode === 'web' && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+          </button>
+        </div>
+        <div className="px-3 py-2 border-t border-cyber-border/40 bg-cyber-background/40">
+          <p className="text-[10px] font-mono leading-relaxed text-cyber-muted-foreground/70">
+            {!user
+              ? `登录并达到 Lv.${WEB_SEARCH_MIN_LEVEL} 后解锁全网搜索`
+              : canUseWebSearch
+                ? `全网搜索已解锁 · 当前 Lv.${userLevel}`
+                : `全网搜索需 Lv.${WEB_SEARCH_MIN_LEVEL} · 当前 Lv.${userLevel}（还差 ${remainExp} 经验）`}
+          </p>
+        </div>
+      </div>
+    )
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -402,40 +560,21 @@ export default function Navbar() {
                 {/* 搜索模式下拉 */}
                 <div className="absolute left-9 top-1/2 -translate-y-1/2 z-10">
                   <button
-                    onClick={() => setModeMenuOpen(!modeMenuOpen)}
+                    type="button"
+                    onClick={() => { if (!modeMenuOpen) refreshUserLevel(); setModeMenuOpen(!modeMenuOpen) }}
                     onBlur={() => setTimeout(() => setModeMenuOpen(false), 200)}
-                    className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-cyber-muted-foreground hover:text-neon-green transition-colors border-r border-cyber-border/40 pr-2"
+                    aria-haspopup="menu"
+                    aria-expanded={modeMenuOpen}
+                    className={`flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors border-r pr-2 ${
+                      searchMode === 'web'
+                        ? 'text-neon-cyan border-neon-cyan/30'
+                        : 'text-cyber-muted-foreground hover:text-neon-green border-cyber-border/40'
+                    }`}
                   >
                     {searchMode === 'site' ? '站内' : '全网'}
                     <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${modeMenuOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  {modeMenuOpen && (
-                    <div className="absolute top-full left-0 mt-1.5 bg-cyber-card border border-neon-cyan/20 shadow-[0_0_20px_rgba(0,212,255,0.1)] z-50 min-w-[90px] overflow-hidden">
-                      <button
-                        onClick={() => { setSearchMode('site'); setModeMenuOpen(false) }}
-                        className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-mono transition-all ${
-                          searchMode === 'site'
-                            ? 'text-neon-green bg-neon-green/5 border-l-2 border-neon-green pl-2.5'
-                            : 'text-cyber-muted-foreground hover:bg-cyber-muted/20 hover:text-cyber-foreground'
-                        }`}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
-                        站内搜索
-                      </button>
-                      <div className="border-t border-cyber-border/30" />
-                      <button
-                        onClick={() => { setSearchMode('web'); setModeMenuOpen(false) }}
-                        className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-mono transition-all ${
-                          searchMode === 'web'
-                            ? 'text-neon-cyan bg-neon-cyan/5 border-l-2 border-neon-cyan pl-2.5'
-                            : 'text-cyber-muted-foreground hover:bg-cyber-muted/20 hover:text-cyber-foreground'
-                        }`}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan" />
-                        全网搜索
-                      </button>
-                    </div>
-                  )}
+                  {modeMenuOpen && renderSearchModeMenu()}
                 </div>
                 <input
                   type="text"
@@ -565,36 +704,21 @@ export default function Navbar() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neon-green z-10" />
               <div className="absolute left-9 top-1/2 -translate-y-1/2 z-10">
                 <button
-                  onClick={() => setModeMenuOpen(!modeMenuOpen)}
+                  type="button"
+                  onClick={() => { if (!modeMenuOpen) refreshUserLevel(); setModeMenuOpen(!modeMenuOpen) }}
                   onBlur={() => setTimeout(() => setModeMenuOpen(false), 200)}
-                  className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-cyber-muted-foreground hover:text-neon-green transition-colors border-r border-cyber-border/40 pr-2"
+                  aria-haspopup="menu"
+                  aria-expanded={modeMenuOpen}
+                  className={`flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors border-r pr-2 ${
+                    searchMode === 'web'
+                      ? 'text-neon-cyan border-neon-cyan/30'
+                      : 'text-cyber-muted-foreground hover:text-neon-green border-cyber-border/40'
+                  }`}
                 >
                   {searchMode === 'site' ? '站内' : '全网'}
                   <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${modeMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
-                {modeMenuOpen && (
-                  <div className="absolute top-full left-0 mt-1.5 bg-cyber-card border border-neon-cyan/20 shadow-[0_0_20px_rgba(0,212,255,0.1)] z-50 min-w-[90px] overflow-hidden">
-                    <button
-                      onClick={() => { setSearchMode('site'); setModeMenuOpen(false) }}
-                      className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-mono transition-all ${
-                        searchMode === 'site' ? 'text-neon-green bg-neon-green/5 border-l-2 border-neon-green pl-2.5' : 'text-cyber-muted-foreground hover:bg-cyber-muted/20 hover:text-cyber-foreground'
-                      }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-neon-green" />
-                      站内搜索
-                    </button>
-                    <div className="border-t border-cyber-border/30" />
-                    <button
-                      onClick={() => { setSearchMode('web'); setModeMenuOpen(false) }}
-                      className={`w-full flex items-center gap-2 px-3 py-2 text-xs font-mono transition-all ${
-                        searchMode === 'web' ? 'text-neon-cyan bg-neon-cyan/5 border-l-2 border-neon-cyan pl-2.5' : 'text-cyber-muted-foreground hover:bg-cyber-muted/20 hover:text-cyber-foreground'
-                      }`}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan" />
-                      全网搜索
-                    </button>
-                  </div>
-                )}
+                {modeMenuOpen && renderSearchModeMenu()}
               </div>
               <input
                 type="text"

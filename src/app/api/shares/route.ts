@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { uploadImage, parseBase64Image, isR2Configured } from '@/lib/r2'
 import sanitizeHtml from 'sanitize-html'
 import { requireUser } from '@/lib/auth'
+import { verifySubmissionGuard } from '@/lib/anti-bot'
 
 // GET /api/shares?type=tool|life|tech_share|qa_help&toolId=&sort=new|hot&page=1&limit=10&search=
 export async function GET(request: NextRequest) {
@@ -148,6 +149,15 @@ export async function POST(request: NextRequest) {
     if (contentType.includes('multipart/form-data')) {
       // 处理视频上传
       const formData = await request.formData()
+
+      // 防机器人（FormData 路径）
+      const guardError = await verifySubmissionGuard(request, {
+        _hp: formData.get('_hp'),
+        _ts: formData.get('_ts'),
+        turnstileToken: formData.get('turnstileToken'),
+      })
+      if (guardError) return guardError
+
       type = formData.get('type') as string
       content = formData.get('content') as string
       toolId = formData.get('toolId') as string
@@ -177,6 +187,11 @@ export async function POST(request: NextRequest) {
     } else {
       // 处理 JSON 请求（图片上传）
       const body = await request.json()
+
+      // 防机器人（JSON 路径）
+      const guardError = await verifySubmissionGuard(request, body)
+      if (guardError) return guardError
+
       type = body.type
       content = body.content
       toolId = body.toolId
@@ -204,6 +219,20 @@ export async function POST(request: NextRequest) {
     const poster = await prisma.user.findUnique({ where: { id: parseInt(userId) }, select: { role: true } })
     const isAdmin = poster?.role === 'ADMIN'
     if (isAdmin) shareStatus = 'approved'
+
+    // 防垃圾广告：普通用户每 24 小时最多发布 10 条分享
+    if (!isAdmin) {
+      const recentCount = await prisma.$queryRawUnsafe<Array<{ count: number }>>(
+        `SELECT COUNT(*)::int AS count FROM shares WHERE "userId" = $1::int AND "createdAt" >= NOW() - INTERVAL '24 hours'`,
+        auth.userId
+      )
+      if (Number(recentCount?.[0]?.count || 0) >= 10) {
+        return NextResponse.json(
+          { error: '今日发布次数已达上限（每天10次），请明天再试' },
+          { status: 429 }
+        )
+      }
+    }
     
     // 将 base64 图片上传到 R2，只存 URL 在数据库
     if (images && Array.isArray(images) && isR2Configured()) {

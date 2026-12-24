@@ -58,12 +58,15 @@ export default function ExternalSearch({ initialQuery = '', onClose }: ExternalS
       })
       clearTimeout(timeout)
 
-      if (!res.ok) throw new Error('搜索请求失败')
-      const data = await res.json()
-      if (data.error) throw new Error(data.error)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data.error) throw new Error(data.error || (res.status === 401 ? '请先登录后再使用全网搜索' : '搜索请求失败'))
       setResult(data)
-    } catch {
-      setResult({ query: q, error: '搜索失败，请稍后重试' })
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        setResult({ query: q, error: '搜索超时，请稍后重试' })
+      } else {
+        setResult({ query: q, error: err?.message || '搜索失败，请稍后重试' })
+      }
     } finally {
       setLoading(false)
     }
@@ -213,7 +216,7 @@ export default function ExternalSearch({ initialQuery = '', onClose }: ExternalS
           </>
         ) : !loading && (
           <p className="text-cyber-muted-foreground/50 font-mono text-xs text-center">
-            由 Wikipedia 提供百科搜索 · 完全免费 无限使用
+            Lv.2 解锁 · 由 Wikipedia 提供百科搜索
           </p>
         )}
       </div>

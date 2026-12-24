@@ -7,6 +7,7 @@ import { EXP_RULES } from '@/lib/level'
 import { checkAndUnlock } from '@/lib/check-achievements'
 import sanitizeHtml from 'sanitize-html'
 import { requireUser } from '@/lib/auth'
+import { verifySubmissionGuard } from '@/lib/anti-bot'
 
 // GET /api/shares/[id]/comments - 获取分享的评论列表
 export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -57,6 +58,11 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     const userId = auth.userId
 
     const body = await request.json()
+
+    // 防机器人：蜜罐 + 时间戳 + Turnstile（如已配置）
+    const guardError = await verifySubmissionGuard(request, body)
+    if (guardError) return guardError
+
     let { content, parentId } = body
 
     if (!content || content.trim() === '') {

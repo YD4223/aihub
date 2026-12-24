@@ -3,6 +3,8 @@ import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import { findBannedIdentity } from '@/lib/banned'
+import { getUserLevel } from '@/lib/user-level'
+import { verifySubmissionGuard } from '@/lib/anti-bot'
 
 // 登录频率限制：每 IP 最多连续失败 5 次，锁定 5 分钟
 const loginAttempts = new Map<string, { count: number; lockedUntil: number }>()
@@ -55,7 +57,13 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    const { email, username, password } = await request.json()
+    const body = await request.json()
+
+    // 防机器人：蜜罐 + 时间戳 + Turnstile（如已配置）
+    const guardError = await verifySubmissionGuard(request, body)
+    if (guardError) return guardError
+
+    const { email, username, password } = body
 
     if (!password) {
       return NextResponse.json(
@@ -150,12 +158,13 @@ export async function POST(request: NextRequest) {
       sessionToken, user.id
     )
 
-    // 返回用户信息（不包含密码）
+    // 返回用户信息（不包含密码）+ 当前等级/经验（供全网搜索等 Lv 门槛判断）
     const { password: _, ...userWithoutPassword } = user
+    const levelInfo = await getUserLevel(user.id)
 
     const res = NextResponse.json({
       message: '登录成功',
-      user: userWithoutPassword,
+      user: { ...userWithoutPassword, level: levelInfo.level, exp: levelInfo.exp },
       sessionToken
     })
     res.cookies.set('auth_token', sessionToken, {

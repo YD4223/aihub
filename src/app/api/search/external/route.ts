@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireWebSearchAccess } from '@/lib/user-level'
 
 // GET /api/search/external?q=搜索词
-// 代理 Wikipedia API（免费、无限制、境内可访问、百科结果）
+// 全网搜索：必须登录且达到 Lv.2；代理 Wikipedia API（免费、无限制、境内可访问、百科结果）
 export async function GET(request: NextRequest) {
+  // 等级门槛（服务端强制校验，防止绕过前端直接调用）
+  const access = await requireWebSearchAccess(request)
+  if (access instanceof NextResponse) return access
+
   const q = request.nextUrl.searchParams.get('q')
   if (!q || !q.trim()) {
     return NextResponse.json({ results: [] })
@@ -80,7 +85,8 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json(result, {
-      headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' }
+      // 需要按登录态/等级鉴权，禁止公共 CDN 缓存（仅允许用户浏览器私有缓存）
+      headers: { 'Cache-Control': 'private, max-age=300' }
     })
   } catch (error: any) {
     console.error('外部搜索失败:', error.message)

@@ -1,9 +1,11 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { 
+import {
   MessageCircle, Search, Clock, Loader2, Send, Zap, ChevronUp, ChevronDown
 } from 'lucide-react'
+import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import { useFormGuard } from '@/lib/useFormGuard'
 
 interface ToolShareSectionProps {
   toolId: number
@@ -48,6 +50,7 @@ function stringToColor(str: string): string {
 }
 
 export default function ToolShareSection({ toolId, toolName }: ToolShareSectionProps) {
+  const guard = useFormGuard()
   // 评论状态
   const [comments, setComments] = useState<ShareComment[]>([])
   const [commentsLoading, setCommentsLoading] = useState(false)
@@ -115,7 +118,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
       const res = await fetch(`/api/tools/${toolId}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: commentInput, userId: user.id })
+        body: JSON.stringify({ content: commentInput, userId: user.id, ...guard.guardFields() })
       })
       const data = await res.json()
       if (data.error) { alert(data.error); return }
@@ -140,6 +143,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
       console.error('发表评论失败:', error)
     } finally {
       setCommentSubmitting(false)
+      guard.resetGuard()
     }
   }
 
@@ -218,6 +222,14 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
             />
           </div>
         )}
+
+        {/* 人机验证（配置 Cloudflare Turnstile 后显示） */}
+        <HoneypotInput inputRef={guard.hpRef} />
+        <TurnstileWidget
+          onToken={guard.setTurnstileToken}
+          resetKey={guard.turnstileResetKey}
+          className="mb-3"
+        />
 
         {/* 评论输入 */}
         <div className="flex gap-3 mb-6">
