@@ -361,62 +361,72 @@ export default function Navbar() {
   // 搜索范围下拉菜单（桌面端 / 移动端共用）
   const renderSearchModeMenu = () => {
     const remainExp = Math.max(0, webSearchRequiredExp - userExp)
+    const expProgress = Math.min(100, Math.max(0, Math.round((userExp / webSearchRequiredExp) * 100)))
     return (
       <div
-        className="absolute top-full left-0 mt-2 w-[236px] bg-cyber-card/95 backdrop-blur-md border border-neon-cyan/25 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(0,212,255,0.12)] z-50 overflow-hidden"
-        style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
+        className="absolute left-0 top-full mt-2.5 w-[288px] max-w-[calc(100vw-2rem)] z-50 bg-cyber-card border border-cyber-border/80 shadow-[0_18px_48px_rgba(0,0,0,0.7)]"
+        onMouseDown={(e) => e.preventDefault()}
       >
-        <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5">
-          <span className="text-[9px] font-mono uppercase tracking-[0.22em] text-cyber-muted-foreground/70">搜索范围</span>
-          <span className="text-[9px] font-mono text-cyber-muted-foreground/40">SEARCH SCOPE</span>
+        {/* 顶部霓虹细线 */}
+        <div className={`h-[2px] w-full ${searchMode === 'web' ? 'bg-gradient-to-r from-neon-cyan via-neon-cyan/60 to-transparent' : 'bg-gradient-to-r from-neon-green via-neon-green/60 to-transparent'}`} />
+
+        {/* 标题 */}
+        <div className="flex items-center justify-between px-4 pt-3 pb-2">
+          <span className="text-[11px] font-mono font-bold tracking-widest text-cyber-foreground/85">搜索范围</span>
+          <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-cyber-muted-foreground/50">Search Scope</span>
         </div>
-        <div className="px-1.5 pb-1.5 space-y-1">
+
+        {/* 选项 */}
+        <div className="px-2.5 pb-2.5 space-y-2">
           <button
             type="button"
             onClick={() => selectSearchMode('site')}
-            className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-all duration-150 border ${
+            className={`relative w-full flex items-center gap-3 pl-2.5 pr-3 py-2.5 text-left border transition-colors duration-150 ${
               searchMode === 'site'
-                ? 'bg-neon-green/10 text-neon-green border-neon-green/30'
-                : 'text-cyber-foreground/80 hover:bg-cyber-muted/20 hover:text-cyber-foreground border-transparent'
+                ? 'bg-neon-green/10 border-neon-green/40'
+                : 'bg-cyber-background/30 border-cyber-border/50 hover:bg-cyber-muted/15 hover:border-cyber-border'
             }`}
           >
-            <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center border ${
+            {searchMode === 'site' && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-neon-green" />}
+            <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center border ${
               searchMode === 'site'
-                ? 'border-neon-green/40 bg-neon-green/10 text-neon-green'
-                : 'border-cyber-border/60 bg-cyber-background/50 text-cyber-muted-foreground'
+                ? 'border-neon-green/50 bg-neon-green/10 text-neon-green'
+                : 'border-cyber-border/70 bg-cyber-background/60 text-cyber-muted-foreground'
             }`}>
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-4 h-4" />
             </span>
             <span className="flex-1 min-w-0">
-              <span className="block text-xs font-mono font-bold">站内搜索</span>
-              <span className="block text-[10px] font-mono text-cyber-muted-foreground/60 truncate mt-0.5">本站工具 / 分享 / 资讯</span>
+              <span className={`block text-[13px] font-mono font-bold leading-none ${searchMode === 'site' ? 'text-neon-green' : 'text-cyber-foreground/85'}`}>站内搜索</span>
+              <span className="block text-[11px] font-mono text-cyber-muted-foreground/70 leading-none mt-1.5 truncate">本站工具 / 分享 / 资讯</span>
             </span>
-            {searchMode === 'site' && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+            {searchMode === 'site' && <Check className="w-4 h-4 flex-shrink-0 text-neon-green" />}
           </button>
+
           <button
             type="button"
             onClick={() => selectSearchMode('web')}
-            className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-left transition-all duration-150 border ${
+            className={`relative w-full flex items-center gap-3 pl-2.5 pr-3 py-2.5 text-left border transition-colors duration-150 ${
               searchMode === 'web'
-                ? 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/30'
+                ? 'bg-neon-cyan/10 border-neon-cyan/40'
                 : canUseWebSearch
-                  ? 'text-cyber-foreground/80 hover:bg-neon-cyan/5 hover:text-neon-cyan border-transparent'
-                  : 'text-cyber-muted-foreground/70 hover:bg-cyber-muted/10 border-transparent'
+                  ? 'bg-cyber-background/30 border-cyber-border/50 hover:bg-neon-cyan/5 hover:border-neon-cyan/30'
+                  : 'bg-cyber-background/30 border-cyber-border/40 hover:border-cyber-border'
             }`}
           >
-            <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center border ${
+            {searchMode === 'web' && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-neon-cyan" />}
+            <span className={`flex h-9 w-9 flex-shrink-0 items-center justify-center border ${
               searchMode === 'web'
-                ? 'border-neon-cyan/40 bg-neon-cyan/10 text-neon-cyan'
+                ? 'border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan'
                 : canUseWebSearch
-                  ? 'border-cyber-border/60 bg-cyber-background/50 text-neon-cyan/80'
-                  : 'border-cyber-border/40 bg-cyber-background/50 text-cyber-muted-foreground/50'
+                  ? 'border-neon-cyan/30 bg-cyber-background/60 text-neon-cyan/85'
+                  : 'border-cyber-border/50 bg-cyber-background/60 text-cyber-muted-foreground/60'
             }`}>
-              {canUseWebSearch ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+              {canUseWebSearch ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             </span>
             <span className="flex-1 min-w-0">
-              <span className="flex items-center gap-1.5 text-xs font-mono font-bold">
-                全网搜索
-                <span className={`px-1.5 py-0.5 text-[9px] font-mono leading-none border ${
+              <span className="flex items-center gap-2">
+                <span className={`text-[13px] font-mono font-bold leading-none ${searchMode === 'web' ? 'text-neon-cyan' : canUseWebSearch ? 'text-cyber-foreground/85' : 'text-cyber-foreground/60'}`}>全网搜索</span>
+                <span className={`px-1.5 py-[3px] text-[9px] font-mono font-bold leading-none border ${
                   canUseWebSearch
                     ? 'text-neon-cyan border-neon-cyan/40 bg-neon-cyan/10'
                     : 'text-yellow-400 border-yellow-500/40 bg-yellow-500/10'
@@ -424,19 +434,35 @@ export default function Navbar() {
                   {canUseWebSearch ? `Lv.${WEB_SEARCH_MIN_LEVEL} 已解锁` : `Lv.${WEB_SEARCH_MIN_LEVEL} 解锁`}
                 </span>
               </span>
-              <span className="block text-[10px] font-mono text-cyber-muted-foreground/60 truncate mt-0.5">Wikipedia 百科全网检索</span>
+              <span className="block text-[11px] font-mono text-cyber-muted-foreground/70 leading-none mt-1.5 truncate">Wikipedia 百科全网检索</span>
             </span>
-            {searchMode === 'web' && <Check className="w-3.5 h-3.5 flex-shrink-0" />}
+            {searchMode === 'web' && <Check className="w-4 h-4 flex-shrink-0 text-neon-cyan" />}
           </button>
         </div>
-        <div className="px-3 py-2 border-t border-cyber-border/40 bg-cyber-background/40">
-          <p className="text-[10px] font-mono leading-relaxed text-cyber-muted-foreground/70">
-            {!user
-              ? `登录并达到 Lv.${WEB_SEARCH_MIN_LEVEL} 后解锁全网搜索`
-              : canUseWebSearch
-                ? `全网搜索已解锁 · 当前 Lv.${userLevel}`
-                : `全网搜索需 Lv.${WEB_SEARCH_MIN_LEVEL} · 当前 Lv.${userLevel}（还差 ${remainExp} 经验）`}
-          </p>
+
+        {/* 底部状态 */}
+        <div className="border-t border-cyber-border/50 bg-cyber-background/50 px-4 py-3">
+          {!user ? (
+            <p className="flex items-center gap-1.5 text-[11px] font-mono text-cyber-muted-foreground/80 leading-none">
+              <Lock className="w-3 h-3 flex-shrink-0" />
+              登录并达到 Lv.{WEB_SEARCH_MIN_LEVEL} 后解锁全网搜索
+            </p>
+          ) : canUseWebSearch ? (
+            <p className="flex items-center gap-1.5 text-[11px] font-mono text-neon-cyan/90 leading-none">
+              <Check className="w-3 h-3 flex-shrink-0" />
+              全网搜索已解锁 · 当前 Lv.{userLevel}
+            </p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono leading-none">
+                <span className="text-cyber-muted-foreground/80">还差 {remainExp} 经验解锁</span>
+                <span className="text-cyber-muted-foreground/50">Lv.{userLevel} / Lv.{WEB_SEARCH_MIN_LEVEL}</span>
+              </div>
+              <div className="mt-2.5 h-1 w-full bg-cyber-border/50 overflow-hidden">
+                <div className="h-full bg-neon-cyan transition-all duration-300" style={{ width: `${expProgress}%` }} />
+              </div>
+            </>
+          )}
         </div>
       </div>
     )
@@ -557,7 +583,7 @@ export default function Navbar() {
                   className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neon-green cursor-pointer z-10"
                   onClick={handleSearch}
                 />
-                {/* 搜索模式下拉 */}
+                {/* 搜索模式触发按钮 */}
                 <div className="absolute left-9 top-1/2 -translate-y-1/2 z-10">
                   <button
                     type="button"
@@ -565,16 +591,17 @@ export default function Navbar() {
                     onBlur={() => setTimeout(() => setModeMenuOpen(false), 200)}
                     aria-haspopup="menu"
                     aria-expanded={modeMenuOpen}
-                    className={`flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors border-r pr-2 ${
+                    className={`flex items-center gap-1 h-6 pl-1 pr-2.5 text-[11px] font-mono font-bold tracking-wide transition-colors border-r rounded-none ${
                       searchMode === 'web'
-                        ? 'text-neon-cyan border-neon-cyan/30'
-                        : 'text-cyber-muted-foreground hover:text-neon-green border-cyber-border/40'
+                        ? 'text-neon-cyan border-neon-cyan/40 hover:bg-neon-cyan/10'
+                        : modeMenuOpen
+                          ? 'text-neon-green border-neon-green/40 bg-neon-green/10'
+                          : 'text-cyber-muted-foreground hover:text-neon-green hover:bg-cyber-muted/10 border-cyber-border/50'
                     }`}
                   >
                     {searchMode === 'site' ? '站内' : '全网'}
-                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${modeMenuOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${modeMenuOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  {modeMenuOpen && renderSearchModeMenu()}
                 </div>
                 <input
                   type="text"
@@ -582,8 +609,9 @@ export default function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="input-cyber w-12 md:w-36 lg:w-48 xl:w-64 text-xs pl-[90px]"
+                  className="input-cyber w-12 md:w-40 lg:w-56 xl:w-64 text-xs pl-[100px]"
                 />
+                {modeMenuOpen && renderSearchModeMenu()}
               </div>
               <Link href="/submit" className="btn-cyber text-xs py-2 px-3 md:px-4">
                 <Zap className="w-3 h-3 inline mr-1" />
@@ -709,16 +737,17 @@ export default function Navbar() {
                   onBlur={() => setTimeout(() => setModeMenuOpen(false), 200)}
                   aria-haspopup="menu"
                   aria-expanded={modeMenuOpen}
-                  className={`flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors border-r pr-2 ${
+                  className={`flex items-center gap-1 h-6 pl-1 pr-2.5 text-[11px] font-mono font-bold tracking-wide transition-colors border-r ${
                     searchMode === 'web'
-                      ? 'text-neon-cyan border-neon-cyan/30'
-                      : 'text-cyber-muted-foreground hover:text-neon-green border-cyber-border/40'
+                      ? 'text-neon-cyan border-neon-cyan/40'
+                      : modeMenuOpen
+                        ? 'text-neon-green border-neon-green/40 bg-neon-green/10'
+                        : 'text-cyber-muted-foreground border-cyber-border/50'
                   }`}
                 >
                   {searchMode === 'site' ? '站内' : '全网'}
-                  <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${modeMenuOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${modeMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
-                {modeMenuOpen && renderSearchModeMenu()}
               </div>
               <input
                 type="text"
@@ -729,6 +758,7 @@ export default function Navbar() {
                 autoFocus
                 className="input-cyber w-full pl-[100px]"
               />
+              {modeMenuOpen && renderSearchModeMenu()}
             </div>
             <button
               className="px-4 py-3 text-cyber-foreground font-mono hover:text-neon-green transition-colors"
