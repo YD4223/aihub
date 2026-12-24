@@ -364,7 +364,7 @@ export default function Navbar() {
     const expProgress = Math.min(100, Math.max(0, Math.round((userExp / webSearchRequiredExp) * 100)))
     return (
       <div
-        className="absolute left-0 top-full mt-2.5 w-[288px] max-w-[calc(100vw-2rem)] z-50 bg-cyber-card border border-cyber-border/80 shadow-[0_18px_48px_rgba(0,0,0,0.7)]"
+        className="absolute left-0 top-full mt-2.5 w-64 max-w-[calc(100vw-2rem)] z-50 bg-cyber-card border border-cyber-border/80 shadow-[0_18px_48px_rgba(0,0,0,0.7)]"
         onMouseDown={(e) => e.preventDefault()}
       >
         {/* 顶部霓虹细线 */}
@@ -609,7 +609,7 @@ export default function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="input-cyber w-12 md:w-40 lg:w-56 xl:w-64 text-xs pl-[100px]"
+                  className="input-cyber w-12 md:w-36 lg:w-52 xl:w-64 text-xs pl-[100px]"
                 />
                 {modeMenuOpen && renderSearchModeMenu()}
               </div>
