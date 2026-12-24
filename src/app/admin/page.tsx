@@ -10,7 +10,8 @@ import {
   ChevronLeft, ChevronRight, RefreshCw,
   ExternalLink, User, Users, Ban, RotateCcw,
   Flag, Shield, Unlock, Info, Mail, Megaphone, Link2,
-  Code, HelpCircle, Box, FileText, BarChart3, Activity
+  Code, HelpCircle, Box, FileText, BarChart3, Activity,
+  Pencil, LayoutDashboard
 } from 'lucide-react'
 import { getAvatarInitial } from '@/lib/utils'
 import AnnouncementManager from '@/components/AnnouncementManager'
@@ -147,6 +148,12 @@ export default function AdminPage() {
   const [showShareModal, setShowShareModal] = useState<number | null>(null)
   const [shareReviewNote, setShareReviewNote] = useState('')
   const [expandedShares, setExpandedShares] = useState<Set<number>>(new Set())
+  // 编辑分享/用户提交工具
+  const [editShare, setEditShare] = useState<any | null>(null)
+  const [editForm, setEditForm] = useState<Record<string, string>>({})
+  const [editSaving, setEditSaving] = useState(false)
+  const [editError, setEditError] = useState('')
+  const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([])
 
   // 举报管理状态
   const [reports, setReports] = useState<any[]>([])
@@ -424,6 +431,71 @@ export default function AdminPage() {
     }
   }
 
+  // 打开编辑弹窗（用户提交的工具 + 分享文案）
+  const openEditShare = async (share: any) => {
+    setEditShare(share)
+    setEditError('')
+    setEditForm({
+      content: share.content || '',
+      tags: share.tags || '',
+      submitToolName: share.submitToolName || '',
+      submitToolWebsite: share.submitToolWebsite || '',
+      submitToolDesc: share.submitToolDesc || '',
+      submitToolCategory: share.submitToolCategory || '',
+      submitToolPricing: share.submitToolPricing || '',
+      submitToolGithub: share.submitToolGithub || '',
+      submitToolLogo: share.submitToolLogo || '',
+    })
+    if (categories.length === 0) {
+      try {
+        const res = await fetch('/api/categories')
+        if (res.ok) {
+          const data = await res.json()
+          setCategories(data.categories || [])
+        }
+      } catch {
+        // 分类加载失败时下拉为空，仍可手动保存其它字段
+      }
+    }
+  }
+
+  const handleSaveShareEdit = async () => {
+    if (!editShare) return
+    setEditSaving(true)
+    setEditError('')
+    try {
+      const payload: Record<string, string> = {
+        content: editForm.content || '',
+        tags: editForm.tags || '',
+      }
+      if (editShare.type === 'tool') {
+        payload.submitToolName = editForm.submitToolName || ''
+        payload.submitToolWebsite = editForm.submitToolWebsite || ''
+        payload.submitToolDesc = editForm.submitToolDesc || ''
+        payload.submitToolCategory = editForm.submitToolCategory || ''
+        payload.submitToolPricing = editForm.submitToolPricing || ''
+        payload.submitToolGithub = editForm.submitToolGithub || ''
+        payload.submitToolLogo = editForm.submitToolLogo || ''
+      }
+      const res = await fetch(`/api/admin/shares/${editShare.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        setEditShare(null)
+        loadShares(sharePage)
+      } else {
+        setEditError(data.error || `保存失败（${res.status}）`)
+      }
+    } catch {
+      setEditError('保存失败：网络错误，请重试')
+    } finally {
+      setEditSaving(false)
+    }
+  }
+
   // 批量审核工具
   const handleBatchReviewTools = async (action: 'approve' | 'reject') => {
     const ids = Array.from(selectedToolIds)
@@ -583,166 +655,106 @@ export default function AdminPage() {
   }, [activeTab, verifyLogSuccessFilter])
 
   return !authChecked ? (
-    <div className="min-h-screen bg-gray-300 flex items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center bg-slate-100">
       <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto mb-4" />
+        <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-gray-900" />
         <p className="text-gray-500">验证身份中...</p>
       </div>
     </div>
   ) : !isAdmin ? notFound() : (
-    <div className="min-h-screen bg-gray-300">
+    <div className="min-h-screen bg-slate-100 pb-16">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">后台管理</h1>
-              <p className="text-sm text-gray-500 mt-1">审核工具和管理评论</p>
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-indigo-600 text-white shadow-sm">
+              <LayoutDashboard className="h-5 w-5" />
             </div>
-            <Link href="/" className="text-sm text-gray-500 hover:text-gray-700">
-              ← 返回首页
-            </Link>
+            <div>
+              <h1 className="text-lg font-bold leading-tight text-gray-900">管理后台</h1>
+              <p className="text-xs text-gray-500">审核内容 · 管理用户 · 站点运营</p>
+            </div>
           </div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 shadow-sm transition-colors hover:bg-gray-50 hover:text-gray-900"
+          >
+            <ExternalLink className="h-4 w-4" />
+            返回首页
+          </Link>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* 数据统计 */}
         <StatsCards />
-        
+
         {/* Tab 切换 */}
-        <div className="flex gap-4 mb-6 overflow-x-auto pb-1 flex-nowrap">
-          <button
-            onClick={() => setActiveTab('tools')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'tools' 
-                ? 'bg-primary-600 text-white' 
-                : 'bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500'
-            }`}
-          >
-            <Wrench className="w-5 h-5" />
-            工具审核
-            {toolStats.pending > 0 && (
-              <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                {toolStats.pending}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab('comments')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'comments' 
-                ? 'bg-primary-600 text-white' 
-                : 'bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500'
-            }`}
-          >
-            <MessageSquare className="w-5 h-5" />
-            评论管理
-          </button>
-          <button
-            onClick={() => setActiveTab('shares')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'shares' 
-                ? 'bg-primary-600 text-white' 
-                : 'bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500'
-            }`}
-          >
-            <Share2 className="w-5 h-5" />
-            分享管理
-            {shareStats.pending > 0 && (
-              <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                {shareStats.pending}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => setActiveTab('reports')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'reports' 
-                ? 'bg-primary-600 text-white' 
-                : 'bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500'
-            }`}
-          >
-            <Flag className="w-5 h-5" />
-            举报管理
-            {reportStats.pending > 0 && (
-              <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">
-                {reportStats.pending}
-              </span>
-            )}
-          </button>
+        <div className="admin-tabbar mb-6 flex gap-1 overflow-x-auto rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm">
+          {([
+            { key: 'tools', label: '工具审核', icon: Wrench, badge: toolStats.pending },
+            { key: 'comments', label: '评论管理', icon: MessageSquare, badge: 0 },
+            { key: 'shares', label: '分享管理', icon: Share2, badge: shareStats.pending },
+            { key: 'reports', label: '举报管理', icon: Flag, badge: reportStats.pending },
+            { key: 'verifyLogs', label: '验证码日志', icon: Mail, badge: 0 },
+            { key: 'announcements', label: '公告管理', icon: Megaphone, badge: 0 },
+            { key: 'friendLinks', label: '友情链接', icon: Link2, badge: 0 },
+          ] as Array<{ key: TabType; label: string; icon: any; badge: number }>).map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
+                activeTab === tab.key
+                  ? 'bg-primary-600 text-white shadow-sm shadow-primary-600/30'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              }`}
+            >
+              <tab.icon className="h-4 w-4" />
+              {tab.label}
+              {tab.badge > 0 && (
+                <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${
+                  activeTab === tab.key ? 'bg-white/25 text-white' : 'bg-red-500 text-white'
+                }`}>
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          ))}
           <Link
             href="/admin/users"
-            className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-600 transition-all hover:bg-gray-100 hover:text-gray-900"
           >
-            <Users className="w-5 h-5" />
+            <Users className="h-4 w-4" />
             用户管理
           </Link>
-          <button
-            onClick={() => setActiveTab('verifyLogs')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'verifyLogs' 
-                ? 'bg-primary-600 text-white' 
-                : 'bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500'
-            }`}
-          >
-            <Mail className="w-5 h-5" />
-            验证码日志
-          </button>
-          <button
-            onClick={() => setActiveTab('announcements')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'announcements' 
-                ? 'bg-primary-600 text-white' 
-                : 'bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500'
-            }`}
-          >
-            <Megaphone className="w-5 h-5" />
-            公告管理
-          </button>
-          <button
-            onClick={() => setActiveTab('friendLinks')}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
-              activeTab === 'friendLinks' 
-                ? 'bg-primary-600 text-white' 
-                : 'bg-white text-gray-600 border border-gray-400 shadow-sm hover:bg-gray-50 hover:border-gray-500'
-            }`}
-          >
-            <Link2 className="w-5 h-5" />
-            友情链接
-          </button>
         </div>
 
         {/* 工具审核 Tab */}
         {activeTab === 'tools' && (
           <>
             {/* 统计卡片 */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-              {[
-                { label: '待审核', value: toolStats.pending, color: 'amber', icon: Clock },
-                { label: '已通过', value: toolStats.approved, color: 'green', icon: CheckCircle },
-                { label: '已拒绝', value: toolStats.rejected, color: 'red', icon: XCircle },
-                { label: '已下架', value: toolStats.suspended, color: 'purple', icon: Ban },
-                { label: '全部', value: toolStats.total, color: 'gray', icon: Eye },
-              ].map(stat => (
+            <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {([
+                { label: '待审核', value: toolStats.pending, filter: 'pending', icon: Clock, iconCls: 'bg-amber-100 text-amber-600', activeCls: 'border-amber-400 bg-amber-50 ring-2 ring-amber-200' },
+                { label: '已通过', value: toolStats.approved, filter: 'approved', icon: CheckCircle, iconCls: 'bg-green-100 text-green-600', activeCls: 'border-green-400 bg-green-50 ring-2 ring-green-200' },
+                { label: '已拒绝', value: toolStats.rejected, filter: 'rejected', icon: XCircle, iconCls: 'bg-red-100 text-red-600', activeCls: 'border-red-400 bg-red-50 ring-2 ring-red-200' },
+                { label: '已下架', value: toolStats.suspended, filter: 'suspended', icon: Ban, iconCls: 'bg-purple-100 text-purple-600', activeCls: 'border-purple-400 bg-purple-50 ring-2 ring-purple-200' },
+                { label: '全部', value: toolStats.total, filter: 'all', icon: Eye, iconCls: 'bg-gray-100 text-gray-600', activeCls: 'border-gray-400 bg-gray-100 ring-2 ring-gray-200' },
+              ] as Array<{ label: string; value: number; filter: StatusFilter; icon: any; iconCls: string; activeCls: string }>).map(stat => (
                 <button
                   key={stat.label}
-                  onClick={() => setStatusFilter(stat.label === '全部' ? 'all' : stat.label === '待审核' ? 'pending' : stat.label === '已通过' ? 'approved' : stat.label === '已拒绝' ? 'rejected' : 'suspended')}
-                  className={`text-left bg-white rounded-xl p-4 border-2 transition-all ${
-                    (statusFilter === 'all' && stat.label === '全部') ||
-                    (statusFilter === 'pending' && stat.label === '待审核') ||
-                    (statusFilter === 'approved' && stat.label === '已通过') ||
-                    (statusFilter === 'rejected' && stat.label === '已拒绝') ||
-                    (statusFilter === 'suspended' && stat.label === '已下架')
-                      ? `border-${stat.color}-500 ring-1 ring-${stat.color}-500`
-                      : 'border-gray-300 hover:border-gray-400 shadow-sm'
+                  onClick={() => { setStatusFilter(stat.filter); setToolPage(1) }}
+                  className={`flex items-center justify-between rounded-2xl border-2 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                    statusFilter === stat.filter ? stat.activeCls : 'border-gray-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-gray-800 mb-1">
-                    <stat.icon className="w-4 h-4" />
-                    <span className="text-xs">{stat.label}</span>
+                  <div>
+                    <div className="text-xs font-medium text-gray-500">{stat.label}</div>
+                    <div className="mt-1 text-2xl font-bold text-gray-900">{stat.value}</div>
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconCls}`}>
+                    <stat.icon className="h-5 w-5" />
+                  </span>
                 </button>
               ))}
             </div>
@@ -1266,33 +1278,33 @@ export default function AdminPage() {
                           </div>
                         )}
                       </div>
-                      <div className="flex flex-col gap-2">
+                      <div className="flex flex-shrink-0 flex-col gap-1.5">
                         {comment.status === 'suspended' ? (
                           <button
                             onClick={() => handleReviewComment(comment.id, 'restore')}
                             disabled={processingComment === comment.id}
-                            className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                            title="恢复显示"
+                            className="inline-flex items-center justify-center gap-1 rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-medium text-green-600 transition-colors hover:bg-green-100 disabled:opacity-50"
                           >
-                            {processingComment === comment.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
+                            {processingComment === comment.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
+                            恢复显示
                           </button>
                         ) : (
                           <button
                             onClick={() => setShowCommentModal(comment.id)}
                             disabled={processingComment === comment.id}
-                            className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                            title="下架评论"
+                            className="inline-flex items-center justify-center gap-1 rounded-lg bg-purple-50 px-2.5 py-1.5 text-xs font-medium text-purple-600 transition-colors hover:bg-purple-100 disabled:opacity-50"
                           >
-                            <Ban className="w-4 h-4" />
+                            <Ban className="h-3.5 w-3.5" />
+                            下架
                           </button>
                         )}
                         <button
                           onClick={() => handleDeleteComment(comment.id)}
                           disabled={deletingComment === comment.id}
-                          className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                          title="删除评论"
+                          className="inline-flex items-center justify-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-medium text-gray-500 ring-1 ring-gray-200 transition-colors hover:bg-red-50 hover:text-red-600 hover:ring-red-200 disabled:opacity-50"
                         >
-                          {deletingComment === comment.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                          {deletingComment === comment.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                          删除
                         </button>
                       </div>
                     </div>
@@ -1326,43 +1338,33 @@ export default function AdminPage() {
         {activeTab === 'shares' && (
           <>
             {/* 统计卡片 */}
-            <div className="grid grid-cols-2 md:grid-cols-7 gap-4 mb-6">
-              {[
-                { label: '待审核', value: shareStats.pending, color: 'amber', icon: Clock },
-                { label: '已通过', value: shareStats.approved, color: 'green', icon: CheckCircle },
-                { label: '已拒绝', value: shareStats.rejected, color: 'red', icon: XCircle },
-                { label: '已下架', value: shareStats.suspended, color: 'purple', icon: Ban },
-                { label: '工具圈', value: shareStats.tool || 0, color: 'orange', icon: Wrench },
-                { label: '生活圈', value: shareStats.life || 0, color: 'green', icon: Share2 },
-                { label: '技术分享', value: shareStats.tech || 0, color: 'sky', icon: Code },
-                { label: '问答求助', value: shareStats.qa || 0, color: 'purple', icon: HelpCircle },
-                { label: '总计', value: shareStats.total, color: 'gray', icon: Share2 }
-              ].map((stat) => (
+            <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {([
+                { label: '待审核', value: shareStats.pending, icon: Clock, iconCls: 'bg-amber-100 text-amber-600', activeCls: 'border-amber-400 bg-amber-50 ring-2 ring-amber-200', isActive: shareStatusFilter === 'pending' && shareTypeFilter === 'all', onClick: () => { setShareStatusFilter('pending'); setShareTypeFilter('all'); setSharePage(1) } },
+                { label: '已通过', value: shareStats.approved, icon: CheckCircle, iconCls: 'bg-green-100 text-green-600', activeCls: 'border-green-400 bg-green-50 ring-2 ring-green-200', isActive: shareStatusFilter === 'approved' && shareTypeFilter === 'all', onClick: () => { setShareStatusFilter('approved'); setShareTypeFilter('all'); setSharePage(1) } },
+                { label: '已拒绝', value: shareStats.rejected, icon: XCircle, iconCls: 'bg-red-100 text-red-600', activeCls: 'border-red-400 bg-red-50 ring-2 ring-red-200', isActive: shareStatusFilter === 'rejected' && shareTypeFilter === 'all', onClick: () => { setShareStatusFilter('rejected'); setShareTypeFilter('all'); setSharePage(1) } },
+                { label: '已下架', value: shareStats.suspended, icon: Ban, iconCls: 'bg-purple-100 text-purple-600', activeCls: 'border-purple-400 bg-purple-50 ring-2 ring-purple-200', isActive: shareStatusFilter === 'suspended' && shareTypeFilter === 'all', onClick: () => { setShareStatusFilter('suspended'); setShareTypeFilter('all'); setSharePage(1) } },
+                { label: '工具圈', value: shareStats.tool || 0, icon: Wrench, iconCls: 'bg-orange-100 text-orange-600', activeCls: 'border-orange-400 bg-orange-50 ring-2 ring-orange-200', isActive: shareTypeFilter === 'tool', onClick: () => { setShareTypeFilter('tool'); setShareStatusFilter('all'); setSharePage(1) } },
+                { label: '生活圈', value: shareStats.life || 0, icon: Share2, iconCls: 'bg-emerald-100 text-emerald-600', activeCls: 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200', isActive: shareTypeFilter === 'life', onClick: () => { setShareTypeFilter('life'); setShareStatusFilter('all'); setSharePage(1) } },
+                { label: '技术分享', value: shareStats.tech || 0, icon: Code, iconCls: 'bg-sky-100 text-sky-600', activeCls: 'border-sky-400 bg-sky-50 ring-2 ring-sky-200', isActive: shareTypeFilter === 'tech_share', onClick: () => { setShareTypeFilter('tech_share'); setShareStatusFilter('all'); setSharePage(1) } },
+                { label: '问答求助', value: shareStats.qa || 0, icon: HelpCircle, iconCls: 'bg-violet-100 text-violet-600', activeCls: 'border-violet-400 bg-violet-50 ring-2 ring-violet-200', isActive: shareTypeFilter === 'qa_help', onClick: () => { setShareTypeFilter('qa_help'); setShareStatusFilter('all'); setSharePage(1) } },
+                { label: '总计', value: shareStats.total, icon: FileText, iconCls: 'bg-gray-100 text-gray-600', activeCls: 'border-gray-400 bg-gray-100 ring-2 ring-gray-200', isActive: shareStatusFilter === 'all' && shareTypeFilter === 'all', onClick: () => { setShareStatusFilter('all'); setShareTypeFilter('all'); setSharePage(1) } },
+              ]).map((stat) => (
                 <button
                   key={stat.label}
-                  onClick={() => { 
-                    if (stat.label === '工具圈') { setShareTypeFilter('tool'); setShareStatusFilter('all'); setSharePage(1) }
-                    else if (stat.label === '生活圈') { setShareTypeFilter('life'); setShareStatusFilter('all'); setSharePage(1) }
-                    else { setShareStatusFilter(stat.label === '全部' ? 'all' : stat.label === '待审核' ? 'pending' : stat.label === '已通过' ? 'approved' : stat.label === '已拒绝' ? 'rejected' : stat.label === '已下架' ? 'suspended' : 'all'); setShareTypeFilter('all'); setSharePage(1) }
-                  }}
-                  className={`text-left bg-white rounded-xl p-4 border-2 transition-all ${
-                    (shareStatusFilter === 'all' && stat.label === '全部') ||
-                    (shareStatusFilter === 'pending' && stat.label === '待审核') ||
-                    (shareStatusFilter === 'approved' && stat.label === '已通过') ||
-                    (shareStatusFilter === 'rejected' && stat.label === '已拒绝') ||
-                    (shareStatusFilter === 'suspended' && stat.label === '已下架') ||
-                    (shareTypeFilter === 'tool' && stat.label === '工具圈') ||
-                    (shareTypeFilter === 'life' && stat.label === '生活圈')
-                      ? `border-${stat.color}-500 ring-1 ring-${stat.color}-500`
-                      : 'border-gray-300 hover:border-gray-400 shadow-sm'
+                  onClick={stat.onClick}
+                  className={`rounded-2xl border-2 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                    stat.isActive ? stat.activeCls : 'border-gray-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm text-gray-800">{stat.label}</p>
-                      <p className={`text-2xl font-bold text-${stat.color}-600`}>{stat.value}</p>
+                      <p className="text-xs font-medium text-gray-500">{stat.label}</p>
+                      <p className="mt-1 text-2xl font-bold text-gray-900">{stat.value}</p>
                     </div>
-                    <stat.icon className={`w-8 h-8 text-${stat.color}-200`} />
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${stat.iconCls}`}>
+                      <stat.icon className="h-4 w-4" />
+                    </span>
                   </div>
                 </button>
               ))}
@@ -1512,7 +1514,42 @@ export default function AdminPage() {
                               {share.status === 'pending' ? '待审核' : share.status === 'approved' ? '已通过' : share.status === 'rejected' ? '已拒绝' : '已下架'}
                             </span>
                           </div>
-                          <p className="text-gray-700 mb-3">{share.content}</p>
+                          <p className="text-gray-700 mb-3 whitespace-pre-wrap break-words">{share.content}</p>
+
+                          {/* 用户提交的工具摘要（一眼看清，无需展开） */}
+                          {share.type === 'tool' && share.submitToolName && (
+                            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-orange-200 bg-orange-50/70 px-3 py-2">
+                              <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                                <Wrench className="h-3.5 w-3.5 text-orange-500" />
+                                {share.submitToolName}
+                              </span>
+                              {share.submitToolWebsite && (
+                                <a href={share.submitToolWebsite} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[280px] items-center gap-1 truncate text-xs text-blue-600 hover:underline">
+                                  <ExternalLink className="h-3 w-3 shrink-0" />
+                                  <span className="truncate">{share.submitToolWebsite}</span>
+                                </a>
+                              )}
+                              {share.submitToolCategory && (
+                                <span className="rounded-md bg-white px-1.5 py-0.5 text-xs text-gray-600 ring-1 ring-gray-200">{share.submitToolCategory}</span>
+                              )}
+                              {share.submitToolPricing && (
+                                <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${
+                                  share.submitToolPricing === 'FREE' ? 'bg-green-100 text-green-700' :
+                                  share.submitToolPricing === 'FREEMIUM' ? 'bg-blue-100 text-blue-700' :
+                                  share.submitToolPricing === 'PAID' ? 'bg-red-100 text-red-700' :
+                                  'bg-gray-100 text-gray-700'
+                                }`}>
+                                  {share.submitToolPricing === 'FREE' ? '免费' :
+                                   share.submitToolPricing === 'FREEMIUM' ? '免费+付费' :
+                                   share.submitToolPricing === 'PAID' ? '付费' :
+                                   share.submitToolPricing === 'OPEN_SOURCE' ? '开源免费' : share.submitToolPricing}
+                                </span>
+                              )}
+                              {(!share.submitToolDesc || !share.submitToolWebsite) && (
+                                <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs text-amber-700">信息不完整，点「编辑」补全</span>
+                              )}
+                            </div>
+                          )}
                           
                           {/* 下架原因 */}
                           {share.suspendedReason && (
@@ -1691,24 +1728,24 @@ export default function AdminPage() {
                             </div>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-1.5">
                           {share.status === 'pending' && (
                             <>
                               <button
                                 onClick={() => handleReviewShare(share.id, 'approve')}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
-                                title="通过"
+                                className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-green-700 disabled:opacity-50"
                               >
-                                {processingShare === share.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
+                                {processingShare === share.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle className="h-3.5 w-3.5" />}
+                                通过
                               </button>
                               <button
                                 onClick={() => handleReviewShare(share.id, 'reject')}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                                title="拒绝"
+                                className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 disabled:opacity-50"
                               >
-                                <XCircle className="w-5 h-5" />
+                                <XCircle className="h-3.5 w-3.5" />
+                                拒绝
                               </button>
                             </>
                           )}
@@ -1717,18 +1754,18 @@ export default function AdminPage() {
                               <button
                                 onClick={() => handleReviewShare(share.id, 'reject')}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                                title="改为拒绝"
+                                className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100 disabled:opacity-50"
                               >
-                                <XCircle className="w-5 h-5" />
+                                <XCircle className="h-3.5 w-3.5" />
+                                改为拒绝
                               </button>
                               <button
                                 onClick={() => setShowShareModal(share.id)}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg"
-                                title="下架"
+                                className="inline-flex items-center gap-1 rounded-lg bg-purple-50 px-2.5 py-1.5 text-xs font-medium text-purple-600 transition-colors hover:bg-purple-100 disabled:opacity-50"
                               >
-                                <Ban className="w-5 h-5" />
+                                <Ban className="h-3.5 w-3.5" />
+                                下架
                               </button>
                             </>
                           )}
@@ -1737,18 +1774,18 @@ export default function AdminPage() {
                               <button
                                 onClick={() => handleReviewShare(share.id, 'approve')}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
-                                title="改为通过"
+                                className="inline-flex items-center gap-1 rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-medium text-green-600 transition-colors hover:bg-green-100 disabled:opacity-50"
                               >
-                                <CheckCircle className="w-5 h-5" />
+                                <CheckCircle className="h-3.5 w-3.5" />
+                                改为通过
                               </button>
                               <button
                                 onClick={() => setShowShareModal(share.id)}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg"
-                                title="下架"
+                                className="inline-flex items-center gap-1 rounded-lg bg-purple-50 px-2.5 py-1.5 text-xs font-medium text-purple-600 transition-colors hover:bg-purple-100 disabled:opacity-50"
                               >
-                                <Ban className="w-5 h-5" />
+                                <Ban className="h-3.5 w-3.5" />
+                                下架
                               </button>
                             </>
                           )}
@@ -1757,27 +1794,34 @@ export default function AdminPage() {
                               <button
                                 onClick={() => handleReviewShare(share.id, 'restore')}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
-                                title="恢复上架"
+                                className="inline-flex items-center gap-1 rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-medium text-green-600 transition-colors hover:bg-green-100 disabled:opacity-50"
                               >
-                                {processingShare === share.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <RotateCcw className="w-5 h-5" />}
+                                {processingShare === share.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
+                                恢复上架
                               </button>
                               <button
                                 onClick={() => setShowShareModal(share.id)}
                                 disabled={processingShare === share.id}
-                                className="p-2 text-purple-600 hover:bg-purple-50 rounded-lg"
-                                title="修改下架原因"
+                                className="inline-flex items-center gap-1 rounded-lg bg-purple-50 px-2.5 py-1.5 text-xs font-medium text-purple-600 transition-colors hover:bg-purple-100 disabled:opacity-50"
                               >
-                                <Ban className="w-5 h-5" />
+                                <Ban className="h-3.5 w-3.5" />
+                                修改原因
                               </button>
                             </>
                           )}
                           <button
-                            onClick={() => handleDeleteShare(share.id)}
-                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
-                            title="删除"
+                            onClick={() => openEditShare(share)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-600 transition-colors hover:bg-blue-100"
                           >
-                            <Trash2 className="w-5 h-5" />
+                            <Pencil className="h-3.5 w-3.5" />
+                            编辑
+                          </button>
+                          <button
+                            onClick={() => handleDeleteShare(share.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-500 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            删除
                           </button>
                         </div>
                       </div>
@@ -1812,33 +1856,27 @@ export default function AdminPage() {
         {activeTab === 'reports' && (
           <>
             {/* 统计卡片 */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              {[
-                { label: '待处理', value: reportStats.pending, color: 'amber', icon: Clock },
-                { label: '已处理', value: reportStats.resolved, color: 'green', icon: CheckCircle },
-                { label: '已驳回', value: reportStats.dismissed, color: 'gray', icon: XCircle },
-                { label: '全部', value: reportStats.total, color: 'blue', icon: Eye },
-              ].map(stat => (
+            <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {([
+                { label: '待处理', value: reportStats.pending, filter: 'pending', icon: Clock, iconCls: 'bg-amber-100 text-amber-600', activeCls: 'border-amber-400 bg-amber-50 ring-2 ring-amber-200' },
+                { label: '已处理', value: reportStats.resolved, filter: 'resolved', icon: CheckCircle, iconCls: 'bg-green-100 text-green-600', activeCls: 'border-green-400 bg-green-50 ring-2 ring-green-200' },
+                { label: '已驳回', value: reportStats.dismissed, filter: 'dismissed', icon: XCircle, iconCls: 'bg-gray-100 text-gray-600', activeCls: 'border-gray-400 bg-gray-100 ring-2 ring-gray-200' },
+                { label: '全部', value: reportStats.total, filter: 'all', icon: Eye, iconCls: 'bg-blue-100 text-blue-600', activeCls: 'border-blue-400 bg-blue-50 ring-2 ring-blue-200' },
+              ] as Array<{ label: string; value: number; filter: 'all' | 'pending' | 'resolved' | 'dismissed'; icon: any; iconCls: string; activeCls: string }>).map(stat => (
                 <button
                   key={stat.label}
-                  onClick={() => {
-                    setReportStatusFilter(stat.label === '待处理' ? 'pending' : stat.label === '已处理' ? 'resolved' : stat.label === '已驳回' ? 'dismissed' : 'all')
-                    setReportPage(1)
-                  }}
-                  className={`bg-white p-4 rounded-xl border-2 transition-all text-left ${
-                    (stat.label === '待处理' && reportStatusFilter === 'pending') ||
-                    (stat.label === '已处理' && reportStatusFilter === 'resolved') ||
-                    (stat.label === '已驳回' && reportStatusFilter === 'dismissed') ||
-                    (stat.label === '全部' && reportStatusFilter === 'all')
-                      ? 'border-primary-500 ring-2 ring-primary-200'
-                      : 'border-gray-300 hover:border-gray-400 shadow-sm'
+                  onClick={() => { setReportStatusFilter(stat.filter); setReportPage(1) }}
+                  className={`flex items-center justify-between rounded-2xl border-2 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                    reportStatusFilter === stat.filter ? stat.activeCls : 'border-gray-200'
                   }`}
                 >
-                  <div className="flex items-center gap-2 mb-2">
-                    <stat.icon className={`w-5 h-5 text-${stat.color}-500`} />
-                    <span className="text-gray-800 text-sm">{stat.label}</span>
+                  <div>
+                    <div className="text-xs font-medium text-gray-500">{stat.label}</div>
+                    <div className="mt-1 text-2xl font-bold text-gray-900">{stat.value}</div>
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconCls}`}>
+                    <stat.icon className="h-5 w-5" />
+                  </span>
                 </button>
               ))}
             </div>
@@ -2101,10 +2139,10 @@ export default function AdminPage() {
                               await fetch('/api/admin/verify-logs?id=' + log.id, { method: 'DELETE' })
                               loadVerifyLogs()
                             }}
-                            className="text-red-400 hover:text-red-600 transition-colors"
-                            title="删除"
+                            className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-100"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="h-3.5 w-3.5" />
+                            删除
                           </button>
                         </td>
                       </tr>
@@ -2151,8 +2189,8 @@ export default function AdminPage() {
         )}
       </div>
       {showReviewModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="admin-modal w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
               {tools.find(t => t.id === showReviewModal)?.status === 'suspended' ? '修改下架原因' : '下架工具'}
             </h3>
@@ -2188,8 +2226,8 @@ export default function AdminPage() {
 
       {/* 评论下架弹窗 */}
       {showCommentModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="admin-modal w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
               {comments.find(c => c.id === showCommentModal)?.status === 'suspended' ? '修改下架原因' : '下架评论'}
             </h3>
@@ -2225,8 +2263,8 @@ export default function AdminPage() {
 
       {/* 分享下架弹窗 */}
       {showShareModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="admin-modal w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">
               {shares.find(s => s.id === showShareModal)?.status === 'suspended' ? '修改下架原因' : '下架分享'}
             </h3>
@@ -2262,8 +2300,8 @@ export default function AdminPage() {
 
       {/* 举报处理弹窗 */}
       {showReportModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="admin-modal w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">处理举报</h3>
             
             {/* 被举报内容信息 */}
@@ -2329,6 +2367,173 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+
+      {/* 编辑分享 / 用户提交的工具 */}
+      {editShare && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="admin-modal flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-4">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  {editShare.type === 'tool' ? '编辑用户提交的工具' : '编辑分享'}
+                </h3>
+                <p className="mt-1 text-xs text-gray-500">
+                  {editShare.user?.username || '匿名用户'} · {editShare.type === 'tool' ? '工具圈' : editShare.type === 'tech_share' ? '技术分享' : editShare.type === 'qa_help' ? '问答求助' : '生活圈'} · 分享 ID {editShare.id}。修改后可直接点「通过」发布。
+                </p>
+              </div>
+              <button
+                onClick={() => setEditShare(null)}
+                className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                aria-label="关闭"
+              >
+                <XCircle className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+              {editShare.type === 'tool' && (
+                <div className="space-y-4">
+                  <h4 className="flex items-center gap-1.5 text-sm font-semibold text-gray-800">
+                    <Wrench className="h-4 w-4 text-orange-500" />
+                    工具信息
+                  </h4>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">工具名称 <span className="text-red-500">*</span></label>
+                      <input
+                        type="text"
+                        value={editForm.submitToolName || ''}
+                        onChange={e => setEditForm(prev => ({ ...prev, submitToolName: e.target.value }))}
+                        placeholder="例如：ChatGPT"
+                        className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">官网链接 <span className="text-red-500">*</span></label>
+                      <input
+                        type="url"
+                        value={editForm.submitToolWebsite || ''}
+                        onChange={e => setEditForm(prev => ({ ...prev, submitToolWebsite: e.target.value }))}
+                        placeholder="https://example.com"
+                        className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">分类</label>
+                      <select
+                        value={editForm.submitToolCategory || ''}
+                        onChange={e => setEditForm(prev => ({ ...prev, submitToolCategory: e.target.value }))}
+                        className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                      >
+                        <option value="">未分类</option>
+                        {editForm.submitToolCategory && !categories.some(c => c.name === editForm.submitToolCategory) && (
+                          <option value={editForm.submitToolCategory}>{editForm.submitToolCategory}（原值）</option>
+                        )}
+                        {categories.map(c => (
+                          <option key={c.id} value={c.name}>{c.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">定价类型</label>
+                      <select
+                        value={editForm.submitToolPricing || ''}
+                        onChange={e => setEditForm(prev => ({ ...prev, submitToolPricing: e.target.value }))}
+                        className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                      >
+                        <option value="">未填写</option>
+                        <option value="FREE">免费</option>
+                        <option value="FREEMIUM">免费+付费</option>
+                        <option value="PAID">付费</option>
+                        <option value="OPEN_SOURCE">开源免费</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">GitHub 链接</label>
+                      <input
+                        type="url"
+                        value={editForm.submitToolGithub || ''}
+                        onChange={e => setEditForm(prev => ({ ...prev, submitToolGithub: e.target.value }))}
+                        placeholder="https://github.com/owner/repo（可选）"
+                        className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-gray-600">Logo 链接</label>
+                      <input
+                        type="url"
+                        value={editForm.submitToolLogo || ''}
+                        onChange={e => setEditForm(prev => ({ ...prev, submitToolLogo: e.target.value }))}
+                        placeholder="https://example.com/logo.png（可选）"
+                        className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-gray-600">工具描述</label>
+                    <textarea
+                      value={editForm.submitToolDesc || ''}
+                      onChange={e => setEditForm(prev => ({ ...prev, submitToolDesc: e.target.value }))}
+                      placeholder="一句话或几句话介绍这个工具..."
+                      className="h-24 w-full resize-y rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <h4 className="flex items-center gap-1.5 text-sm font-semibold text-gray-800">
+                  <FileText className="h-4 w-4 text-gray-400" />
+                  分享文案
+                </h4>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-600">正文内容 <span className="text-red-500">*</span></label>
+                  <textarea
+                    value={editForm.content || ''}
+                    onChange={e => setEditForm(prev => ({ ...prev, content: e.target.value }))}
+                    placeholder="用户分享的正文..."
+                    className="h-28 w-full resize-y rounded-lg border border-gray-300 bg-white p-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-600">话题标签</label>
+                  <input
+                    type="text"
+                    value={editForm.tags || ''}
+                    onChange={e => setEditForm(prev => ({ ...prev, tags: e.target.value }))}
+                    placeholder="多个标签用英文逗号分隔，例如：AI,效率工具"
+                    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                  />
+                </div>
+              </div>
+
+              {editError && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-600">
+                  {editError}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
+              <button
+                onClick={() => setEditShare(null)}
+                disabled={editSaving}
+                className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 disabled:opacity-50"
+              >
+                取消
+              </button>
+              <button
+                onClick={handleSaveShareEdit}
+                disabled={editSaving}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
+              >
+                {editSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+                保存修改
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -2360,27 +2565,27 @@ function StatsCards() {
   }, [])
 
   const cards = [
-    { label: '工具总数', value: stats.tools, icon: Box, color: 'bg-blue-500' },
-    { label: '分享总数', value: stats.shares, icon: FileText, color: 'bg-green-500' },
-    { label: '用户总数', value: stats.users, icon: Users, color: 'bg-purple-500' },
-    { label: '待审核工具', value: stats.pendingTools, icon: Clock, color: 'bg-amber-500' },
-    { label: '待审核分享', value: stats.pendingShares, icon: Clock, color: 'bg-orange-500' },
-    { label: '今日新增', value: stats.todayNew, icon: Activity, color: 'bg-rose-500' },
+    { label: '工具总数', value: stats.tools, icon: Box, iconCls: 'bg-blue-50 text-blue-600' },
+    { label: '分享总数', value: stats.shares, icon: FileText, iconCls: 'bg-green-50 text-green-600' },
+    { label: '用户总数', value: stats.users, icon: Users, iconCls: 'bg-purple-50 text-purple-600' },
+    { label: '待审核工具', value: stats.pendingTools, icon: Clock, iconCls: 'bg-amber-50 text-amber-600' },
+    { label: '待审核分享', value: stats.pendingShares, icon: Clock, iconCls: 'bg-orange-50 text-orange-600' },
+    { label: '今日新增', value: stats.todayNew, icon: Activity, iconCls: 'bg-rose-50 text-rose-600' },
   ]
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+    <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
       {cards.map((card) => (
-        <div key={card.label} className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
+        <div key={card.label} className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+          <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-medium text-gray-500">{card.label}</span>
-            <div className={`p-1.5 rounded-lg ${card.color} bg-opacity-10`}>
-              <card.icon className={`w-4 h-4 ${card.color.replace('bg-', 'text-')}`} />
-            </div>
+            <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${card.iconCls}`}>
+              <card.icon className="h-4 w-4" />
+            </span>
           </div>
           <p className="text-2xl font-bold text-gray-900">
             {loading ? (
-              <span className="inline-block w-8 h-5 bg-gray-200 rounded animate-pulse" />
+              <span className="inline-block h-6 w-10 animate-pulse rounded bg-gray-200" />
             ) : (
               card.value.toLocaleString()
             )}

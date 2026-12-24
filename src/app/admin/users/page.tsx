@@ -192,45 +192,53 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-100 pb-16">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Link href="/admin" className="text-gray-500 hover:text-gray-700">
-                ← 返回后台
-              </Link>
-              <h1 className="text-xl font-bold text-gray-900">用户管理</h1>
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/admin"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 shadow-sm transition-colors hover:bg-gray-50 hover:text-gray-800"
+              title="返回后台"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Link>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-sm">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold leading-tight text-gray-900">用户管理</h1>
+                <p className="text-xs text-gray-500">查看用户 · 封禁与解禁</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* 统计卡片 */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          {[
-            { label: '正常用户', value: stats.active, color: 'green', icon: Users },
-            { label: '封禁用户', value: stats.banned, color: 'red', icon: Ban },
-            { label: '总计', value: stats.total, color: 'blue', icon: Shield },
-          ].map(stat => (
+        <div className="mb-5 grid grid-cols-3 gap-3">
+          {([
+            { label: '正常用户', value: stats.active, filter: 'active' as const, icon: Users, iconCls: 'bg-green-100 text-green-600', activeCls: 'border-green-400 bg-green-50 ring-2 ring-green-200' },
+            { label: '封禁用户', value: stats.banned, filter: 'banned' as const, icon: Ban, iconCls: 'bg-red-100 text-red-600', activeCls: 'border-red-400 bg-red-50 ring-2 ring-red-200' },
+            { label: '总计', value: stats.total, filter: 'all' as const, icon: Shield, iconCls: 'bg-blue-100 text-blue-600', activeCls: 'border-blue-400 bg-blue-50 ring-2 ring-blue-200' },
+          ]).map(stat => (
             <button
               key={stat.label}
-              onClick={() => setStatusFilter(stat.label === '正常用户' ? 'active' : stat.label === '封禁用户' ? 'banned' : 'all')}
-              className={`bg-white p-4 rounded-xl border-2 transition-all text-left ${
-                (stat.label === '正常用户' && statusFilter === 'active') ||
-                (stat.label === '封禁用户' && statusFilter === 'banned') ||
-                (stat.label === '总计' && statusFilter === 'all')
-                  ? `border-${stat.color}-500 ring-1 ring-${stat.color}-500`
-                  : 'border-gray-300 hover:border-gray-400 shadow-sm'
+              onClick={() => { setStatusFilter(stat.filter); setPage(1) }}
+              className={`flex items-center justify-between rounded-2xl border-2 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                statusFilter === stat.filter ? stat.activeCls : 'border-gray-200'
               }`}
             >
-              <div className="flex items-center gap-2 mb-2">
-                <stat.icon className={`w-5 h-5 text-${stat.color}-500`} />
-                <span className="text-gray-800 text-sm">{stat.label}</span>
+              <div>
+                <div className="text-xs font-medium text-gray-500">{stat.label}</div>
+                <div className="mt-1 text-2xl font-bold text-gray-900">{stat.value}</div>
               </div>
-              <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.iconCls}`}>
+                <stat.icon className="h-5 w-5" />
+              </span>
             </button>
           ))}
         </div>
@@ -252,7 +260,7 @@ export default function AdminUsersPage() {
             <select
               value={statusFilter}
               onChange={e => { setStatusFilter(e.target.value as any); setPage(1) }}
-              className="h-10 px-3 py-0 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="h-10 rounded-lg border border-gray-300 bg-white px-3 py-0 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="all">全部</option>
               <option value="active">正常</option>
@@ -416,8 +424,8 @@ export default function AdminUsersPage() {
 
       {/* 封禁弹窗 */}
       {showBanModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="admin-modal w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">封禁用户</h3>
             <p className="text-gray-500 text-sm mb-4">
               用户：{users.find(u => u.id === showBanModal)?.username}
@@ -439,7 +447,7 @@ export default function AdminUsersPage() {
                 <select
                   value={banDuration}
                   onChange={e => setBanDuration(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="1d">1天</option>
                   <option value="3d">3天</option>
@@ -479,8 +487,8 @@ export default function AdminUsersPage() {
 
       {/* 用户详情弹窗 */}
       {showDetailModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="admin-modal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-bold text-gray-900">用户详情</h3>
               <button

@@ -1,33 +1,93 @@
-/* Admin page styles - override cyberpunk theme */
-html,
-body {
-  background-color: #d1d5db !important;
-  color: #1f2937 !important;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+/* 管理后台专用样式：后台固定亮色主题，覆盖站点暗色赛博朋克主题 */
+
+html:has(.admin-page-root),
+body:has(.admin-page-root) {
+  background-color: #f1f5f9 !important;
+  color: #111827 !important;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif !important;
+  color-scheme: light;
 }
 
-.admin-layout {
-  min-height: 100vh;
-  background-color: #d1d5db;
-}
-
-/* Override any cyberpunk background patterns */
-.admin-layout::before,
-.admin-layout::after {
+/* 后台不显示站点装饰性背景遮罩 */
+body:has(.admin-page-root) .grid-pattern,
+body:has(.admin-page-root) .circuit-pattern,
+body:has(.admin-page-root) .light-only {
   display: none !important;
 }
 
-/* Override scrollbar for admin */
-.admin-layout ::-webkit-scrollbar-track {
-  background: #d1d5db !important;
+.admin-page-root {
+  min-height: 100vh;
+  color: #111827;
+  font-family: inherit;
 }
 
-.admin-layout ::-webkit-scrollbar-thumb {
-  background: #d1d5db !important;
-  box-shadow: none !important;
+/* 表单控件统一亮色：根布局 body 是浅色文字，原生下拉选项会继承成白字白底看不见 */
+.admin-page-root input,
+.admin-page-root textarea,
+.admin-page-root select {
+  color: #111827;
+  background-color: #ffffff;
 }
 
-.admin-layout ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af !important;
-  box-shadow: none !important;
+.admin-page-root input::placeholder,
+.admin-page-root textarea::placeholder {
+  color: #9ca3af !important;
+  opacity: 1;
+}
+
+.admin-page-root select option,
+.admin-page-root select optgroup {
+  color: #111827 !important;
+  background-color: #ffffff !important;
+}
+
+.admin-page-root select:focus,
+.admin-page-root input:focus,
+.admin-page-root textarea:focus {
+  outline: none;
+}
+
+/* 细滚动条 */
+.admin-page-root ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.admin-page-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-page-root ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.admin-page-root ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* 标签栏横向滚动条隐藏但可滑动 */
+.admin-tabbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.admin-tabbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 弹窗入场动画 */
+@keyframes admin-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-modal {
+  animation: admin-modal-in 0.16s ease-out;
 }

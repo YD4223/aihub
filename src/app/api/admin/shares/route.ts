@@ -65,6 +65,7 @@ export async function GET(request: NextRequest) {
         s."userId", s."toolId",
         s."submitToolName", s."submitToolWebsite", s."submitToolDesc",
         s."submitToolCategory", s."submitToolPricing", s."submitToolGithub", s."submitToolLogo",
+        s.tags,
         u.username as "userUsername", u."avatarUrl" as "userAvatarUrl",
         t.name as "toolName", t.slug as "toolSlug",
         (SELECT COUNT(*) FROM share_comments sc WHERE sc."shareId" = s.id) as "commentsCount",
@@ -140,6 +141,7 @@ export async function GET(request: NextRequest) {
         submitToolPricing: share.submitToolPricing,
         submitToolGithub: share.submitToolGithub,
         submitToolLogo: share.submitToolLogo,
+        tags: share.tags,
         user: share.userId ? {
           id: share.userId,
           username: share.userUsername,
