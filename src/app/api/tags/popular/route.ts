@@ -23,6 +23,8 @@ export async function GET(request: NextRequest) {
         name: t.tag,
         count: Number(t.count),
       })),
+    }, {
+      headers: { 'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=3600' },
     })
   } catch (error: any) {
     console.error('获取热门标签失败:', error)

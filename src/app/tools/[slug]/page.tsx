@@ -16,6 +16,12 @@ import type { Metadata } from 'next'
 
 export const revalidate = 14400
 
+// 显式声明按需 ISR：不预生成任何 slug（构建更快），首次访问生成后缓存，4 小时内直接命中缓存
+// 未声明 generateStaticParams 时动态段会退化为每次请求都跑一遍服务端渲染（吃 Vercel CPU）
+export async function generateStaticParams() {
+  return []
+}
+
 interface ToolPageProps {
   params: Promise<{ slug: string }>
 }

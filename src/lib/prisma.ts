@@ -8,6 +8,15 @@ function getDatabaseUrl() {
   return `${url}${separator}connection_limit=3`
 }
 
-export const prisma = new PrismaClient({
-  datasourceUrl: getDatabaseUrl()
-})
+type PrismaGlobal = typeof globalThis & { __aihubPrisma?: PrismaClient }
+
+// 热更新/多模块引用时复用同一实例，避免重复创建连接池
+export const prisma =
+  (globalThis as PrismaGlobal).__aihubPrisma ??
+  new PrismaClient({
+    datasourceUrl: getDatabaseUrl()
+  })
+
+if (process.env.NODE_ENV !== 'production') {
+  (globalThis as PrismaGlobal).__aihubPrisma = prisma
+}

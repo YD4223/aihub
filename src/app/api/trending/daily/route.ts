@@ -19,7 +19,9 @@ export async function GET() {
     )
 
     if (rows.length === 0) {
-      return NextResponse.json({ tools: [] })
+      return NextResponse.json({ tools: [] }, {
+        headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' },
+      })
     }
 
     // 获取工具详情
@@ -40,7 +42,9 @@ export async function GET() {
       }
     })
 
-    return NextResponse.json({ tools: result })
+    return NextResponse.json({ tools: result }, {
+      headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' },
+    })
   } catch (e) {
     console.error('获取今日热榜失败:', e)
     return NextResponse.json({ tools: [] })

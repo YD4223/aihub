@@ -22,6 +22,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       viewCount: Number(viewResult[0]?.viewCount || 0),
       likeCount: Number(likeResult[0]?.total || 0)
+    }, {
+      // 实时统计允许短暂滞后：CDN 缓存 60 秒
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' },
     })
   } catch (error: any) {
     console.error('[Stats] 错误:', error)

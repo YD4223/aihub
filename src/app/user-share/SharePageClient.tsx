@@ -1,8 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import { Plus, Wrench, Sparkles, Code, Gift } from 'lucide-react'
-import CreateShareModal from '@/components/CreateShareModalNew'
+
+// 发布弹窗仅在点击时才会用到：按需加载，避免进首屏包（表单 + 图标约 700 行）
+const CreateShareModal = dynamic(() => import('@/components/CreateShareModalNew'), { ssr: false })
 
 interface SharePageClientProps {
   mode: 'tool' | 'life' | 'tech' | 'lottery'

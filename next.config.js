@@ -5,6 +5,19 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // 隐藏响应头指纹，少发一个头
+  poweredByHeader: false,
+  // 生产构建剥离调试日志（保留 error / warn 便于排障），减小客户端包体
+  compiler: {
+    removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
+  },
+  // 客户端路由缓存：30 秒内前进/后退/重复进入直接复用已取数据，少打服务端（省函数执行）
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
+  },
   env: {
   },
   async headers() {

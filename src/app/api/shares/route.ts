@@ -138,6 +138,9 @@ export async function GET(request: NextRequest) {
       total,
       page,
       totalPages: Math.ceil(total / limit)
+    }, {
+      // 公开列表（分页加载用）：CDN 缓存 60 秒，边缘直接响应，不占用函数执行
+      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' },
     })
   } catch (error: any) {
     console.error('获取分享失败:', error)

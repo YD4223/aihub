@@ -20,6 +20,8 @@ export async function GET(request: NextRequest) {
       qaCount,
       totalLikes: totalLikes._sum.likes || 0,
       totalComments
+    }, {
+      headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600' },
     })
   } catch (error) {
     console.error('获取分享统计失败:', error)
