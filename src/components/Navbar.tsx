@@ -133,7 +133,7 @@ function GlitchLogo() {
             <BrainCircuit className="w-8 h-8" />
           </div>
         </div>
-        <span className="text-xl font-orbitron font-black text-cyber-foreground tracking-wider">
+        <span className="text-lg xl:text-xl font-orbitron font-black text-cyber-foreground tracking-wider">
           <span className="text-neon-green">AI</span>
           <span className="relative">
             HUB
@@ -492,20 +492,20 @@ export default function Navbar() {
   return (
     <>
       <nav className="sticky top-0 z-50 bg-cyber-background/80 backdrop-blur-md border-b border-cyber-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-2 md:gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 xl:px-8">
+          <div className="flex items-center justify-between h-16 gap-2 lg:gap-3">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity flex-shrink-0">
               <GlitchLogo />
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden md:flex items-center gap-0.5 md:gap-1 flex-shrink">
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 flex-shrink-0">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative px-1.5 md:px-2 lg:px-3 xl:px-4 py-2 font-mono text-xs md:text-sm uppercase tracking-wider transition-all duration-200 whitespace-nowrap ${
+                  className={`relative px-1.5 xl:px-2.5 py-2 font-mono text-xs xl:text-sm uppercase tracking-wider transition-all duration-200 whitespace-nowrap ${
                     isActive(item.href)
                       ? 'text-neon-green bg-neon-green/10 border border-neon-green/30'
                       : 'text-cyber-foreground/70 hover:text-neon-green hover:bg-neon-green/5'
@@ -521,7 +521,7 @@ export default function Navbar() {
               {/* 用户分享 - 赛博朋克高亮按钮 */}
               <Link
                 href={shareItem.href}
-                className={`relative group px-2 md:px-3 lg:px-5 py-2 md:py-2.5 font-mono text-xs md:text-sm uppercase tracking-[0.15em] transition-all duration-300 ml-1 md:ml-3 overflow-hidden whitespace-nowrap ${
+                className={`relative group px-2 xl:px-3.5 py-2 font-mono text-xs xl:text-sm uppercase tracking-[0.1em] xl:tracking-[0.15em] transition-all duration-300 ml-1 xl:ml-3 overflow-hidden whitespace-nowrap ${
                   isActive(shareItem.href)
                     ? 'text-cyber-background'
                     : 'text-neon-magenta hover:text-cyber-background'
@@ -563,8 +563,8 @@ export default function Navbar() {
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-br from-neon-cyan to-neon-magenta"></span>
                   </span>
                   <span className="font-bold">{shareItem.label}</span>
-                  {/* 小箭头 - md隐藏 */}
-                  <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-1 hidden lg:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  {/* 小箭头 - xl 以下隐藏 */}
+                  <svg className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-1 hidden xl:block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
                 </span>
@@ -577,7 +577,7 @@ export default function Navbar() {
             </div>
 
             {/* Desktop Search */}
-            <div className="hidden md:flex items-center gap-1 md:gap-2 lg:gap-3 flex-shrink-0">
+            <div className="hidden lg:flex items-center gap-1.5 xl:gap-2.5 flex-shrink-0">
               <div className="relative flex items-center">
                 <Search
                   className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neon-green cursor-pointer z-10"
@@ -609,14 +609,13 @@ export default function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="input-cyber w-12 md:w-36 lg:w-52 xl:w-64 text-xs pl-[100px]"
+                  className="input-cyber w-44 xl:w-48 text-xs pl-[96px]"
                 />
                 {modeMenuOpen && renderSearchModeMenu()}
               </div>
-              <Link href="/submit" className="btn-cyber text-xs py-2 px-3 md:px-4">
-                <Zap className="w-3 h-3 inline mr-1" />
-                <span className="hidden lg:inline">提交</span>
-                <span className="lg:hidden">+</span>
+              <Link href="/submit" title="提交工具" aria-label="提交工具" className="btn-cyber text-xs py-2 px-2.5 xl:px-4">
+                <Zap className="w-3 h-3 inline" />
+                <span className="ml-1">提交</span>
               </Link>
 
               {/* 通知铃铛 */}
@@ -642,7 +641,7 @@ export default function Navbar() {
                 <div className="group" style={{position:'relative', display:'inline-flex', alignItems:'center'}}>
                   <Link 
                     href="/user-center"
-                    className="flex items-center gap-2 px-2 md:px-3 py-2 border border-cyber-border hover:border-neon-green transition-colors"
+                    className="flex items-center gap-1.5 px-2 xl:px-3 py-2 border border-cyber-border hover:border-neon-green transition-colors"
                   >
                     <Avatar
                       userId={user.id}
@@ -650,7 +649,7 @@ export default function Navbar() {
                       avatarUrl={user.avatarUrl}
                       size="xs"
                     />
-                    <span className="text-xs text-cyber-foreground font-mono hidden lg:inline">{user.username}</span>
+                    <span className="text-xs text-cyber-foreground font-mono hidden xl:inline-block max-w-[60px] truncate align-bottom">{user.username}</span>
                     <span className="status-dot status-dot-online" />
                   </Link>
                   {/* 下拉菜单 */}
@@ -677,11 +676,10 @@ export default function Navbar() {
               ) : (
                 <Link 
                   href="/login"
-                  className="btn-cyber text-xs py-2 px-3 md:px-4"
+                  className="btn-cyber text-xs py-2 px-2.5 xl:px-4"
                 >
-                  <User className="w-3 h-3 inline mr-1" />
-                  <span className="hidden lg:inline">登录</span>
-                  <span className="lg:hidden">?</span>
+                  <User className="hidden xl:inline w-3 h-3 mr-1" />
+                  <span>登录</span>
                 </Link>
               )}
               
@@ -690,7 +688,7 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Actions */}
-            <div className="flex items-center gap-2 md:hidden">
+            <div className="flex items-center gap-2 lg:hidden">
               {/* Mobile Theme Toggle */}
               <div className="scale-75 origin-right">
                 <ThemeToggle />
@@ -726,7 +724,7 @@ export default function Navbar() {
 
       {/* Mobile Search Overlay */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-[60] bg-cyber-background md:hidden">
+        <div className="fixed inset-0 z-[60] bg-cyber-background lg:hidden">
           <div className="flex items-center gap-2 p-4 border-b border-cyber-border">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neon-green z-10" />
@@ -795,12 +793,12 @@ export default function Navbar() {
         <>
           {/* Backdrop */}
           <div 
-            className="fixed inset-0 bg-cyber-background/90 backdrop-blur-sm z-[60] md:hidden"
+            className="fixed inset-0 bg-cyber-background/90 backdrop-blur-sm z-[60] lg:hidden"
             onClick={() => setIsMenuOpen(false)}
           />
           
           {/* Drawer */}
-          <div className="fixed top-0 right-0 bottom-0 w-[280px] bg-cyber-card border-l border-cyber-border z-[70] md:hidden">
+          <div className="fixed top-0 right-0 bottom-0 w-[280px] bg-cyber-card border-l border-cyber-border z-[70] lg:hidden">
             <div className="flex items-center justify-between p-4 border-b border-cyber-border">
               <span className="text-lg font-orbitron font-bold text-cyber-foreground">菜单</span>
               <button
