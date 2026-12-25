@@ -682,6 +682,102 @@
 .share-layout-grid4 .share-card-tool,
 .share-layout-horizontal .share-card-tool { margin-top: 0; }
 
+/* 抽奖入口按钮：无论当前在哪个圈子都常亮醒目（金色描边 + 流光 + 呼吸光晕） */
+.lottery-tab {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+  background: linear-gradient(110deg, rgba(251, 191, 36, 0.2), rgba(251, 146, 60, 0.12) 48%, rgba(251, 191, 36, 0.24)) !important;
+  color: #fbbf24 !important;
+  font-weight: 700 !important;
+  animation: lotteryTabGlow 2.4s ease-in-out infinite;
+}
+.lottery-tab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.4) 50%, transparent 72%);
+  transform: translateX(-130%);
+  animation: lotteryTabShine 3s ease-in-out infinite;
+  pointer-events: none;
+}
+.lottery-tab:hover {
+  filter: brightness(1.14);
+}
+/* 手机端圈子栏是横向滚动，抽奖排到最后容易被藏在屏外，提到最前保证第一眼看到 */
+@media (max-width: 639px) {
+  .lottery-tab {
+    order: -1;
+  }
+}
+.lottery-tab[aria-current='page'] {
+  border-color: transparent !important;
+  background: linear-gradient(100deg, #fbbf24, #fb923c) !important;
+  color: #1a1200 !important;
+  animation: none;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.5);
+}
+.lottery-tab[aria-current='page'] span {
+  background: rgba(0, 0, 0, 0.18) !important;
+  color: #1a1200 !important;
+}
+@keyframes lotteryTabGlow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.18), 0 0 10px rgba(251, 191, 36, 0.22); }
+  50% { box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4), 0 0 22px rgba(251, 191, 36, 0.55); }
+}
+@keyframes lotteryTabShine {
+  0%, 52% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+/* 发抽奖按钮：金色渐变 + 持续光晕 + 流光 */
+.lottery-publish-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(100deg, #fbbf24 0%, #fb923c 100%);
+  color: #1a1200;
+  font-weight: 800;
+  animation: lotteryPublishGlow 2.2s ease-in-out infinite;
+}
+.lottery-publish-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-130%);
+  animation: lotteryTabShine 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.lottery-publish-btn:hover {
+  filter: brightness(1.08);
+}
+@keyframes lotteryPublishGlow {
+  0%, 100% { box-shadow: 0 0 10px rgba(251, 191, 36, 0.3); }
+  50% { box-shadow: 0 0 24px rgba(251, 191, 36, 0.65); }
+}
+
+/* 抽奖「立即参与」按钮：未禁用时呼吸光晕，更抓眼 */
+.share-lottery button:not(:disabled) {
+  animation: lotteryJoinPulse 1.8s ease-in-out infinite;
+}
+@keyframes lotteryJoinPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(251, 191, 36, 0.25); }
+  50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lottery-tab, .lottery-tab::after, .lottery-publish-btn, .lottery-publish-btn::after, .share-lottery button:not(:disabled) {
+    animation: none !important;
+  }
+}
+
+/* 抽奖面板槽位：紧凑布局下对齐各自卡片内边距 */
+.share-layout-grid3 .share-card-lottery-slot { flex-shrink: 0; padding: 10px 14px 0; }
+.share-layout-grid4 .share-card-lottery-slot { flex-shrink: 0; padding: 8px 12px 0; }
+.share-layout-horizontal .share-card-lottery-slot { flex-shrink: 0; padding: 10px 14px 0; }
+.share-layout-grid4 .share-lottery { padding: 10px; }
+.share-layout-grid4 .share-lottery > div:first-child { flex-direction: column; align-items: stretch; gap: 8px; }
+.share-layout-grid4 .share-lottery button { width: 100%; }
+
 /* 双列：正文行数收敛，图片统一限高 */
 .share-layout-grid2 .share-card-content {
   display: -webkit-box;

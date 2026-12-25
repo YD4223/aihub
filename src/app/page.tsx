@@ -377,7 +377,7 @@ export default async function HomePage() {
                             ? 'linear-gradient(135deg, #00d4ff 0%, #ff00ff 100%)'
                             : share.type === 'tech_share'
                             ? 'linear-gradient(135deg, #00ff88 0%, #00d4ff 100%)'
-                            : share.type === 'qa_help'
+                            : share.type === 'qa_help' || share.type === 'lottery'
                             ? 'linear-gradient(135deg, #ff00ff 0%, #ff3366 100%)'
                             : 'linear-gradient(135deg, #00ff88 0%, #00d4ff 100%)',
                           boxShadow: share.type === 'tool' ? '0 0 10px rgba(0, 255, 136, 0.3)' : 'none'
@@ -386,6 +386,7 @@ export default async function HomePage() {
                         {share.type === 'life' ? '💬' 
                           : share.type === 'tech_share' ? '⚡'
                           : share.type === 'qa_help' ? '❓'
+                          : share.type === 'lottery' ? '🎁'
                           : share.tool?.name 
                             ? share.tool.name.trim().charAt(0).toUpperCase() 
                             : share.submitToolName 
@@ -394,9 +395,9 @@ export default async function HomePage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-orbitron font-bold text-cyber-foreground truncate group-hover:text-neon-green transition-colors">
-                          {share.tool?.name || share.submitToolName || (share.type === 'life' ? '生活动态' : share.type === 'tech_share' ? '技术分享' : share.type === 'qa_help' ? '问答求助' : '工具分享')}
+                          {share.tool?.name || share.submitToolName || (share.type === 'life' ? '生活动态' : share.type === 'tech_share' ? '技术分享' : share.type === 'qa_help' ? '问答求助' : share.type === 'lottery' ? '抽奖活动' : '工具分享')}
                         </h3>
-                        <p className="text-xs text-cyber-muted-foreground truncate font-mono">{share.tool?.shortDesc || share.tool?.description?.slice(0, 30) || share.submitToolDesc || (share.type === 'life' ? '来自社区的精彩分享' : share.type === 'tech_share' ? '技术交流与分享' : share.type === 'qa_help' ? '社区问答求助' : '用户提交的AI工具')}</p>
+                        <p className="text-xs text-cyber-muted-foreground truncate font-mono">{share.tool?.shortDesc || share.tool?.description?.slice(0, 30) || share.submitToolDesc || (share.type === 'life' ? '来自社区的精彩分享' : share.type === 'tech_share' ? '技术交流与分享' : share.type === 'qa_help' ? '社区问答求助' : share.type === 'lottery' ? '来试试手气，奖品等你拿' : '用户提交的AI工具')}</p>
                       </div>
                     </div>
                   </div>
@@ -428,10 +429,10 @@ export default async function HomePage() {
                       <span className={`text-[9px] px-1.5 py-0.5 font-bold clip-chamfer-sm ${
                         share.type === 'tool' ? 'bg-[#f59e0b]/20 text-[#f59e0b]' 
                         : share.type === 'tech_share' ? 'bg-[#00d4ff]/20 text-[#00d4ff]'
-                        : share.type === 'qa_help' ? 'bg-[#ff00ff]/20 text-[#ff00ff]'
+                        : share.type === 'qa_help' ? 'bg-[#ff00ff]/20 text-[#ff00ff]' : share.type === 'lottery' ? 'bg-amber-400/20 text-amber-400'
                         : 'bg-[#00ff88]/20 text-[#00ff88]'
                       }`}>
-                        {share.type === 'tool' ? '工具圈' : share.type === 'tech_share' ? '技术' : share.type === 'qa_help' ? '问答' : '生活圈'}
+                        {share.type === 'tool' ? '工具圈' : share.type === 'tech_share' ? '技术' : share.type === 'qa_help' ? '问答' : share.type === 'lottery' ? '抽奖' : '生活圈'}
                       </span>
                       <span className="text-xs text-cyber-muted-foreground font-mono">
                         {new Date(share.createdAt).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
@@ -460,7 +461,7 @@ export default async function HomePage() {
                         </div>
                       ) : (
                         <div className="w-full h-16 clip-chamfer-sm bg-cyber-muted/50 border border-cyber-border flex items-center justify-center text-xs text-cyber-muted-foreground font-mono">
-                          {share.type === 'tech_share' ? '📝 技术分享' : share.type === 'qa_help' ? '❓ 问答求助' : '📷 暂无图片'}
+                          {share.type === 'tech_share' ? '📝 技术分享' : share.type === 'qa_help' ? '❓ 问答求助' : share.type === 'lottery' ? '🎁 抽奖活动' : '📷 暂无图片'}
                         </div>
                       )}
                     </div>

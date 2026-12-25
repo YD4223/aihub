@@ -9,7 +9,7 @@ import {
   Smile, Image as ImageIcon, AtSign, Hash, ThumbsUp,
   Trash2, Flag, Bookmark, Link2, Check, X,
   ChevronDown, ChevronUp, CornerDownRight, Loader2, Zap,
-  Globe, Github, Eye, ArrowUpRight
+  Globe, Github, Eye, ArrowUpRight, Gift, Clock, Trophy, Users
 } from 'lucide-react'
 import ReportModal from './ReportModal'
 import Avatar from './Avatar'
@@ -52,6 +52,13 @@ interface UserShareCardProps {
       comments: number
     }
     pinnedUntil?: string | null
+    lotteryPrize?: string | null
+    lotteryEndsAt?: string | Date | null
+    lotteryWinnerCount?: number | null
+    lotteryDrawnAt?: string | Date | null
+    lotteryEntryCount?: number
+    lotteryJoined?: boolean
+    lotteryWinners?: Array<{ id: number; username: string; avatarUrl?: string | null }>
   }
 }
 
@@ -106,7 +113,18 @@ export default function UserShareCard({ share }: UserShareCardProps) {
   const [visibleCount, setVisibleCount] = useState(5)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [achievementCount, setAchievementCount] = useState(0)
-  
+
+  // 抽奖状态
+  const isLottery = share.type === 'lottery'
+  const [lotteryJoined, setLotteryJoined] = useState(Boolean(share.lotteryJoined))
+  const [lotteryEntryCount, setLotteryEntryCount] = useState(Number(share.lotteryEntryCount || 0))
+  const [lotteryDrawnAt, setLotteryDrawnAt] = useState<string | Date | null>(share.lotteryDrawnAt || null)
+  const [lotteryWinners, setLotteryWinners] = useState<Array<{ id: number; username: string; avatarUrl?: string | null }>>(share.lotteryWinners || [])
+  const [joiningLottery, setJoiningLottery] = useState(false)
+  const [lotteryError, setLotteryError] = useState('')
+  const [lotteryNow, setLotteryNow] = useState(0)
+  const lotterySettleRequestedRef = useRef(false)
+
   const fileInputRef = useRef<HTMLInputElement>(null)
   const commentInputRef = useRef<HTMLTextAreaElement>(null)
   const shareMenuRef = useRef<HTMLDivElement>(null)
@@ -138,6 +156,102 @@ export default function UserShareCard({ share }: UserShareCardProps) {
   useEffect(() => {
     setTimeText(formatTime(share.createdAt))
   }, [share.createdAt])
+
+  // 抽奖倒计时（每秒刷新；首屏 SSR 不渲染倒计时，避免水合不一致）
+  useEffect(() => {
+    if (!isLottery) return
+    setLotteryNow(Date.now())
+    const timer = setInterval(() => setLotteryNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [isLottery])
+
+  // 到达开奖时间后自动拉取结算结果（服务端到点自动开奖）
+  useEffect(() => {
+    if (!isLottery || lotteryDrawnAt) return
+    const endsMs = share.lotteryEndsAt ? new Date(share.lotteryEndsAt).getTime() : 0
+    if (!endsMs || lotteryNow === 0 || lotteryNow < endsMs) return
+    if (lotterySettleRequestedRef.current) return
+    lotterySettleRequestedRef.current = true
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch(`/api/shares/${share.id}/lottery`)
+        if (!res.ok) return
+        const data = await res.json()
+        if (cancelled) return
+        if (data.drawn) {
+          setLotteryDrawnAt(data.drawnAt)
+          setLotteryWinners(data.winners || [])
+        }
+        if (data.joined) setLotteryJoined(true)
+        if (typeof data.entryCount === 'number') setLotteryEntryCount(data.entryCount)
+      } catch {}
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [isLottery, lotteryNow, lotteryDrawnAt, share.id, share.lotteryEndsAt])
+
+  const handleJoinLottery = async () => {
+    if (joiningLottery || lotteryJoined) return
+    setJoiningLottery(true)
+    setLotteryError('')
+    try {
+      const res = await fetch(`/api/shares/${share.id}/lottery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+      if (res.status === 401) {
+        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)
+        return
+      }
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        // 已截止或已开奖：刷新一次真实状态
+        try {
+          const stRes = await fetch(`/api/shares/${share.id}/lottery`)
+          if (stRes.ok) {
+            const st = await stRes.json()
+            if (st.joined) setLotteryJoined(true)
+            if (typeof st.entryCount === 'number') setLotteryEntryCount(st.entryCount)
+            if (st.drawn) {
+              setLotteryDrawnAt(st.drawnAt)
+              setLotteryWinners(st.winners || [])
+            }
+          }
+        } catch {}
+        setLotteryError(data.error || '参与失败，请稍后重试')
+        return
+      }
+      setLotteryJoined(true)
+      if (typeof data.entryCount === 'number') setLotteryEntryCount(data.entryCount)
+    } catch {
+      setLotteryError('网络错误，请稍后重试')
+    } finally {
+      setJoiningLottery(false)
+    }
+  }
+
+  const formatLotteryDate = (v: string | Date) =>
+    new Date(v).toLocaleString('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+
+  const formatRemain = (ms: number) => {
+    const total = Math.max(0, Math.floor(ms / 1000))
+    const d = Math.floor(total / 86400)
+    const h = Math.floor((total % 86400) / 3600)
+    const m = Math.floor((total % 3600) / 60)
+    const s = total % 60
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return d > 0 ? `${d}天${h}小时` : `${pad(h)}:${pad(m)}:${pad(s)}`
+  }
 
   // 从数据库加载评论 + 记录浏览
   useEffect(() => {
@@ -666,7 +780,9 @@ export default function UserShareCard({ share }: UserShareCardProps) {
       ? { label: '技术分享', cls: 'border-neon-magenta/40 bg-neon-magenta/10 text-neon-magenta' }
       : share.type === 'qa_help'
         ? { label: '问答求助', cls: 'border-amber-400/40 bg-amber-400/10 text-amber-300' }
-        : { label: '生活动态', cls: 'border-neon-green/40 bg-neon-green/10 text-neon-green' }
+        : share.type === 'lottery'
+          ? { label: '抽奖活动', cls: 'border-amber-400/40 bg-amber-400/10 text-amber-300' }
+          : { label: '生活动态', cls: 'border-neon-green/40 bg-neon-green/10 text-neon-green' }
 
   return (
     <div
@@ -769,6 +885,87 @@ export default function UserShareCard({ share }: UserShareCardProps) {
             )}
           </div>
       </div>
+
+      {/* 抽奖面板：独立于正文区固定展示，参与按钮与中奖名单不会被裁剪 */}
+      {isLottery && (() => {
+        const endsMs = share.lotteryEndsAt ? new Date(share.lotteryEndsAt).getTime() : 0
+        const isDrawn = Boolean(lotteryDrawnAt)
+        const isEnded = endsMs > 0 && lotteryNow > 0 && lotteryNow >= endsMs
+        const remainMs = endsMs > 0 ? endsMs - (lotteryNow || endsMs) : 0
+        return (
+          <div className="share-card-lottery-slot flex-shrink-0 px-5 pt-4 sm:px-6">
+            <div className="share-lottery rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    <Gift className="h-3.5 w-3.5" />
+                    抽奖 · {isDrawn ? '已开奖' : isEnded ? '开奖中' : '进行中'}
+                  </div>
+                  <div className="mt-1 truncate text-[15px] font-bold text-cyber-foreground" title={share.lotteryPrize || '神秘奖品'}>
+                    🎁 {share.lotteryPrize || '神秘奖品'}
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-cyber-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="h-3 w-3" />
+                      {lotteryEntryCount} 人参与
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {share.lotteryEndsAt
+                        ? isDrawn
+                          ? `已开奖${lotteryDrawnAt ? ' · ' + formatLotteryDate(lotteryDrawnAt) : ''}`
+                          : isEnded
+                            ? '等待开奖'
+                            : lotteryNow > 0
+                              ? `距开奖 ${formatRemain(remainMs)}`
+                              : `${formatLotteryDate(share.lotteryEndsAt)} 开奖`
+                        : '开奖时间待定'}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleJoinLottery}
+                  disabled={joiningLottery || lotteryJoined || isDrawn || isEnded}
+                  aria-label={isDrawn || isEnded ? '抽奖已结束' : lotteryJoined ? '已参与抽奖' : '立即参与抽奖'}
+                  className={`flex-shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-mono text-xs font-bold transition-all ${
+                    isDrawn || isEnded
+                      ? 'cursor-not-allowed border border-cyber-border bg-cyber-muted/50 text-cyber-muted-foreground'
+                      : lotteryJoined
+                        ? 'cursor-default border border-neon-green/40 bg-neon-green/10 text-neon-green'
+                        : 'bg-amber-400 text-[#1a1200] shadow-[0_0_16px_rgba(251,191,36,0.25)] hover:brightness-110'
+                  }`}
+                >
+                  {joiningLottery ? '参与中...' : lotteryJoined ? '✓ 已参与' : isDrawn ? '已开奖' : isEnded ? '已截止' : '立即参与'}
+                </button>
+              </div>
+              {isDrawn && (
+                <div className="mt-2 border-t border-amber-400/20 pt-2 font-mono text-[11px] text-cyber-muted-foreground">
+                  {lotteryWinners.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-amber-300">
+                        <Trophy className="h-3 w-3" />
+                        中奖：
+                      </span>
+                      {lotteryWinners.map((w) => (
+                        <span
+                          key={w.id}
+                          className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 font-bold text-amber-300"
+                        >
+                          @{w.username}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span>本期无人参与，暂无中奖者</span>
+                  )}
+                </div>
+              )}
+              {lotteryError && <div className="mt-2 font-mono text-[11px] text-neon-red">{lotteryError}</div>}
+            </div>
+          </div>
+        )
+      })()}
 
       {/* 正文区 */}
       <div className="share-card-body px-5 pb-5 pt-4 sm:px-6">

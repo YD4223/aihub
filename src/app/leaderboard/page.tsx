@@ -34,6 +34,7 @@ function getTypeLabel(type: string) {
     case 'life': return <><Sparkles className="w-3 h-3 inline mr-0.5" />生活圈</>
     case 'tech_share': return <><Code className="w-3 h-3 inline mr-0.5" />技术分享</>
     case 'qa_help': return <><HelpCircle className="w-3 h-3 inline mr-0.5" />问答求助</>
+    case 'lottery': return <>🎁 抽奖</>
     default: return type
   }
 }
@@ -301,6 +302,7 @@ export default async function LeaderboardPage(props: Props) {
                           item.type === 'tool' ? 'text-orange-400 bg-orange-500/10 border border-orange-500/20'
                           : item.type === 'tech_share' ? 'text-neon-cyan bg-cyan-500/10 border border-cyan-500/20'
                           : item.type === 'qa_help' ? 'text-neon-magenta bg-magenta-500/10 border border-magenta-500/20'
+                          : item.type === 'lottery' ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20'
                           : 'text-neon-green bg-green-500/10 border border-green-500/20'
                         }`}>
                           {getTypeLabel(item.type)}

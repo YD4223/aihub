@@ -119,6 +119,7 @@ model User {
   shareComments ShareComment[]
   shares        Share[]
   userPets      UserPet[]
+  lotteryEntries LotteryEntry[]
 
   @@map("users")
 }
@@ -172,12 +173,31 @@ model Share {
   submitToolPricing  String?
   submitToolGithub   String?
   submitToolLogo     String?
+  lotteryPrize       String?
+  lotteryEndsAt      DateTime?
+  lotteryWinnerCount Int            @default(1)
+  lotteryDrawnAt     DateTime?
   comments           ShareComment[]
+  lotteryEntries     LotteryEntry[]
   user               User           @relation(fields: [userId], references: [id])
   tool               Tool?          @relation(fields: [toolId], references: [id])
   tags               String?        // 逗号分隔的话题标签
 
   @@map("shares")
+}
+
+model LotteryEntry {
+  id        Int      @id @default(autoincrement())
+  shareId   Int
+  userId    Int
+  isWinner  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  share     Share    @relation(fields: [shareId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([shareId, userId])
+  @@index([shareId])
+  @@map("lottery_entries")
 }
 
 model ShareComment {

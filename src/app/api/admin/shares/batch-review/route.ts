@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     // 通知分享作者
     const actionLabel = action === 'approve' ? '已通过' : '未通过'
     for (const share of shares) {
-      const typeLabel = share.type === 'tool' ? '工具分享' : share.type === 'tech_share' ? '技术分享' : share.type === 'qa_help' ? '问答求助' : '生活圈动态'
+      const typeLabel = share.type === 'tool' ? '工具分享' : share.type === 'tech_share' ? '技术分享' : share.type === 'qa_help' ? '问答求助' : share.type === 'lottery' ? '抽奖活动' : '生活圈动态'
       createNotification({
         userId: share.userId,
         type: 'system',

@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
       whereClause += ` AND s.type = 'tech_share'`
     } else if (type === 'qa_help') {
       whereClause += ` AND s.type = 'qa_help'`
+    } else if (type === 'lottery') {
+      whereClause += ` AND s.type = 'lottery'`
     }
     if (toolId) {
       whereClause += ` AND s."toolId" = ${parseInt(toolId)}`
@@ -44,6 +46,8 @@ export async function GET(request: NextRequest) {
         s.id, s.content, s.images, s.video, s.likes, s.status, s.type, s."createdAt", s."userId", s.tags,
         s."toolId", s."submitToolName", s."submitToolWebsite", s."submitToolDesc",
         s."submitToolCategory", s."submitToolPricing", s."submitToolGithub", s."submitToolLogo",
+        s."lotteryPrize", s."lotteryEndsAt", s."lotteryWinnerCount", s."lotteryDrawnAt",
+        (SELECT COUNT(*) FROM lottery_entries le WHERE le."shareId" = s.id) as "lotteryEntryCount",
         u.username as "userName",
         u."avatarUrl" as "userAvatarUrl",
         t.name as "toolName",
@@ -76,6 +80,11 @@ export async function GET(request: NextRequest) {
       type: s.type,
       tags: s.tags,
       createdAt: s.createdAt,
+      lotteryPrize: s.lotteryPrize || null,
+      lotteryEndsAt: s.lotteryEndsAt || null,
+      lotteryWinnerCount: s.lotteryWinnerCount || 1,
+      lotteryDrawnAt: s.lotteryDrawnAt || null,
+      lotteryEntryCount: Number(s.lotteryEntryCount || 0),
       user: {
         id: s.userId,
         username: s.userName,
@@ -145,6 +154,9 @@ export async function POST(request: NextRequest) {
 
     const contentType = request.headers.get('content-type') || ''
     let type: string, content: string, toolId: string | null, images: string[] | null, userId: string, video: string | null = null, tags: string | null = null
+    let lotteryPrize: string | null = null
+    let lotteryEndsAt: Date | null = null
+    let lotteryWinnerCount = 1
     
     if (contentType.includes('multipart/form-data')) {
       // 处理视频上传
@@ -199,18 +211,39 @@ export async function POST(request: NextRequest) {
       userId = body.userId
       video = null
       tags = body.tags || null
+      if (type === 'lottery') {
+        lotteryPrize = body.lotteryPrize ? String(body.lotteryPrize).trim() : null
+        lotteryEndsAt = body.lotteryEndsAt ? new Date(body.lotteryEndsAt) : null
+        lotteryWinnerCount = parseInt(String(body.lotteryWinnerCount ?? '1'), 10)
+      }
     }
 
     // 发布者身份一律以会话为准（忽略客户端传入的 userId）
     userId = String(auth.userId)
 
-    if (!content?.trim()) {
+    const isLottery = type === 'lottery'
+    if (!content?.trim() && !isLottery) {
       return NextResponse.json({ error: '内容不能为空' }, { status: 400 })
     }
-    content = sanitizeHtml(content.trim(), { allowedTags: [], allowedAttributes: {} })
+    content = sanitizeHtml((content || '').trim(), { allowedTags: [], allowedAttributes: {} })
     // 工具圈分享必须关联工具
     if (type === 'tool' && !toolId) {
       return NextResponse.json({ error: '请关联一个工具' }, { status: 400 })
+    }
+    if (isLottery) {
+      if (!lotteryPrize) {
+        return NextResponse.json({ error: '请填写奖品名称' }, { status: 400 })
+      }
+      if (lotteryPrize.length > 100) {
+        return NextResponse.json({ error: '奖品名称不能超过 100 字' }, { status: 400 })
+      }
+      if (!lotteryEndsAt || Number.isNaN(lotteryEndsAt.getTime())) {
+        return NextResponse.json({ error: '请选择有效的开奖时间' }, { status: 400 })
+      }
+      if (!Number.isFinite(lotteryWinnerCount) || lotteryWinnerCount < 1 || lotteryWinnerCount > 100) {
+        return NextResponse.json({ error: '中奖人数需在 1-100 之间' }, { status: 400 })
+      }
+      if (!content) content = sanitizeHtml(`🎁 抽奖活动：${lotteryPrize}`, { allowedTags: [], allowedAttributes: {} })
     }
 
     // 使用原始 SQL 创建分享
@@ -219,6 +252,16 @@ export async function POST(request: NextRequest) {
     const poster = await prisma.user.findUnique({ where: { id: parseInt(userId) }, select: { role: true } })
     const isAdmin = poster?.role === 'ADMIN'
     if (isAdmin) shareStatus = 'approved'
+
+    // 抽奖活动仅站长可发布
+    if (isLottery) {
+      if (!isAdmin) {
+        return NextResponse.json({ error: '抽奖活动仅站长可发布' }, { status: 403 })
+      }
+      if (lotteryEndsAt!.getTime() <= Date.now()) {
+        return NextResponse.json({ error: '开奖时间必须晚于当前时间' }, { status: 400 })
+      }
+    }
 
     // 防垃圾广告：普通用户每 24 小时最多发布 10 条分享
     if (!isAdmin) {
@@ -279,6 +322,20 @@ export async function POST(request: NextRequest) {
     }
     const share = (result as any[])[0]
 
+    // 抽奖字段落库（统一在创建后更新，避免改动两处 INSERT 语句）
+    let lotteryFields: any = null
+    if (isLottery) {
+      lotteryFields = await prisma.share.update({
+        where: { id: share.id },
+        data: {
+          lotteryPrize,
+          lotteryEndsAt,
+          lotteryWinnerCount,
+        },
+        select: { lotteryPrize: true, lotteryEndsAt: true, lotteryWinnerCount: true, lotteryDrawnAt: true },
+      })
+    }
+
     // 获取关联数据
     const shareWithData = await prisma.$queryRaw`
       SELECT 
@@ -301,6 +358,7 @@ export async function POST(request: NextRequest) {
 
     const formattedShare = {
       ...share,
+      ...(lotteryFields || {}),
       user: {
         id: share.userId,
         username: (shareWithData as any[])[0]?.userName,

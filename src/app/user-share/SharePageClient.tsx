@@ -1,11 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Plus, Wrench, Sparkles, Code, HelpCircle } from 'lucide-react'
+import { Plus, Wrench, Sparkles, Code, Gift } from 'lucide-react'
 import CreateShareModal from '@/components/CreateShareModalNew'
 
 interface SharePageClientProps {
-  mode: 'tool' | 'life' | 'tech' | 'qa'
+  mode: 'tool' | 'life' | 'tech' | 'lottery'
 }
 
 export default function SharePageClient({ mode }: SharePageClientProps) {
@@ -31,28 +31,46 @@ export default function SharePageClient({ mode }: SharePageClientProps) {
 
   function handleLifeShare() {
     if (!isClient) return
-    
-    // 生活圈：直接打开发布动态弹窗（弹窗内部会处理登录状态）
+
+    // 抽奖活动仅站长可发布，普通用户引导参与
+    if (mode === 'lottery') {
+      const saved = localStorage.getItem('user')
+      if (!saved) {
+        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)
+        return
+      }
+      try {
+        const u = JSON.parse(saved)
+        if (u?.role !== 'ADMIN') {
+          alert('抽奖活动由站长发布，普通用户直接参与抽奖即可～')
+          return
+        }
+      } catch {
+        return
+      }
+    }
+
+    // 生活圈/技术分享/抽奖：打开发布弹窗（弹窗内部会处理登录状态）
     setShowModal(true)
   }
 
   const isToolMode = mode === 'tool'
   const isLifeMode = mode === 'life'
   const isTechMode = mode === 'tech'
-  const isQaMode = mode === 'qa'
-  const showPublishModal = isLifeMode || isTechMode || isQaMode
+  const isLotteryMode = mode === 'lottery'
+  const showPublishModal = isLifeMode || isTechMode || isLotteryMode
 
   function getButtonText() {
     if (isToolMode) return <><Wrench className="w-4 h-4" />提交工具</>
     if (isTechMode) return <><Code className="w-4 h-4" />技术分享</>
-    if (isQaMode) return <><HelpCircle className="w-4 h-4" />提问</>
+    if (isLotteryMode) return <><Gift className="w-4 h-4" />发抽奖</>
     return <><Sparkles className="w-4 h-4" />发布动态</>
   }
 
   function getButtonStyle() {
     if (isToolMode) return 'bg-neon-green text-[#04130b] hover:brightness-110'
     if (isTechMode) return 'bg-neon-magenta text-[#160016] hover:brightness-110'
-    if (isQaMode) return 'bg-amber-400 text-[#1a1200] hover:brightness-110'
+    if (isLotteryMode) return 'lottery-publish-btn'
     return 'bg-neon-cyan text-[#03121a] hover:brightness-110'
   }
 
@@ -66,7 +84,7 @@ export default function SharePageClient({ mode }: SharePageClientProps) {
         {getButtonText()}
       </button>
 
-      {/* 生活圈/技术分享/问答求助使用弹窗发布 */}
+      {/* 生活圈/技术分享/抽奖使用弹窗发布 */}
       {showModal && showPublishModal && (
         <CreateShareModal
           isOpen={showModal}

@@ -47,7 +47,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
     // 通知分享作者（非恢复操作）
     if (action !== 'restore') {
       const actionLabel = action === 'approve' ? '已通过' : action === 'reject' ? '未通过' : '已下架'
-      const shareTypeLabel = share.type === 'tool' ? '工具分享' : share.type === 'tech_share' ? '技术分享' : share.type === 'qa_help' ? '问答求助' : '生活圈动态'
+      const shareTypeLabel = share.type === 'tool' ? '工具分享' : share.type === 'tech_share' ? '技术分享' : share.type === 'qa_help' ? '问答求助' : share.type === 'lottery' ? '抽奖活动' : '生活圈动态'
       createNotification({
         userId: share.userId,
         type: 'system',

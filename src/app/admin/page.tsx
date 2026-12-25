@@ -10,7 +10,7 @@ import {
   ChevronLeft, ChevronRight, RefreshCw,
   ExternalLink, User, Users, Ban, RotateCcw,
   Flag, Shield, Unlock, Info, Mail, Megaphone, Link2,
-  Code, HelpCircle, Box, FileText, BarChart3, Activity,
+  Code, HelpCircle, Box, FileText, BarChart3, Activity, Gift,
   Pencil, LayoutDashboard
 } from 'lucide-react'
 import { getAvatarInitial } from '@/lib/utils'
@@ -138,12 +138,12 @@ export default function AdminPage() {
   const [selectedShareIds, setSelectedShareIds] = useState<Set<number>>(new Set())
   const [sharesLoading, setSharesLoading] = useState(true)
   const [shareStatusFilter, setShareStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected' | 'suspended'>('pending')
-  const [shareTypeFilter, setShareTypeFilter] = useState<'all' | 'tool' | 'life' | 'tech_share' | 'qa_help'>('all')
+  const [shareTypeFilter, setShareTypeFilter] = useState<'all' | 'tool' | 'life' | 'tech_share' | 'lottery'>('all')
   const [shareSearch, setShareSearch] = useState('')
   const [sharePage, setSharePage] = useState(1)
   const [shareTotal, setShareTotal] = useState(0)
   const [shareTotalPages, setShareTotalPages] = useState(1)
-  const [shareStats, setShareStats] = useState({ pending: 0, approved: 0, rejected: 0, suspended: 0, total: 0, tool: 0, life: 0, tech: 0, qa: 0 })
+  const [shareStats, setShareStats] = useState({ pending: 0, approved: 0, rejected: 0, suspended: 0, total: 0, tool: 0, life: 0, tech: 0, lottery: 0 })
   const [processingShare, setProcessingShare] = useState<number | null>(null)
   const [showShareModal, setShowShareModal] = useState<number | null>(null)
   const [shareReviewNote, setShareReviewNote] = useState('')
@@ -720,6 +720,13 @@ export default function AdminPage() {
               )}
             </button>
           ))}
+          <Link
+            href="/admin/lotteries"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-600 transition-all hover:bg-gray-100 hover:text-gray-900"
+          >
+            <Gift className="h-4 w-4" />
+            抽奖管理
+          </Link>
           <Link
             href="/admin/users"
             className="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-gray-600 transition-all hover:bg-gray-100 hover:text-gray-900"
@@ -1347,7 +1354,7 @@ export default function AdminPage() {
                 { label: '工具圈', value: shareStats.tool || 0, icon: Wrench, iconCls: 'bg-orange-100 text-orange-600', activeCls: 'border-orange-400 bg-orange-50 ring-2 ring-orange-200', isActive: shareTypeFilter === 'tool', onClick: () => { setShareTypeFilter('tool'); setShareStatusFilter('all'); setSharePage(1) } },
                 { label: '生活圈', value: shareStats.life || 0, icon: Share2, iconCls: 'bg-emerald-100 text-emerald-600', activeCls: 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200', isActive: shareTypeFilter === 'life', onClick: () => { setShareTypeFilter('life'); setShareStatusFilter('all'); setSharePage(1) } },
                 { label: '技术分享', value: shareStats.tech || 0, icon: Code, iconCls: 'bg-sky-100 text-sky-600', activeCls: 'border-sky-400 bg-sky-50 ring-2 ring-sky-200', isActive: shareTypeFilter === 'tech_share', onClick: () => { setShareTypeFilter('tech_share'); setShareStatusFilter('all'); setSharePage(1) } },
-                { label: '问答求助', value: shareStats.qa || 0, icon: HelpCircle, iconCls: 'bg-violet-100 text-violet-600', activeCls: 'border-violet-400 bg-violet-50 ring-2 ring-violet-200', isActive: shareTypeFilter === 'qa_help', onClick: () => { setShareTypeFilter('qa_help'); setShareStatusFilter('all'); setSharePage(1) } },
+                { label: '抽奖活动', value: shareStats.lottery || 0, icon: Gift, iconCls: 'bg-amber-100 text-amber-600', activeCls: 'border-amber-400 bg-amber-50 ring-2 ring-amber-200', isActive: shareTypeFilter === 'lottery', onClick: () => { setShareTypeFilter('lottery'); setShareStatusFilter('all'); setSharePage(1) } },
                 { label: '总计', value: shareStats.total, icon: FileText, iconCls: 'bg-gray-100 text-gray-600', activeCls: 'border-gray-400 bg-gray-100 ring-2 ring-gray-200', isActive: shareStatusFilter === 'all' && shareTypeFilter === 'all', onClick: () => { setShareStatusFilter('all'); setShareTypeFilter('all'); setSharePage(1) } },
               ]).map((stat) => (
                 <button
@@ -1392,13 +1399,13 @@ export default function AdminPage() {
                 {/* 类型筛选 */}
                 <div className="flex items-center gap-2 border-l border-gray-300 pl-4">
                   <span className="text-sm text-gray-800">类型:</span>
-                  {(['all', 'tool', 'life', 'tech_share', 'qa_help'] as const).map((t) => (
+                  {(['all', 'tool', 'life', 'tech_share', 'lottery'] as const).map((t) => (
                     <button
                       key={t}
                       onClick={() => { setShareTypeFilter(t); setSharePage(1) }}
                       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                         shareTypeFilter === t
-                          ? t === 'tool' ? 'bg-orange-100 text-orange-700' : t === 'life' ? 'bg-green-100 text-green-700' : t === 'tech_share' ? 'bg-sky-100 text-sky-700' : t === 'qa_help' ? 'bg-purple-100 text-purple-700' : 'bg-primary-100 text-primary-700'
+                          ? t === 'tool' ? 'bg-orange-100 text-orange-700' : t === 'life' ? 'bg-green-100 text-green-700' : t === 'tech_share' ? 'bg-sky-100 text-sky-700' : t === 'lottery' ? 'bg-amber-100 text-amber-700' : 'bg-primary-100 text-primary-700'
                           : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                       }`}
                     >
@@ -1500,10 +1507,10 @@ export default function AdminPage() {
                             <span className={`px-2 py-0.5 rounded-full text-xs whitespace-nowrap flex-shrink-0 ${
                               share.type === 'tool' ? 'bg-orange-100 text-orange-700' :
                               share.type === 'tech_share' ? 'bg-sky-100 text-sky-700' :
-                              share.type === 'qa_help' ? 'bg-purple-100 text-purple-700' :
+                              share.type === 'lottery' ? 'bg-amber-100 text-amber-700' :
                               'bg-green-100 text-green-700'
                             }`}>
-                              {share.type === 'tool' ? '工具圈' : share.type === 'tech_share' ? '技术分享' : share.type === 'qa_help' ? '问答求助' : '生活圈'}
+                              {share.type === 'tool' ? '工具圈' : share.type === 'tech_share' ? '技术分享' : share.type === 'lottery' ? '抽奖活动' : '生活圈'}
                             </span>
                             <span className={`px-2 py-0.5 rounded-full text-xs whitespace-nowrap flex-shrink-0 ${
                               share.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :

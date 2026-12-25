@@ -5,7 +5,7 @@ import { isBase64Image, getShareImageUrl } from '@/lib/share-image'
 
 // 允许的状态/类型白名单
 const ALLOWED_STATUS = ['pending', 'approved', 'rejected', 'suspended']
-const ALLOWED_TYPE = ['tool', 'life', 'tech_share', 'qa_help']
+const ALLOWED_TYPE = ['tool', 'life', 'tech_share', 'qa_help', 'lottery']
 
 // GET /api/admin/shares?status=&type=&page=&limit=&search=
 export async function GET(request: NextRequest) {
@@ -166,19 +166,19 @@ export async function GET(request: NextRequest) {
     const toolCount = Number(statsRows.find(r => r.metric === 'type' && r.value === 'tool')?.count || 0)
     const lifeCount = Number(statsRows.find(r => r.metric === 'type' && r.value === 'life')?.count || 0)
     const techCount = Number(statsRows.find(r => r.metric === 'type' && r.value === 'tech_share')?.count || 0)
-    const qaCount = Number(statsRows.find(r => r.metric === 'type' && r.value === 'qa_help')?.count || 0)
+    const lotteryCount = Number(statsRows.find(r => r.metric === 'type' && r.value === 'lottery')?.count || 0)
 
     return NextResponse.json({
       shares: formattedShares,
       total,
       page,
       totalPages: Math.ceil(total / limit),
-      stats: { pending, approved, rejected, suspended, total: pending + approved + rejected + suspended, tool: toolCount, life: lifeCount, tech: techCount, qa: qaCount }
+      stats: { pending, approved, rejected, suspended, total: pending + approved + rejected + suspended, tool: toolCount, life: lifeCount, tech: techCount, lottery: lotteryCount }
     })
   } catch (error) {
     console.error('获取分享列表失败:', error)
     return NextResponse.json(
-      { error: '获取分享列表失败', shares: [], total: 0, page: 1, totalPages: 1, stats: { pending: 0, approved: 0, rejected: 0, suspended: 0, total: 0, tool: 0, life: 0 } },
+      { error: '获取分享列表失败', shares: [], total: 0, page: 1, totalPages: 1, stats: { pending: 0, approved: 0, rejected: 0, suspended: 0, total: 0, tool: 0, life: 0, tech: 0, lottery: 0 } },
       { status: 500 }
     )
   }

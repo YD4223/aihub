@@ -9,16 +9,17 @@ import { useFormGuard } from '@/lib/useFormGuard'
 interface Props {
   isOpen: boolean
   onClose: () => void
-  mode?: 'tool' | 'life' | 'tech' | 'qa'
+  mode?: 'tool' | 'life' | 'tech' | 'qa' | 'lottery'
   onSuccess?: () => void
 }
 
 export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', onSuccess }: Props) {
   const guard = useFormGuard()
-  const MAX_CONTENT = mode === 'tech' ? 1500 : (mode === 'qa' ? 200 : 100)
-  const MAX_IMAGES = mode === 'qa' ? 0 : 9
+  const MAX_CONTENT = mode === 'tech' ? 1500 : (mode === 'qa' ? 200 : mode === 'lottery' ? 600 : 100)
+  const MAX_IMAGES = mode === 'qa' ? 0 : mode === 'lottery' ? 3 : 9
   const isTechMode = mode === 'tech'
   const isQaMode = mode === 'qa'
+  const isLotteryMode = mode === 'lottery'
 
   const [user, setUser] = useState<{ id: number; username: string; avatarUrl?: string } | null>(null)
   const [content, setContent] = useState('')
@@ -29,6 +30,10 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
   const [tagInput, setTagInput] = useState('')
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [reviewNotice, setReviewNotice] = useState(false)
+  // 抽奖字段
+  const [prize, setPrize] = useState('')
+  const [endsAt, setEndsAt] = useState('')
+  const [winnerCount, setWinnerCount] = useState('1')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const linkInputRef = useRef<HTMLInputElement>(null)
@@ -114,6 +119,9 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
       setSelectedTags([])
       setTagInput('')
       setReviewNotice(false)
+      setPrize('')
+      setEndsAt(isLotteryMode ? defaultLotteryEnd() : '')
+      setWinnerCount('1')
       guard.markFormStart()
       guard.resetGuard()
     }
@@ -211,7 +219,31 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
       setError('请先登录')
       return
     }
-    if (!content.trim() && images.length === 0) {
+    if (isLotteryMode) {
+      if (!prize.trim()) {
+        setError('请填写奖品名称')
+        return
+      }
+      if (prize.trim().length > 100) {
+        setError('奖品名称不能超过 100 字')
+        return
+      }
+      const endsDate = new Date(endsAt)
+      if (!endsAt || Number.isNaN(endsDate.getTime())) {
+        setError('请选择开奖时间')
+        return
+      }
+      if (endsDate.getTime() <= Date.now()) {
+        setError('开奖时间必须晚于当前时间')
+        return
+      }
+      const wc = parseInt(winnerCount, 10)
+      if (!Number.isFinite(wc) || wc < 1 || wc > 100) {
+        setError('中奖人数需在 1-100 之间')
+        return
+      }
+    }
+    if (!content.trim() && images.length === 0 && !isLotteryMode) {
       setError(isQaMode ? '请填写你的问题' : '请填写内容或上传图片')
       return
     }
@@ -227,11 +259,18 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          type: mode === 'tech' ? 'tech_share' : mode === 'qa' ? 'qa_help' : mode,
+          type: mode === 'tech' ? 'tech_share' : mode === 'qa' ? 'qa_help' : mode === 'lottery' ? 'lottery' : mode,
           content: content.trim(),
           images: isQaMode ? null : (images.length > 0 ? images : null),
           userId: user.id,
           tags: selectedTags.length > 0 ? selectedTags.join(',') : null,
+          ...(isLotteryMode
+            ? {
+                lotteryPrize: prize.trim(),
+                lotteryEndsAt: new Date(endsAt).toISOString(),
+                lotteryWinnerCount: parseInt(winnerCount, 10),
+              }
+            : {}),
           ...guard.guardFields()
         })
       })
@@ -278,7 +317,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#2a2a3a] flex-shrink-0 bg-[#0a0a0f]">
           <h2 className="text-lg font-bold text-[#e0e0e0] font-orbitron uppercase tracking-wider">
-            <span className="text-[#00ff88]">{'>'}</span> {isTechMode ? '发布技术分享' : isQaMode ? '提问' : '发布动态'}
+            <span className="text-[#00ff88]">{'>'}</span> {isTechMode ? '发布技术分享' : isQaMode ? '提问' : isLotteryMode ? '发布抽奖' : '发布动态'}
           </h2>
           <button 
             onClick={onClose}
@@ -312,7 +351,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
                     </svg>
-                    {isTechMode ? '技术分享' : isQaMode ? '提问' : '发布动态'}
+                    {isTechMode ? '技术分享' : isQaMode ? '提问' : isLotteryMode ? '抽奖活动' : '发布动态'}
                   </span>
                 </div>
               ) : (
@@ -351,6 +390,47 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
               </button>
             </div>
           )}
+          {/* 抽奖字段：奖品 / 开奖时间 / 中奖人数 */}
+          {isLotteryMode && (
+            <div className="mb-3 space-y-2.5">
+              <div>
+                <label className="mb-1 block font-mono text-[11px] text-[#f59e0b]">🎁 奖品名称 *</label>
+                <input
+                  type="text"
+                  value={prize}
+                  onChange={(e) => setPrize(e.target.value)}
+                  maxLength={100}
+                  placeholder="例如：ChatGPT Plus 月卡 / 10 元红包 / 站内 500 积分"
+                  className="w-full bg-[#0a0a0f] border border-[#2a2a3a] px-3 py-2.5 text-sm text-[#e0e0e0] font-mono placeholder:text-[#4b5563] focus:outline-none focus:border-[#f59e0b] transition-all"
+                  style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_140px]">
+                <div>
+                  <label className="mb-1 block font-mono text-[11px] text-[#f59e0b]">⏰ 开奖时间 *</label>
+                  <input
+                    type="datetime-local"
+                    value={endsAt}
+                    onChange={(e) => setEndsAt(e.target.value)}
+                    className="w-full bg-[#0a0a0f] border border-[#2a2a3a] px-3 py-2.5 text-sm text-[#e0e0e0] font-mono focus:outline-none focus:border-[#f59e0b] transition-all"
+                    style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))', colorScheme: 'dark' }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-mono text-[11px] text-[#f59e0b]">🏆 中奖人数 *</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={winnerCount}
+                    onChange={(e) => setWinnerCount(e.target.value)}
+                    className="w-full bg-[#0a0a0f] border border-[#2a2a3a] px-3 py-2.5 text-sm text-[#e0e0e0] font-mono focus:outline-none focus:border-[#f59e0b] transition-all"
+                    style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
           <div className="relative">
             <textarea
               ref={textareaRef}
@@ -360,7 +440,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                   setContent(e.target.value)
                 }
               }}
-              placeholder={isTechMode ? '分享你的技术经验、教程、踩坑记录...\n支持 Markdown 格式' : isQaMode ? '描述你的问题，尽量详细一些...' : '分享你的生活...'}
+              placeholder={isTechMode ? '分享你的技术经验、教程、踩坑记录...\n支持 Markdown 格式' : isQaMode ? '描述你的问题，尽量详细一些...' : isLotteryMode ? '填写活动说明 / 抽奖规则（选填）...' : '分享你的生活...'}
               className={`w-full ${isTechMode ? 'h-[300px]' : 'h-[120px]'} bg-[#0a0a0f] border text-[#e0e0e0] text-sm resize-none focus:outline-none transition-all p-4 font-mono ${
                 content.length >= MAX_CONTENT
                   ? 'border-[#ff3366] focus:border-[#ff3366] focus:shadow-[0_0_10px_#ff336640]'
@@ -579,6 +659,15 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
     </div>,
     document.body
   )
+}
+
+// 默认开奖时间：明天 20:00（本地时间，datetime-local 需要的格式）
+function defaultLotteryEnd(): string {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  d.setHours(20, 0, 0, 0)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 // 根据字符串生成一致的颜色

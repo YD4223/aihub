@@ -25,10 +25,11 @@ import {
   TrendingUp,
   Radio,
   Code,
-  HelpCircle,
+  Gift,
   ArrowUpRight,
 } from 'lucide-react'
 import { getShareImages } from '@/lib/share-image'
+import { settleDueLotteries } from '@/lib/lottery'
 
 export const metadata: Metadata = {
   title: '社区分享 | AI Hub',
@@ -69,12 +70,12 @@ const TABS = [
     active: 'border-neon-magenta/60 bg-neon-magenta/15 text-neon-magenta',
   },
   {
-    key: 'qa',
-    type: 'qa_help',
-    label: '问答求助',
-    Icon: HelpCircle,
-    countKey: 'qaCount',
-    active: 'border-amber-400/60 bg-amber-400/15 text-amber-400',
+    key: 'lottery',
+    type: 'lottery',
+    label: '抽奖',
+    Icon: Gift,
+    countKey: 'lotteryCount',
+    active: 'lottery-tab',
   },
 ] as const
 
@@ -152,7 +153,11 @@ function mapShare(s: any) {
  * 先轻量取出该圈子的候选行（id/赞/评论数/浏览/时间/置顶），在内存里按排序规则排好，
  * 再按当前页的 id 取完整数据——支持热门综合分、评论数等 Prisma orderBy 表达不了的排序。
  */
-async function getShares(type: string, sort: SortKey, search: string | undefined, page: number) {
+async function getShares(type: string, sort: SortKey, search: string | undefined, page: number, userId: number | null = null) {
+  // 抽奖圈子：先把已到点未开奖的抽奖自动结算，保证首屏展示最新中奖结果
+  if (type === 'lottery') {
+    await settleDueLotteries()
+  }
   const candidates = await prisma.share.findMany({
     where: buildWhere(type, search),
     select: {
@@ -208,22 +213,49 @@ async function getShares(type: string, sort: SortKey, search: string | undefined
       user: { select: { username: true, avatarUrl: true, role: true } },
       tool: { include: { category: { select: { name: true, slug: true } } } },
       comments: { where: { status: 'approved' }, select: { id: true } },
+      _count: { select: { lotteryEntries: true } },
+      lotteryEntries: {
+        where: {
+          OR: [
+            { isWinner: true },
+            ...(userId ? [{ userId }] : []),
+          ],
+        },
+        select: {
+          userId: true,
+          isWinner: true,
+          user: { select: { id: true, username: true, avatarUrl: true } },
+        },
+      },
     },
   })
   const byId = new Map(full.map((s) => [s.id, s]))
   const shares = pageIds
     .map((id) => byId.get(id))
     .filter((s): s is NonNullable<typeof s> => Boolean(s))
-    .map(mapShare)
+    .map((s) => {
+      const m: any = mapShare(s)
+      if (s.type === 'lottery') {
+        const entries = (s as any).lotteryEntries || []
+        m.lotteryPrize = (s as any).lotteryPrize || null
+        m.lotteryEndsAt = (s as any).lotteryEndsAt || null
+        m.lotteryWinnerCount = (s as any).lotteryWinnerCount || 1
+        m.lotteryDrawnAt = (s as any).lotteryDrawnAt || null
+        m.lotteryEntryCount = (s as any)._count?.lotteryEntries ?? 0
+        m.lotteryJoined = userId ? entries.some((e: any) => e.userId === userId) : false
+        m.lotteryWinners = entries.filter((e: any) => e.isWinner).map((e: any) => e.user)
+      }
+      return m
+    })
   return { shares, total }
 }
 
 async function getStats() {
-  const [toolCount, lifeCount, techCount, qaCount, totalLikes, totalComments] = await Promise.all([
+  const [toolCount, lifeCount, techCount, lotteryCount, totalLikes, totalComments] = await Promise.all([
     prisma.share.count({ where: { type: 'tool', status: 'approved' } }),
     prisma.share.count({ where: { type: 'life', status: 'approved' } }),
     prisma.share.count({ where: { type: 'tech_share', status: 'approved' } }),
-    prisma.share.count({ where: { type: 'qa_help', status: 'approved' } }),
+    prisma.share.count({ where: { type: 'lottery', status: 'approved' } }),
     prisma.share.aggregate({ _sum: { likes: true }, where: { status: 'approved' } }),
     prisma.shareComment.count({ where: { status: 'approved' } }),
   ])
@@ -232,7 +264,7 @@ async function getStats() {
     toolCount,
     lifeCount,
     techCount,
-    qaCount,
+    lotteryCount,
     totalLikes: totalLikes._sum.likes || 0,
     totalComments,
   }
@@ -294,6 +326,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
   // 鉴权：验证是否已登录（未登录则显示登录提示）
   const token = cookieStore.get('auth_token')?.value
   let isLoggedIn = false
+  let currentUserId: number | null = null
   if (token) {
     try {
       const userResult = await prisma.$queryRawUnsafe<Array<any>>(
@@ -301,6 +334,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
         token
       )
       isLoggedIn = Array.isArray(userResult) && userResult.length > 0
+      if (isLoggedIn) currentUserId = Number(userResult[0].id)
     } catch {}
   }
 
@@ -310,11 +344,11 @@ export default async function UserSharePage(props: UserSharePageProps) {
 
   let currentShares: any[] = []
   let total = 0
-  let stats: any = { toolCount: 0, lifeCount: 0, techCount: 0, qaCount: 0, totalLikes: 0, totalComments: 0 }
+  let stats: any = { toolCount: 0, lifeCount: 0, techCount: 0, lotteryCount: 0, totalLikes: 0, totalComments: 0 }
   let popularTags: Array<{ name: string; count: number }> = []
   try {
     const [res, s, tags] = await Promise.all([
-      getShares(tabCfg.type, sort, search, page),
+      getShares(tabCfg.type, sort, search, page, currentUserId),
       getStats(),
       getPopularTags(),
     ])
@@ -360,14 +394,14 @@ export default async function UserSharePage(props: UserSharePageProps) {
   const placeholder =
     tab === 'tool' ? '搜索工具、体验分享...' :
     tab === 'tech' ? '搜索技术分享...' :
-    tab === 'qa' ? '搜索问答...' :
+    tab === 'lottery' ? '搜索抽奖...' :
     '搜索生活动态...'
 
   const emptyLabel =
-    tab === 'tool' ? '工具分享' : tab === 'tech' ? '技术分享' : tab === 'qa' ? '问答' : '生活动态'
+    tab === 'tool' ? '工具分享' : tab === 'tech' ? '技术分享' : tab === 'lottery' ? '抽奖' : '生活动态'
 
   const publishLabel =
-    tab === 'tool' ? '提交工具' : tab === 'tech' ? '写技术分享' : tab === 'qa' ? '提问' : '发布动态'
+    tab === 'tool' ? '提交工具' : tab === 'tech' ? '写技术分享' : tab === 'lottery' ? '发布抽奖' : '发布动态'
 
   return (
     <div className="min-h-screen bg-cyber-background">
@@ -410,9 +444,11 @@ export default async function UserSharePage(props: UserSharePageProps) {
                         href={tabHref(t.key)}
                         aria-current={active ? 'page' : undefined}
                         className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-medium transition-colors ${
-                          active
-                            ? t.active
-                            : 'border-transparent text-cyber-muted-foreground hover:bg-cyber-muted/70 hover:text-cyber-foreground'
+                          t.key === 'lottery'
+                            ? 'lottery-tab'
+                            : active
+                              ? t.active
+                              : 'border-transparent text-cyber-muted-foreground hover:bg-cyber-muted/70 hover:text-cyber-foreground'
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -428,7 +464,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
                     )
                   })}
                 </div>
-                <SharePageClient mode={tab as 'tool' | 'life' | 'tech' | 'qa'} />
+                <SharePageClient mode={tab as 'tool' | 'life' | 'tech' | 'lottery'} />
               </div>
             </div>
 
@@ -493,8 +529,8 @@ export default async function UserSharePage(props: UserSharePageProps) {
                     <Wrench className="h-7 w-7" />
                   ) : tab === 'tech' ? (
                     <Code className="h-7 w-7" />
-                  ) : tab === 'qa' ? (
-                    <HelpCircle className="h-7 w-7" />
+                  ) : tab === 'lottery' ? (
+                    <Gift className="h-7 w-7" />
                   ) : (
                     <Sparkles className="h-7 w-7" />
                   )}
@@ -558,6 +594,13 @@ export default async function UserSharePage(props: UserSharePageProps) {
                         user: { id: share.userId, username: share.userName, avatarUrl: share.userAvatarUrl, role: share.userRole },
                         tool: toolData,
                         _count: { comments: Number(share.commentsCount || 0) },
+                        lotteryPrize: share.lotteryPrize,
+                        lotteryEndsAt: share.lotteryEndsAt,
+                        lotteryWinnerCount: share.lotteryWinnerCount,
+                        lotteryDrawnAt: share.lotteryDrawnAt,
+                        lotteryEntryCount: share.lotteryEntryCount,
+                        lotteryJoined: share.lotteryJoined,
+                        lotteryWinners: share.lotteryWinners,
                       }}
                     />
                   )
