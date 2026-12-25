@@ -476,6 +476,121 @@
   box-shadow: 0 0 0 2px #0a0a0f, 0 0 0 4px #00ff88;
 }
 
+/* ==== 登录/注册页社媒悬浮气泡 ==== */
+@keyframes socialFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-11px) rotate(1.5deg); }
+}
+@keyframes socialFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes socialDotPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+.social-seat {
+  position: absolute;
+  pointer-events: auto;
+  animation: socialFadeIn 0.8s ease-out var(--pop-delay, 0s) both,
+    socialFloat var(--float-duration, 6s) ease-in-out var(--float-delay, 0s) infinite;
+}
+.social-bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size, 58px);
+  height: var(--size, 58px);
+  border-radius: 9999px;
+  color: rgb(var(--bubble-rgb, 0, 255, 136));
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), rgba(18, 18, 26, 0.94) 62%);
+  border: 1px solid rgba(var(--bubble-rgb, 0, 255, 136), 0.45);
+  box-shadow: 0 0 22px rgba(var(--bubble-rgb, 0, 255, 136), 0.22),
+    inset 0 0 14px rgba(var(--bubble-rgb, 0, 255, 136), 0.12);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s, border-color 0.25s;
+}
+.social-bubble svg {
+  width: 46%;
+  height: 46%;
+  transition: transform 0.25s;
+}
+.social-bubble:hover {
+  transform: scale(1.12) rotate(-4deg);
+  border-color: rgb(var(--bubble-rgb, 0, 255, 136));
+  box-shadow: 0 0 32px rgba(var(--bubble-rgb, 0, 255, 136), 0.5),
+    0 0 8px rgba(var(--bubble-rgb, 0, 255, 136), 0.4),
+    inset 0 0 16px rgba(var(--bubble-rgb, 0, 255, 136), 0.2);
+}
+.social-bubble:hover svg {
+  transform: scale(1.08);
+}
+.social-dot {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: rgb(var(--bubble-rgb, 0, 255, 136));
+  box-shadow: 0 0 8px rgb(var(--bubble-rgb, 0, 255, 136));
+  animation: socialDotPulse 2.2s ease-in-out infinite;
+}
+.social-tip {
+  position: absolute;
+  top: 50%;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.02em;
+  color: #e8e8e8;
+  background: rgba(12, 12, 20, 0.95);
+  border: 1px solid rgba(var(--bubble-rgb, 0, 255, 136), 0.4);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translateY(-50%) translateX(6px);
+}
+.social-tip-right {
+  left: calc(100% + 12px);
+}
+.social-tip-left {
+  right: calc(100% + 12px);
+  left: auto;
+  transform: translateY(-50%) translateX(-6px);
+}
+.social-bubble:hover .social-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.social-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  color: rgb(var(--bubble-rgb, 0, 255, 136));
+  background: rgba(18, 18, 26, 0.9);
+  border: 1px solid rgba(var(--bubble-rgb, 0, 255, 136), 0.38);
+  box-shadow: 0 0 12px rgba(var(--bubble-rgb, 0, 255, 136), 0.14);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.social-mini svg {
+  width: 18px;
+  height: 18px;
+}
+.social-mini:hover {
+  transform: translateY(-3px) scale(1.08);
+  border-color: rgb(var(--bubble-rgb, 0, 255, 136));
+  box-shadow: 0 0 18px rgba(var(--bubble-rgb, 0, 255, 136), 0.4);
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *,

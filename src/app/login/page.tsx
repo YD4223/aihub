@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, Sparkles, KeyRound, Zap, Github } from 'lucide-react'
 import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
+import SocialBubbles, { SocialLinksRow } from '@/components/SocialBubbles'
 import { useFormGuard } from '@/lib/useFormGuard'
 
 export default function LoginPage() {
@@ -166,6 +167,9 @@ export default function LoginPage() {
         background: `radial-gradient(circle, ${magenta}08 0%, transparent 70%)`,
         borderRadius: '50%', pointerEvents: 'none',
       }} />
+
+      {/* 社媒悬浮气泡：桌面端在两侧留白处漂浮，点击直达社媒 */}
+      <SocialBubbles />
 
       <div style={{
         width: '100%', maxWidth: '440px', padding: '44px 36px',
@@ -450,6 +454,9 @@ export default function LoginPage() {
             </p>
           </div>
         )}
+
+        {/* 社媒入口（小屏显示在卡片底部；桌面端在两侧留白处是悬浮气泡） */}
+        <SocialLinksRow className="mt-6 lg:hidden" />
       </div>
     </div>
     </>
