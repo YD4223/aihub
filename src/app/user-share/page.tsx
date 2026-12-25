@@ -649,6 +649,27 @@ export default async function UserSharePage(props: UserSharePageProps) {
               </div>
             </Panel>
 
+            {/* 推广 */}
+            <Panel title="赞助推广">
+              <div className="space-y-2">
+                {SPONSORS.map((s) => (
+                  <a
+                    key={s.href}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-xl border border-cyber-border/70 px-3 py-2.5 transition-colors hover:border-neon-cyan/50 hover:bg-neon-cyan/[0.04]"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[13px] font-bold text-cyber-foreground">
+                      {s.title}
+                      <span className="rounded-md bg-neon-cyan/10 px-1.5 py-0.5 text-[10px] font-normal text-neon-cyan/80">推广</span>
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] leading-relaxed text-cyber-muted-foreground">{s.desc}</div>
+                  </a>
+                ))}
+              </div>
+            </Panel>
+
             {/* 加入交流群 */}
             <Panel title="加入交流群" icon={<Users className="h-4 w-4 text-neon-cyan" />}>
               <img
@@ -672,27 +693,6 @@ export default async function UserSharePage(props: UserSharePageProps) {
                 <li className="flex items-start gap-2"><span className="text-neon-green">02.</span>尊重他人，友善交流</li>
                 <li className="flex items-start gap-2"><span className="text-neon-green">03.</span>禁止发布垃圾信息和广告</li>
               </ul>
-            </Panel>
-
-            {/* 推广 */}
-            <Panel title="赞助推广">
-              <div className="space-y-2">
-                {SPONSORS.map((s) => (
-                  <a
-                    key={s.href}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block rounded-xl border border-cyber-border/70 px-3 py-2.5 transition-colors hover:border-neon-cyan/50 hover:bg-neon-cyan/[0.04]"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-[13px] font-bold text-cyber-foreground">
-                      {s.title}
-                      <span className="rounded-md bg-neon-cyan/10 px-1.5 py-0.5 text-[10px] font-normal text-neon-cyan/80">推广</span>
-                    </div>
-                    <div className="mt-0.5 font-mono text-[11px] leading-relaxed text-cyber-muted-foreground">{s.desc}</div>
-                  </a>
-                ))}
-              </div>
             </Panel>
           </aside>
         </div>
