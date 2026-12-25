@@ -610,21 +610,88 @@
   min-width: 0;
 }
 
-/* 网格模式：卡片按内容自然高度，避免被同行长帖拉出整块空白 */
+/* 网格模式：所有卡片统一高度，头部/操作栏固定，正文区自适应裁剪并渐隐，行列整齐 */
+.share-layout-grid2 { --share-card-h: 660px; }
+.share-layout-grid3 { --share-card-h: 600px; }
+.share-layout-grid4 { --share-card-h: 500px; }
+.share-layout-horizontal { --share-card-h: 600px; }
+
 .share-layout-grid2 .share-card,
 .share-layout-grid3 .share-card,
-.share-layout-grid4 .share-card {
+.share-layout-grid4 .share-card,
+.share-layout-horizontal .share-card {
   display: flex;
   flex-direction: column;
-}
-
-/* 双列：过长正文收敛，避免一行被个别长帖拉成整屏 */
-.share-layout-grid2 .share-card-content {
-  display: -webkit-box;
-  -webkit-line-clamp: 10;
-  -webkit-box-orient: vertical;
+  height: var(--share-card-h);
   overflow: hidden;
 }
+
+.share-layout-grid2 .share-card-header,
+.share-layout-grid3 .share-card-header,
+.share-layout-grid4 .share-card-header,
+.share-layout-horizontal .share-card-header {
+  flex-shrink: 0;
+}
+
+.share-layout-grid2 .share-card-body,
+.share-layout-grid3 .share-card-body,
+.share-layout-grid4 .share-card-body,
+.share-layout-horizontal .share-card-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 正文区底部渐隐，超出内容柔和收口 */
+.share-layout-grid2 .share-card-body::after,
+.share-layout-grid3 .share-card-body::after,
+.share-layout-grid4 .share-card-body::after,
+.share-layout-horizontal .share-card-body::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--cyber-card));
+}
+
+.share-layout-grid2 .share-card-actions,
+.share-layout-grid3 .share-card-actions,
+.share-layout-grid4 .share-card-actions,
+.share-layout-horizontal .share-card-actions {
+  margin-top: auto;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  background: var(--cyber-card);
+}
+
+/* 工具卡槽位：固定完整展示，不被正文裁剪 */
+.share-layout-grid2 .share-card-tool-slot { flex-shrink: 0; padding: 0 20px 20px; }
+@media (min-width: 640px) {
+  .share-layout-grid2 .share-card-tool-slot { padding: 0 24px 24px; }
+}
+.share-layout-grid3 .share-card-tool-slot { flex-shrink: 0; padding: 0 14px 14px; }
+.share-layout-grid4 .share-card-tool-slot { flex-shrink: 0; padding: 0 12px 12px; }
+.share-layout-horizontal .share-card-tool-slot { flex-shrink: 0; padding: 0 14px 14px; }
+.share-layout-grid2 .share-card-tool,
+.share-layout-grid3 .share-card-tool,
+.share-layout-grid4 .share-card-tool,
+.share-layout-horizontal .share-card-tool { margin-top: 0; }
+
+/* 双列：正文行数收敛，图片统一限高 */
+.share-layout-grid2 .share-card-content {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.share-layout-grid2 .share-card-media { max-height: 150px; }
 
 /* 三列紧凑 */
 .share-layout-grid3 .share-card-header { padding: 14px 14px 0; gap: 10px; }
@@ -632,13 +699,40 @@
 .share-layout-grid3 .share-card-body { padding: 10px 14px 14px; }
 .share-layout-grid3 .share-card-content {
   display: -webkit-box;
-  -webkit-line-clamp: 8;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: 13.5px;
   line-height: 1.7;
 }
-.share-layout-grid3 .share-card-tool { margin-top: 10px; padding: 10px; }
+.share-layout-grid3 .share-card-media { max-height: 130px; }
+.share-layout-grid3 .share-card-title-row,
+.share-layout-grid4 .share-card-title-row {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.share-layout-grid3 .share-card-username,
+.share-layout-grid4 .share-card-username {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.share-layout-grid3 .share-card-type,
+.share-layout-grid4 .share-card-type {
+  display: none;
+}
+.share-layout-grid3 .share-card-meta,
+.share-layout-grid4 .share-card-meta {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.share-layout-grid3 .share-card-tool .rounded-md,
+.share-layout-grid4 .share-card-tool .rounded-md {
+  white-space: nowrap;
+}
+.share-layout-grid3 .share-card-tool { padding: 10px; }
 .share-layout-grid3 .share-card-actions { padding: 6px 8px; }
 .share-layout-grid3 .share-card-actions button { padding: 6px; font-size: 12px; gap: 4px; }
 
@@ -648,13 +742,16 @@
 .share-layout-grid4 .share-card-body { padding: 8px 12px 12px; }
 .share-layout-grid4 .share-card-content {
   display: -webkit-box;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: 12.5px;
   line-height: 1.65;
 }
-.share-layout-grid4 .share-card-tool { margin-top: 8px; padding: 8px; }
+.share-layout-grid4 .share-card-media { max-height: 100px; }
+.share-layout-grid4 .share-card-meta > span:nth-child(n + 2) { display: none; }
+.share-layout-grid4 .share-tool-badge { display: none; }
+.share-layout-grid4 .share-card-tool { padding: 8px; }
 .share-layout-grid4 .share-card-tool h3 { font-size: 13px; }
 .share-layout-grid4 .share-card-tool .h-12.w-12 { width: 34px; height: 34px; font-size: 14px; border-radius: 8px; }
 .share-layout-grid4 .share-card-tool p { font-size: 12px; }
@@ -675,21 +772,38 @@
 .share-hitem { flex: 0 0 clamp(280px, 62vw, 340px); min-width: 0; display: flex; align-items: flex-start; }
 .share-hitem > .share-card {
   width: 100%;
-  display: flex;
-  flex-direction: column;
 }
 .share-layout-horizontal .share-card-content {
   display: -webkit-box;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: 13.5px;
   line-height: 1.7;
 }
-.share-layout-horizontal .share-card-body img { max-height: 200px; object-fit: cover; }
+.share-layout-horizontal .share-card-media { max-height: 140px; }
 .share-layout-horizontal .share-card-header { padding: 14px 14px 0; }
 .share-layout-horizontal .share-card-body { padding: 10px 14px 14px; }
-.share-layout-horizontal .share-card-tool { margin-top: 10px; padding: 10px; }
+.share-layout-horizontal .share-card-tool { padding: 10px; }
+
+/* 手机端（所有网格退化为单列）：恢复自然高度，避免长卡片留大块空白 */
+@media (max-width: 639px) {
+  .share-layout-grid2 .share-card,
+  .share-layout-grid3 .share-card,
+  .share-layout-grid4 .share-card {
+    height: auto;
+  }
+  .share-layout-grid2 .share-card-body,
+  .share-layout-grid3 .share-card-body,
+  .share-layout-grid4 .share-card-body {
+    overflow: visible;
+  }
+  .share-layout-grid2 .share-card-body::after,
+  .share-layout-grid3 .share-card-body::after,
+  .share-layout-grid4 .share-card-body::after {
+    display: none;
+  }
+}
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {

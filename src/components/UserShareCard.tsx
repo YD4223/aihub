@@ -693,21 +693,21 @@ export default function UserShareCard({ share }: UserShareCardProps) {
           </div>
           
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className={`text-[15px] font-bold leading-none ${isAdmin ? 'text-amber-300' : 'text-cyber-foreground'}`}>{user.username}</span>
+            <div className="share-card-title-row flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className={`share-card-username text-[15px] font-bold leading-none ${isAdmin ? 'text-amber-300' : 'text-cyber-foreground'}`}>{user.username}</span>
               {isAdmin && (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-gradient-to-r from-amber-300 to-orange-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-black">
+                <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-gradient-to-r from-amber-300 to-orange-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-black">
                   👑 站长
                 </span>
               )}
-              <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium leading-none ${typeBadge.cls}`}>
+              <span className={`share-card-type inline-flex shrink-0 items-center whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-medium leading-none ${typeBadge.cls}`}>
                 {typeBadge.label}
               </span>
               {isPinned && (
-                <span className="inline-flex items-center rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-300">📌 置顶</span>
+                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-300">📌 置顶</span>
               )}
             </div>
-            <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-cyber-muted-foreground">
+            <div className="share-card-meta mt-1.5 flex items-center gap-2 font-mono text-xs text-cyber-muted-foreground">
               <span>{timeText || new Date(share.createdAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}</span>
               <span className="h-1 w-1 rounded-full bg-cyber-muted-foreground/40"></span>
               <span>公开</span>
@@ -797,7 +797,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         
         {/* 分享图片 */}
         {shareImages.length > 0 && (
-          <div className={`mt-4 grid gap-2 overflow-hidden rounded-xl ${
+          <div className={`share-card-media mt-4 grid gap-2 overflow-hidden rounded-xl ${
             shareImages.length === 1 ? 'grid-cols-1' : 
             shareImages.length === 2 ? 'grid-cols-2' : 
             'grid-cols-3'
@@ -824,7 +824,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         {/* 分享视频 */}
         {share.video && (
           <div className="mt-4">
-            <div className="relative max-w-md overflow-hidden rounded-xl border border-cyber-border bg-black shadow-lg">
+            <div className="share-card-media relative max-w-md overflow-hidden rounded-xl border border-cyber-border bg-black shadow-lg">
               <video 
                 ref={videoRef}
                 src={share.video} 
@@ -849,8 +849,11 @@ export default function UserShareCard({ share }: UserShareCardProps) {
           </div>
         )}
         
-        {/* 关联的工具卡片 */}
-        {tool && (
+      </div>
+
+      {/* 关联的工具卡片：独立于正文区，固定完整展示官网 / GitHub 入口 */}
+      {tool && (
+        <div className="share-card-tool-slot flex-shrink-0">
           <div className="share-card-tool group/tool mt-4 rounded-xl border border-cyber-border bg-cyber-background/60 p-4 transition-colors duration-300 hover:border-amber-400/45">
             <div className="flex items-start gap-3.5">
               {tool.slug ? (
@@ -903,7 +906,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                       <h3 className="truncate font-orbitron text-[15px] font-bold text-cyber-foreground transition-colors hover:text-amber-300">
                         {tool.name}
                       </h3>
-                      <span className="rounded-md border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-[10px] leading-none text-amber-300">
+                      <span className="share-tool-badge shrink-0 whitespace-nowrap rounded-md border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-[10px] leading-none text-amber-300">
                         用户提交
                       </span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-cyber-muted-foreground opacity-0 transition-opacity group-hover/link:opacity-100" />
@@ -959,8 +962,8 @@ export default function UserShareCard({ share }: UserShareCardProps) {
               </div>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 操作栏 */}
       <div className="share-card-actions flex items-center justify-between gap-2 border-t border-cyber-border/70 px-3 py-2.5 sm:px-4">
