@@ -105,7 +105,7 @@ function cleanText(text: string | undefined | null): string {
  * 而农场会用大量账号 fork 同一个仓库、改描述来占满 GitHub 搜索结果。
  * 实例：2026-11-15 一次抓到 19 个不同账号的 "GitHub-Copilot-app"。
  */
-function dropForkFarms<T extends { name?: string; githubUrl?: string }>(tools: T[]): T[] {
+export function dropForkFarms<T extends { name?: string; githubUrl?: string }>(tools: T[]): T[] {
   const groups = new Map<string, T[]>()
   for (const t of tools) {
     const key = (t.name || '').trim().toLowerCase()
@@ -136,7 +136,7 @@ function dropForkFarms<T extends { name?: string; githubUrl?: string }>(tools: T
  * 这类仓库 stars 靠刷、描述是报价单，对导航站是纯噪音。
  * 2026-11-15 全库排查出 77 条，命中四条规则，误杀 0（34 个知名 owner 项目全未命中）。
  */
-function dropSeoFarms<T extends { name?: string; githubUrl?: string; shortDesc?: string; description?: string; tags?: string }>(tools: T[]): T[] {
+export function dropSeoFarms<T extends { name?: string; githubUrl?: string; shortDesc?: string; description?: string; tags?: string; topicsAll?: string }>(tools: T[]): T[] {
   // 规则A：归一化后模型名重复两遍，如 seedance2.5-seedance-2.5-api-cn → seedance25 ×2
   const repeatTwice = (name: string): boolean => {
     const n = name.toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -212,14 +212,33 @@ function dropSeoFarms<T extends { name?: string; githubUrl?: string; shortDesc?:
     if (batch) group.forEach(t => ownerSpam.add(t))
   }
 
+  // 规则G：topics 批量堆「仓库名-营销词」。
+  // 2026-12-25 出现的克隆农场：为 milvus / qdrant / langgraph 等知名项目建同名仓库，
+  // owner 是随机个人号、⭐集中在 263~269、仓库创建同一天、Rust + ~1.3MB + NOASSERTION，
+  // 但 topics 里塞满 `milvus-desktop / milvus-tutorial / milvus-ultimate / milvus-review /
+  // milvus-premium / milvus-portable / milvus-windows-11 / milvus-comparison ...`。
+  // 真项目不会给自己贴 3 个以上这种「变现/教程/对比」后缀。
+  const CLONE_TOPIC_SUFFIX = /-(desktop|premium|portable|ultimate|review|tutorial|tutorials|complete|features|windows-11|latest|update|comparison|alternative|for-beginners|basics|setup-guide|system-requirements|installation-guide|workflow-tips|advanced-tutorial|unlocker)$/i
+  const isTopicFarm = (t: T): boolean => {
+    const list = `${t.topicsAll || t.tags || ''}`
+      .split(',')
+      .map(s => s.trim().toLowerCase())
+      .filter(Boolean)
+    if (list.length === 0) return false
+    const suffixHits = list.filter(x => CLONE_TOPIC_SUFFIX.test(x)).length
+    const nameKey = (t.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    const nameDup = nameKey ? list.filter(x => x === nameKey || x.startsWith(`${nameKey}-`)).length : 0
+    return suffixHits >= 3 || nameDup >= 4
+  }
+
   const spam = new Set<T>()
   for (const t of tools) {
     const name = t.name || ''
     if (repeatTwice(name) || isMarketingOwner(t) || isSoftAd(t) || isNameStacked(t) ||
-        hasApimartMark(t) || ownerSpam.has(t)) spam.add(t)
+        hasApimartMark(t) || ownerSpam.has(t) || isTopicFarm(t)) spam.add(t)
   }
   if (spam.size > 0) {
-    console.log(`🧹 过滤 API 转售 SEO 农场: ${spam.size} 条（模型名堆砌/报价单描述）`)
+    console.log(`🧹 过滤 API 转售 / 克隆 SEO 农场: ${spam.size} 条（模型名堆砌/报价单/topics 堆砌）`)
     spam.forEach(t => console.log(`   跳过: ${t.name}`))
   }
   return tools.filter(t => !spam.has(t))
@@ -237,7 +256,7 @@ function dropSeoFarms<T extends { name?: string; githubUrl?: string; shortDesc?:
  * 注意：`crack` 单独不能判——计算机视觉里 crack 指「裂缝检测」（concrete-crack-detection
  * 是真实项目）。所以必须跟 version/download/free/年份 这类变现词组合。
  */
-function dropPiracy<T extends { name?: string; shortDesc?: string; description?: string; tags?: string; topicsAll?: string }>(tools: T[]): T[] {
+export function dropPiracy<T extends { name?: string; shortDesc?: string; description?: string; tags?: string; topicsAll?: string }>(tools: T[]): T[] {
   const textOf = (t: T) => `${t.name || ''} ${t.tags || ''} ${t.shortDesc || ''} ${t.description || ''}`
 
   /**
@@ -315,7 +334,7 @@ function dropPiracy<T extends { name?: string; shortDesc?: string; description?:
  * connection，会直接把 search 查询撞上复杂度上限（实测第 2/5 组报
  * Resource limits exceeded），得不偿失。
  */
-function dropStarFarms<T extends { name?: string; stars?: number; forks?: number; watchers?: number; sizeKB?: number; websiteUrl?: string; license?: string; language?: string }>(tools: T[]): T[] {
+export function dropStarFarms<T extends { name?: string; stars?: number; forks?: number; watchers?: number; sizeKB?: number; websiteUrl?: string; license?: string; language?: string }>(tools: T[]): T[] {
   const spam = new Set<T>()
   for (const t of tools) {
     const stars = t.stars || 0
@@ -345,13 +364,85 @@ function dropStarFarms<T extends { name?: string; stars?: number; forks?: number
     const isGhPages = /\.github\.io(\/|$)/i.test(t.websiteUrl || '')
     const noLicense = !t.license || t.license === 'NONE' || t.license === 'NOASSERTION'
     const isHtmlShell = (t.language || '').toUpperCase() === 'HTML' && t.sizeKB < 550
-    const isFarm = t.sizeKB < 200 || (isGhPages && t.sizeKB < 400) || (noLicense && t.sizeKB < 400) || isHtmlShell
+    // 2026-12-25 克隆农场把包装到 ~1.3MB（Rust 空壳 + 无协议 + github.io 落地页）绕开 400KB 门槛。
+    // 真项目不会同时满足「100+★ / 0 fork / 0 watch / github.io 卖货页」或「无协议 + 0 fork + <2MB」。
+    // 农场（2026-12-25）包装到 ~1.3MB 后同时踩「github.io 落地页 + 无协议」；只认这个组合，
+    // 避免误杀「有真实代码、只是把 github.io 当 demo 页」的项目。
+    const isFarm = t.sizeKB < 200 || (isGhPages && noLicense && t.sizeKB < 3000) || (noLicense && t.sizeKB < 400) || isHtmlShell
     if (!isFarm) continue
     spam.add(t)
-    const why = t.sizeKB < 200 ? '' : isGhPages ? '/gh-pages' : noLicense ? '/无协议' : '/HTML壳'
+    const why = t.sizeKB < 200 ? '' : isGhPages ? '/gh-pages+无协议' : noLicense ? '/无协议' : '/HTML壳'
     console.log(`   跳过(刷星 ${stars}★/0fork/0watch/${t.sizeKB}KB${why}): ${t.name}`)
   }
   if (spam.size > 0) console.log(`🧹 过滤刷星农场: ${spam.size} 条`)
+  return tools.filter(t => !spam.has(t))
+}
+
+/**
+ * 过滤成人 / NSFW 垃圾站：这类仓库用刷星 + 关键词堆砌做 SEO（成人图/视频生成器、
+ * AI 女友、uncensored 视频 API 等），对导航站是内容风险 + 品牌风险。
+ * 只匹配明确成人词（不单匹配 `uncensored`，避免误杀「无审查本地大模型」），
+ * 且**只看仓库名 + topics/tags**，不看描述——否则 SD 提示词工具里写「NSFW 安全模式」
+ * 这类正常描述会被误杀（实测 SD-Anima-Prompt-Studio 就是这种情况）。
+ */
+export function dropAdult<T extends { name?: string; shortDesc?: string; description?: string; tags?: string; topicsAll?: string }>(tools: T[]): T[] {
+  const ADULT_RE = /(\bnsfw\b|\bporn\b|\bxxx\b|\bhentai\b|\brule34\b|\bnudity\b|\bnude\b|\bfuta(nari)?\b|\bonlyfans\b|\berotic\b|\bsextoys?\b|\bai[- ]girlfriend\b|\bai[- ]waifu\b|\b18\+\b|无审查|成人(向|内容|视频|图像|ai)|色情|裸体|情色)/i
+  const spam = new Set<T>()
+  for (const t of tools) {
+    const text = `${t.name || ''} ${t.tags || ''} ${t.topicsAll || ''}`
+    if (ADULT_RE.test(text)) spam.add(t)
+  }
+  if (spam.size > 0) {
+    console.log(`🧹 过滤成人/NSFW 垃圾: ${spam.size} 条`)
+    spam.forEach(t => console.log(`   跳过: ${t.name}`))
+  }
+  return tools.filter(t => !spam.has(t))
+}
+
+/**
+ * 过滤冒名克隆：用知名开源项目的仓库名、但 owner 不是官方账号。
+ * 2026-12-25 实测：milvus / llamaindex / qdrant / langgraph / anythingllm / localai / dspy …
+ * 30 个克隆同一天创建，owner 全是随机个人号。按「名称→官方 owner」白名单比对，
+ * owner 不匹配（且不在官方组织下）直接丢弃。
+ */
+export function dropImpostors<T extends { name?: string; githubUrl?: string }>(tools: T[]): T[] {
+  // key: 仓库名小写；value: 可接受的官方 owner 列表（小写，>1 个是因为官方组织改名/迁移）
+  const OFFICIAL_OWNERS: Record<string, string[]> = {
+    'milvus': ['milvus-io'], 'llamaindex': ['run-llama'], 'qdrant': ['qdrant'],
+    'langgraph': ['langchain-ai'], 'langchain': ['langchain-ai'],
+    'anythingllm': ['mintplex-labs'], 'localai': ['mudler'], 'dspy': ['stanfordnlp'],
+    'xinference': ['xorbitsai'], 'koboldcpp': ['lostruins'], 'promptfoo': ['promptfoo'],
+    'typechat': ['microsoft'], 'guidance': ['guidance-ai'], 'phidata': ['agno-agi'],
+    'agno': ['agno-agi'], 'agent-os': ['buildermethods'], 'chatdev': ['openbmb'],
+    'void': ['voideditor'], 'void-editor': ['voideditor'], 'vectara': ['vectara'],
+    'vespa': ['vespa-engine'], 'turbopuffer': ['turbopuffer'], 'refact': ['smallcloudai'],
+    'refact-ai': ['smallcloudai'], 'pinecone-cli': ['pinecone-io'], 'ollama': ['ollama'],
+    'open-webui': ['open-webui'], 'dify': ['langgenius'], 'n8n': ['n8n-io'],
+    'vllm': ['vllm-project'], 'autogen': ['microsoft'], 'crewai': ['crewaiinc'],
+    'ragflow': ['infiniflow'], 'lobe-chat': ['lobehub'], 'chatbox': ['chatboxai', 'bin-huang'],
+    'flowise': ['flowiseai'], 'langflow': ['langflow-ai'], 'sglang': ['sgl-project'],
+    'unsloth': ['unslothai'], 'litellm': ['berriai'], 'continue': ['continuedev'],
+    'aider': ['aider-ai'], 'open-interpreter': ['openinterpreter'], 'mem0': ['mem0ai'],
+    'firecrawl': ['firecrawl'], 'crawl4ai': ['unclecode'], 'browser-use': ['browser-use'],
+    'openhands': ['openhands', 'all-hands-ai'], 'comfyui': ['comfy-org', 'comfyanonymous'],
+    'stable-diffusion-webui': ['automatic1111'], 'llama.cpp': ['ggml-org', 'ggerganov'],
+    'text-generation-webui': ['oobabooga'], 'sillytavern': ['sillytavern'],
+    'gpt4free': ['xtekky'], 'devika': ['stitionai'],
+    'jan': ['janhq'], 'jan-ai': ['janhq'],
+    'msty': ['msty-app'], 'chatbot-ui': ['mckaywrigley'], 'librechat': ['danny-avila'],
+  }
+  const spam = new Set<T>()
+  for (const t of tools) {
+    const key = (t.name || '').trim().toLowerCase()
+    const official = OFFICIAL_OWNERS[key]
+    if (!official) continue
+    const owner = (t.githubUrl?.match(/github\.com\/([^/]+)\//i)?.[1] || '').toLowerCase()
+    if (!owner || !official.includes(owner)) {
+      spam.add(t)
+      console.log(`   跳过(冒名 ${official.join('|')}/${key}): ${owner}/${t.name}`)
+    }
+  }
+  if (spam.size > 0) console.log(`🧹 过滤冒名克隆: ${spam.size} 条`)
   return tools.filter(t => !spam.has(t))
 }
 
@@ -359,7 +450,7 @@ async function saveTools(rawTools: any[]) {
   let saved = 0
   let skipped = 0
 
-  const tools = dropStarFarms(dropPiracy(dropSeoFarms(dropForkFarms(rawTools))))
+  const tools = dropStarFarms(dropPiracy(dropSeoFarms(dropForkFarms(dropAdult(dropImpostors(rawTools))))))
   if (tools.length === 0) return { saved, skipped }
   
   // 第一步：批量预查所有 slug、websiteUrl、githubUrl（1次查询代替 N 次逐条查询）
