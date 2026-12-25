@@ -12,7 +12,12 @@ export async function GET() {
       orderBy: { sortOrder: 'asc' },
       select: { id: true, text: true, type: true },
     })
-    return NextResponse.json({ announcements })
+    // 公告是公共数据，CDN 缓存 2 分钟 + 后台异步刷新，绝大多数请求不落到函数
+    return NextResponse.json({ announcements }, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=600',
+      },
+    })
   } catch (error: any) {
     console.error('[Announcements] 获取失败:', error)
     return NextResponse.json({ error: error.message }, { status: 500 })

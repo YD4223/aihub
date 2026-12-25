@@ -18,11 +18,10 @@ export async function GET() {
         sortOrder: true,
       },
     })
+    // 友链是公共数据，CDN 缓存 10 分钟 + 后台异步刷新，绝大多数请求不落到函数
     return NextResponse.json({ links }, {
       headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
+        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
       },
     })
   } catch (error: any) {

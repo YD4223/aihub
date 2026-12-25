@@ -16,6 +16,13 @@ import Avatar from './Avatar'
 import { getShareImages } from '@/lib/share-image'
 import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
 import { useFormGuard } from '@/lib/useFormGuard'
+import {
+  getUserLikedTools,
+  getUserFavoriteShares,
+  getUserAchievementCount,
+  invalidateUserStatusCache,
+  queueShareView,
+} from '@/lib/share-card-client'
 
 interface UserShareCardProps {
   share: {
@@ -260,32 +267,30 @@ export default function UserShareCard({ share }: UserShareCardProps) {
     }
   }, [isCommentModalOpen])
 
-  // 初次加载时从服务器加载收藏/点赞状态（仅一次，不和用户操作抢数据）
+  // 初次加载时从服务器加载收藏/点赞状态（整页共享缓存，同一用户只请求一次，不和用户操作抢数据）
   useEffect(() => {
     const loadInitialStatus = async () => {
       const userStr = localStorage.getItem('user')
       if (!userStr) return
-      const userData = JSON.parse(userStr)
+      let userData: any
       try {
-        const [favRes, likeRes, countRes] = await Promise.all([
-          fetch(`/api/user/favorite-shares?userId=${userData.id}`),
-          fetch(`/api/user/likes?userId=${userData.id}`),
-          fetch(`/api/shares/${share.id}/like`, { method: 'GET' }).then(r => r.json()).catch(() => null)
+        userData = JSON.parse(userStr)
+      } catch {
+        return
+      }
+      if (!userData?.id) return
+      try {
+        const [favData, likesData] = await Promise.all([
+          getUserFavoriteShares(userData.id),
+          getUserLikedTools(userData.id),
         ])
         if (statusLoadedRef.current) return
-        // 更新点赞数
-        if (countRes && countRes.likes !== undefined) {
-          setLikeCount(countRes.likes)
+        if (favData) {
+          setIsFavorited(favData.shares?.some((s: any) => s.id === share.id) || false)
         }
-        if (favRes.ok) {
-          const data = await favRes.json()
-          setIsFavorited(data.shares?.some((s: any) => s.id === share.id) || false)
-        }
-        if (statusLoadedRef.current) return
-        if (likeRes.ok) {
-          const data = await likeRes.json()
+        if (likesData) {
           const targetToolId = share.tool?.id || (-1 - share.id)
-          setIsLiked(data.likes?.some((t: any) => t.id === targetToolId) || false)
+          setIsLiked(likesData.likes?.some((t: any) => t.id === targetToolId) || false)
         }
         statusLoadedRef.current = true
       } catch (e) {
@@ -295,27 +300,10 @@ export default function UserShareCard({ share }: UserShareCardProps) {
     loadInitialStatus()
   }, [share.id, share.tool])
 
-  // 记录浏览
+  // 记录浏览：多张卡片合并成一次批量请求（省函数调用）
   useEffect(() => {
-    recordView()
+    queueShareView(share.id)
   }, [share.id])
-
-  // 记录浏览
-  const recordView = async () => {
-    try {
-      await fetch('/api/views', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          targetType: 'share',
-          targetId: share.id
-        })
-      })
-    } catch (e) {
-      // 静默失败，不影响用户体验
-      console.error('记录浏览失败:', e)
-    }
-  }
 
   // 加载评论
   const loadComments = async () => {
@@ -456,19 +444,21 @@ export default function UserShareCard({ share }: UserShareCardProps) {
       if (data.error) { alert(data.error); return }
       setIsLiked(data.liked)
       if (data.likes !== undefined) setLikeCount(data.likes)
+      if (user?.id) invalidateUserStatusCache(user.id)
     }).catch(() => {})
   }
 
-  // 获取用户的成就数量
+  // 获取用户的成就数量（整页共享缓存：同一用户只请求一次）
   useEffect(() => {
-    const uid = typeof user?.id === 'number' ? user.id : parseInt(user?.id)
+    const uid = typeof user?.id === 'number' ? user.id : parseInt(String(user?.id || ''))
     if (!uid) return
-    fetch(`/api/user/achievements?userId=${uid}`)
-      .then(r => r.json())
-      .then(data => {
-        setAchievementCount(data.unlockedCount || 0)
-      })
-      .catch(() => {})
+    let cancelled = false
+    getUserAchievementCount(uid).then(count => {
+      if (!cancelled) setAchievementCount(count)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [user?.id])
 
   // 收藏分享
@@ -495,7 +485,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: userData.id, shareId: share.id, shareData })
-    }).catch(() => {})
+    }).then(() => invalidateUserStatusCache(userData.id)).catch(() => {})
 
     setIsFavorited(!isFavorited)
     window.dispatchEvent(new Event('localStorageChange'))

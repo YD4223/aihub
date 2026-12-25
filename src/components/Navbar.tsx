@@ -305,15 +305,27 @@ export default function Navbar() {
   // 获取未读通知数
   useEffect(() => {
     if (!user?.id) return
+    let lastCheckAt = 0
     const fetchUnread = () => {
+      // 页面在后台时不轮询，减少无意义的函数调用
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      lastCheckAt = Date.now()
       fetch(`/api/notifications/unread?userId=${user.id}`)
         .then(r => r.json())
         .then(data => setUnreadCount(data.count || 0))
         .catch(() => {})
     }
     fetchUnread()
-    const interval = setInterval(fetchUnread, 60000) // 每60秒轮询
-    return () => clearInterval(interval)
+    const interval = setInterval(fetchUnread, 300000) // 每 5 分钟轮询（原 60 秒太耗资源）
+    // 切回前台时，若已超过一个周期没查则补查一次
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastCheckAt > 300000) fetchUnread()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [user?.id])
 
   // 防止滚动穿透

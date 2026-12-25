@@ -50,8 +50,12 @@ export default function SiteStatusBar() {
       localStorage.setItem('ah_session_id', sessionId)
     }
 
-    // 心跳 ping + 获取在线人数（每 120 秒一次）
+    // 心跳 ping + 获取在线人数（每 5 分钟一次；页面在后台时跳过，避免白烧函数调用）
+    const PING_INTERVAL = 300000
+    let lastPingAt = 0
     const ping = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+      lastPingAt = Date.now()
       try {
         const res = await fetch('/api/online', {
           method: 'POST',
@@ -69,11 +73,17 @@ export default function SiteStatusBar() {
 
     // 立即执行一次
     ping()
-    const pingTimer = setInterval(ping, 120000)
+    const pingTimer = setInterval(ping, PING_INTERVAL)
+    // 从后台切回前台时，若已超过一个周期没心跳则补一次
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastPingAt > PING_INTERVAL) ping()
+    }
+    document.addEventListener('visibilitychange', onVisible)
 
     return () => {
       clearInterval(durationTimer)
       clearInterval(pingTimer)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
 

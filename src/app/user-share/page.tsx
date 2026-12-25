@@ -250,7 +250,11 @@ async function getShares(type: string, sort: SortKey, search: string | undefined
   return { shares, total }
 }
 
+// 统计数字 60 秒缓存一份（同一实例内复用），减少每次 SSR 的重复聚合查询
+let statsCache: { at: number; data: any } | null = null
+
 async function getStats() {
+  if (statsCache && Date.now() - statsCache.at < 60_000) return statsCache.data
   const [toolCount, lifeCount, techCount, lotteryCount, totalLikes, totalComments] = await Promise.all([
     prisma.share.count({ where: { type: 'tool', status: 'approved' } }),
     prisma.share.count({ where: { type: 'life', status: 'approved' } }),
@@ -260,7 +264,7 @@ async function getStats() {
     prisma.shareComment.count({ where: { status: 'approved' } }),
   ])
 
-  return {
+  const data = {
     toolCount,
     lifeCount,
     techCount,
@@ -268,10 +272,16 @@ async function getStats() {
     totalLikes: totalLikes._sum.likes || 0,
     totalComments,
   }
+  statsCache = { at: Date.now(), data }
+  return data
 }
+
+// 热门话题标签 60 秒缓存（同一实例内复用），避免每次 SSR 都全表扫描拆分
+let tagsCache: { at: number; data: Array<{ name: string; count: number }> } | null = null
 
 // 获取热门话题标签
 async function getPopularTags() {
+  if (tagsCache && Date.now() - tagsCache.at < 60_000) return tagsCache.data
   // 先用原始 SQL 取回 tags 列，再在 JS 里拆解，避免 unnest 在 Prisma 中的兼容问题
   try {
     const rows = await prisma.$queryRaw<Array<{ tags: string | null }>>`
@@ -285,10 +295,12 @@ async function getPopularTags() {
         freq.set(tag, (freq.get(tag) || 0) + 1)
       })
     }
-    return Array.from(freq.entries())
+    const data = Array.from(freq.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 12)
       .map(([name, count]) => ({ name, count }))
+    tagsCache = { at: Date.now(), data }
+    return data
   } catch (error) {
     console.error('获取热门标签失败:', error)
     return []

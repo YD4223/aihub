@@ -142,7 +142,13 @@ export async function drawLottery(
 }
 
 /** 结算所有已到点但尚未开奖的抽奖（页面访问 / 接口调用时懒触发） */
+// 同一实例内 10 秒最多结算一次，避免每次访问抽奖页都全量查库
+let lastSettleAt = 0
+const SETTLE_THROTTLE_MS = 10_000
+
 export async function settleDueLotteries(): Promise<void> {
+  if (Date.now() - lastSettleAt < SETTLE_THROTTLE_MS) return
+  lastSettleAt = Date.now()
   try {
     const due = await prisma.share.findMany({
       where: {
