@@ -51,7 +51,7 @@ export default function SignInCard() {
   if (!user) return null
 
   return (
-    <div className="bg-cyber-card border border-cyber-border clip-chamfer p-5 relative overflow-hidden">
+    <div className="bg-cyber-card border border-cyber-border rounded-2xl p-5 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-neon-green/5 to-transparent" />
       
       {/* 等级和进度 */}

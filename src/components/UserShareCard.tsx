@@ -9,7 +9,7 @@ import {
   Smile, Image as ImageIcon, AtSign, Hash, ThumbsUp,
   Trash2, Flag, Bookmark, Link2, Check, X,
   ChevronDown, ChevronUp, CornerDownRight, Loader2, Zap,
-  Globe, Github
+  Globe, Github, Eye, ArrowUpRight
 } from 'lucide-react'
 import ReportModal from './ReportModal'
 import Avatar from './Avatar'
@@ -660,36 +660,24 @@ export default function UserShareCard({ share }: UserShareCardProps) {
     }, 300)
   }
 
-  const isTool = share.type === 'tool'
-  const themeColor = isTool ? 'orange' : 'green'
-  
+  const typeBadge = share.type === 'tool'
+    ? { label: '分享了工具', cls: 'border-amber-400/40 bg-amber-400/10 text-amber-300' }
+    : share.type === 'tech_share'
+      ? { label: '技术分享', cls: 'border-neon-magenta/40 bg-neon-magenta/10 text-neon-magenta' }
+      : share.type === 'qa_help'
+        ? { label: '问答求助', cls: 'border-amber-400/40 bg-amber-400/10 text-amber-300' }
+        : { label: '生活动态', cls: 'border-neon-green/40 bg-neon-green/10 text-neon-green' }
+
   return (
-    <div 
-      className={`group relative bg-[#12121a] overflow-hidden transition-all duration-300 ${
-        isPinned 
-          ? 'border border-[#ffd700] hover:shadow-[0_0_25px_#ffd70040]' 
-          : 'border border-[#2a2a3a] hover:border-[#00ff88] hover:shadow-[0_0_20px_#00ff8820]'
+    <div
+      className={`group relative overflow-hidden rounded-2xl border bg-cyber-card transition-all duration-300 ${
+        isPinned
+          ? 'border-amber-400/50 shadow-[0_0_28px_rgba(255,196,0,0.08)]'
+          : 'border-cyber-border hover:border-neon-green/35 hover:shadow-[0_10px_36px_rgba(0,0,0,0.28)]'
       }`}
-      style={{ borderRadius: '10px' }}
     >
-      {/* 站长置顶标签 */}
-      {isPinned && (
-        <div className="absolute -top-[1px] -right-[1px] z-10">
-          <div 
-            className="flex items-center gap-1 px-3 py-1 text-[10px] font-bold font-orbitron text-black"
-            style={{ 
-              background: 'linear-gradient(135deg, #ffd700, #ff8c00)',
-              clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 8px))'
-            }}
-          >
-            ⭐ 置顶
-          </div>
-        </div>
-      )}
-      
       {/* 头部 - 分享者信息 */}
-      <div className="p-5 pb-4">
-        <div className="flex items-center gap-3">
+      <div className="flex items-start gap-3 px-5 pt-5 sm:px-6">
           {/* 头像 - 可点击跳转到用户主页 */}
           <Avatar
             userId={user.id}
@@ -702,92 +690,62 @@ export default function UserShareCard({ share }: UserShareCardProps) {
             badgeCount={achievementCount || undefined}
           />
           
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className={`font-bold font-orbitron ${isAdmin ? 'text-[#ffd700]' : 'text-[#e0e0e0]'}`}>{user.username}</span>
-              {isPinned && (
-                <span 
-                  className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold"
-                  style={{ 
-                    background: 'linear-gradient(135deg, #ffd700, #ff8c00)',
-                    color: '#000',
-                    clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))'
-                  }}
-                >
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className={`text-[15px] font-bold leading-none ${isAdmin ? 'text-amber-300' : 'text-cyber-foreground'}`}>{user.username}</span>
+              {isAdmin && (
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-gradient-to-r from-amber-300 to-orange-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-black">
                   👑 站长
                 </span>
               )}
-              {/* 类型标签 */}
-              <span 
-                className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium border whitespace-nowrap flex-shrink-0 ${
-                  isTool 
-                    ? 'border-[#f59e0b] text-[#f59e0b]' 
-                    : 'border-[#00ff88] text-[#00ff88]'
-                }`}
-                style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
-              >
-                {isTool ? (
-                  <>
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572-1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    分享了工具
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                    </svg>
-                    发布了动态
-                  </>
-                )}
+              <span className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium leading-none ${typeBadge.cls}`}>
+                {typeBadge.label}
               </span>
+              {isPinned && (
+                <span className="inline-flex items-center rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-300">📌 置顶</span>
+              )}
             </div>
-            <div className="text-xs text-[#6b7280] mt-0.5 flex items-center gap-1.5 font-mono">
+            <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-cyber-muted-foreground">
               <span>{timeText || new Date(share.createdAt).toLocaleDateString('zh-CN')}</span>
-              <span className="w-1 h-1 bg-[#2a2a3a] rounded-full"></span>
+              <span className="h-1 w-1 rounded-full bg-cyber-muted-foreground/40"></span>
               <span>公开</span>
             </div>
           </div>
           
           {/* 更多操作 */}
           <div className="relative" ref={shareMenuRef}>
-            <button 
+            <button
               onClick={() => setShowShareMenu(!showShareMenu)}
-              className="p-2 text-[#6b7280] hover:text-[#e0e0e0] hover:bg-[#1c1c2e] transition-all"
-              style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
+              aria-label="更多操作"
+              className="-mr-1 flex h-8 w-8 items-center justify-center rounded-lg text-cyber-muted-foreground transition-colors hover:bg-cyber-muted hover:text-cyber-foreground"
             >
               <MoreHorizontal className="w-5 h-5" />
             </button>
             
             {showShareMenu && (
-              <div 
-                className="absolute right-0 top-full mt-2 bg-[#12121a] border border-[#2a2a3a] py-2 w-48 z-50 animate-in fade-in zoom-in-95 duration-150 overflow-hidden"
-                style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
-              >
+              <div className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-cyber-border bg-cyber-card py-1.5 shadow-xl shadow-black/40">
                 <button
                   onClick={copyLink}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#e0e0e0] hover:bg-[#1c1c2e] transition-colors font-mono"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] text-cyber-foreground transition-colors hover:bg-cyber-muted font-mono"
                 >
                   {copied ? <Check className="w-4 h-4 text-[#00ff88]" /> : <Link2 className="w-4 h-4 text-[#6b7280]" />}
                   {copied ? '已复制链接' : '复制链接'}
                 </button>
                 <button
                   onClick={systemShare}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#e0e0e0] hover:bg-[#1c1c2e] transition-colors font-mono"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] text-cyber-foreground transition-colors hover:bg-cyber-muted font-mono"
                 >
                   <Share2 className="w-4 h-4 text-[#6b7280]" />
                   分享到...
                 </button>
                 <button
                   onClick={handleFavorite}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#e0e0e0] hover:bg-[#1c1c2e] transition-colors font-mono"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] text-cyber-foreground transition-colors hover:bg-cyber-muted font-mono"
                 >
                   <Bookmark className={`w-4 h-4 ${isFavorited ? 'fill-current text-[#f59e0b]' : 'text-[#6b7280]'}`} />
                   {isFavorited ? '已收藏' : '收藏'}
                 </button>
-                <div className="border-t border-[#2a2a3a] my-1"></div>
+                <div className="my-1 border-t border-cyber-border"></div>
                 <button
                   onClick={() => {
                     const userStr = localStorage.getItem('user')
@@ -800,7 +758,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                     setShowReportModal(true)
                     setShowShareMenu(false)
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#ff3366] hover:bg-[#ff3366]/10 transition-colors font-mono"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] text-neon-red transition-colors hover:bg-neon-red/10 font-mono"
                 >
                   <Flag className="w-4 h-4" />
                   举报内容
@@ -808,23 +766,21 @@ export default function UserShareCard({ share }: UserShareCardProps) {
               </div>
             )}
           </div>
-        </div>
-        
-        {/* 分享内容 */}
-        <div className="mt-3">
-          <p className="text-[#e0e0e0] text-[15px] leading-relaxed whitespace-pre-wrap break-words font-mono">
-            {share.content}
-          </p>
-        </div>
+      </div>
+
+      {/* 正文区 */}
+      <div className="px-5 pb-5 pt-4 sm:px-6">
+        <p className="whitespace-pre-wrap break-words text-[15px] leading-[1.8] text-cyber-foreground/90">
+          {share.content}
+        </p>
 
         {/* 分享话题标签 */}
         {share.tags && parseTags(share.tags).length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-3">
+          <div className="mt-3 flex flex-wrap gap-2">
             {parseTags(share.tags).map((tag, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono bg-[#00d4ff]/8 border border-[#00d4ff]/20 text-[#00d4ff]/80 hover:bg-[#00d4ff]/15 hover:text-[#00d4ff] transition-all cursor-pointer"
-                style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-neon-cyan/25 bg-neon-cyan/10 px-2.5 py-1 font-mono text-xs text-neon-cyan/90 transition-colors hover:border-neon-cyan/60 hover:bg-neon-cyan/15 hover:text-neon-cyan"
                 onClick={(e) => {
                   e.stopPropagation()
                   // 跳转到标签搜索结果页
@@ -839,7 +795,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         
         {/* 分享图片 */}
         {shareImages.length > 0 && (
-          <div className={`grid gap-1.5 mt-4 overflow-hidden ${
+          <div className={`mt-4 grid gap-2 overflow-hidden rounded-xl ${
             shareImages.length === 1 ? 'grid-cols-1' : 
             shareImages.length === 2 ? 'grid-cols-2' : 
             'grid-cols-3'
@@ -847,18 +803,17 @@ export default function UserShareCard({ share }: UserShareCardProps) {
             {shareImages.map((img, idx) => (
               <div 
                 key={idx} 
-                className={`relative group overflow-hidden cursor-pointer ${
+                className={`group/img relative cursor-pointer overflow-hidden bg-black/40 ${
                   shareImages.length === 1 ? 'aspect-video' : 'aspect-square'
                 }`}
-                style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
                 onClick={() => setPreviewImage(img)}
               >
                 <img 
                   src={img} 
                   alt="" 
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-[1.04]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover/img:opacity-100" />
               </div>
             ))}
           </div>
@@ -867,10 +822,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         {/* 分享视频 */}
         {share.video && (
           <div className="mt-4">
-            <div 
-              className="relative max-w-sm overflow-hidden bg-black shadow-lg group"
-              style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
-            >
+            <div className="relative max-w-md overflow-hidden rounded-xl border border-cyber-border bg-black shadow-lg">
               <video 
                 ref={videoRef}
                 src={share.video} 
@@ -885,10 +837,8 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                 }}
               />
               {/* 视频标签 */}
-              <div className="absolute top-3 left-3 px-2 py-1 bg-[#0a0a0f]/80 backdrop-blur-sm text-[#00ff88] text-xs font-medium flex items-center gap-1 font-mono border border-[#00ff88]/30"
-                style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
-              >
-                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+              <div className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-neon-green/30 bg-black/70 px-2 py-1 font-mono text-[11px] font-medium text-neon-green backdrop-blur-sm">
+                <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
                 </svg>
                 视频
@@ -899,122 +849,94 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         
         {/* 关联的工具卡片 */}
         {tool && (
-          <div 
-            className="mt-5 p-4 bg-[#0a0a0f] border border-[#2a2a3a] hover:border-[#f59e0b] transition-all duration-300 group/tool"
-            style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
-          >
-            <div className="flex items-start gap-4">
+          <div className="group/tool mt-4 rounded-xl border border-cyber-border bg-cyber-background/60 p-4 transition-colors duration-300 hover:border-amber-400/45">
+            <div className="flex items-start gap-3.5">
               {tool.slug ? (
                 <Link href={`/tools/${tool.slug}`} className="flex-shrink-0">
-                  <div className="relative">
-                    {/* 工具头像 - 带科技边框和发光效果 */}
-                    <div 
-                      className="w-14 h-14 flex items-center justify-center flex-shrink-0 text-xl font-bold text-[#0a0a0f] font-orbitron transform group-hover/tool:scale-105 transition-all duration-300 relative z-10"
-                      style={{ 
-                        background: `linear-gradient(135deg, ${stringToColor(tool.name)} 0%, ${adjustColor(stringToColor(tool.name), -40)} 100%)`,
-                        clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))',
-                        boxShadow: `0 0 0 2px ${stringToColor(tool.name)}40, 0 0 20px ${stringToColor(tool.name)}30`
-                      }}
-                    >
-                      {tool.name.charAt(0).toUpperCase()}
-                    </div>
-                    {/* 角标装饰 - 科技感 */}
-                    <div className="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-[#00d4ff] z-20" />
-                    <div className="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-[#00d4ff] z-20" />
+                  <div
+                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl font-orbitron text-lg font-bold text-[#0a0a0f] transition-transform duration-300 group-hover/tool:scale-105"
+                    style={{
+                      background: `linear-gradient(135deg, ${stringToColor(tool.name)} 0%, ${adjustColor(stringToColor(tool.name), -40)} 100%)`,
+                      boxShadow: `0 0 0 2px ${stringToColor(tool.name)}33, 0 0 18px ${stringToColor(tool.name)}26`,
+                    }}
+                  >
+                    {tool.name.charAt(0).toUpperCase()}
                   </div>
                 </Link>
               ) : (
-                <a 
-                  href={tool.websiteUrl?.replace(/^http:\/\//i, 'https://') || '#'} 
-                  target="_blank" 
+                <a
+                  href={tool.websiteUrl?.replace(/^http:\/\//i, 'https://') || '#'}
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="flex-shrink-0"
                 >
-                  <div className="relative">
-                    {/* 工具头像 - 带科技边框和发光效果 */}
-                    <div 
-                      className="w-14 h-14 flex items-center justify-center flex-shrink-0 text-xl font-bold text-[#0a0a0f] font-orbitron hover:scale-105 transition-all duration-300 relative z-10"
-                      style={{ 
-                        background: `linear-gradient(135deg, ${stringToColor(tool.name)} 0%, ${adjustColor(stringToColor(tool.name), -40)} 100%)`,
-                        clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))',
-                        boxShadow: `0 0 0 2px ${stringToColor(tool.name)}40, 0 0 20px ${stringToColor(tool.name)}30`
-                      }}
-                    >
-                      {tool.name.charAt(0).toUpperCase()}
-                    </div>
-                    {/* 角标装饰 - 科技感 */}
-                    <div className="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-[#00d4ff] z-20" />
-                    <div className="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-[#00d4ff] z-20" />
+                  <div
+                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl font-orbitron text-lg font-bold text-[#0a0a0f] transition-transform duration-300 hover:scale-105"
+                    style={{
+                      background: `linear-gradient(135deg, ${stringToColor(tool.name)} 0%, ${adjustColor(stringToColor(tool.name), -40)} 100%)`,
+                      boxShadow: `0 0 0 2px ${stringToColor(tool.name)}33, 0 0 18px ${stringToColor(tool.name)}26`,
+                    }}
+                  >
+                    {tool.name.charAt(0).toUpperCase()}
                   </div>
                 </a>
               )}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
                   {tool.slug ? (
-                    <Link href={`/tools/${tool.slug}`}>
-                      <h3 className="font-bold text-[#e0e0e0] hover:text-[#f59e0b] transition-colors truncate flex items-center gap-1 font-orbitron">
+                    <Link href={`/tools/${tool.slug}`} className="group/link inline-flex items-center gap-1">
+                      <h3 className="truncate font-orbitron text-[15px] font-bold text-cyber-foreground transition-colors hover:text-amber-300">
                         {tool.name}
-                        <svg className="w-4 h-4 text-[#6b7280] opacity-0 group-hover/tool:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
                       </h3>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-cyber-muted-foreground opacity-0 transition-opacity group-hover/link:opacity-100" />
                     </Link>
                   ) : (
-                    <a 
+                    <a
                       href={tool.websiteUrl?.replace(/^http:\/\//i, 'https://') || '#'}
-                      target="_blank" 
+                      target="_blank"
                       rel="noopener noreferrer"
-                      className="group/link"
+                      className="group/link inline-flex items-center gap-1.5"
                     >
-                      <h3 className="font-bold text-[#e0e0e0] hover:text-[#f59e0b] transition-colors truncate flex items-center gap-1 font-orbitron">
+                      <h3 className="truncate font-orbitron text-[15px] font-bold text-cyber-foreground transition-colors hover:text-amber-300">
                         {tool.name}
-                        <span 
-                          className="ml-2 px-2 py-0.5 bg-[#f59e0b]/10 text-[#f59e0b] text-[10px] border border-[#f59e0b]/30"
-                          style={{ clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))' }}
-                        >
-                          用户提交
-                        </span>
-                        <svg className="w-4 h-4 text-[#6b7280] opacity-0 group-hover/link:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
                       </h3>
+                      <span className="rounded-md border border-amber-400/30 bg-amber-400/10 px-1.5 py-0.5 text-[10px] leading-none text-amber-300">
+                        用户提交
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-cyber-muted-foreground opacity-0 transition-opacity group-hover/link:opacity-100" />
                     </a>
                   )}
                 </div>
-                <p className="text-sm text-[#6b7280] mt-1.5 line-clamp-2 leading-relaxed font-mono">
+
+                <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-cyber-muted-foreground">
                   {tool.shortDesc || tool.description || '暂无描述'}
                 </p>
-                <div className="flex items-center gap-2 mt-3 flex-wrap">
+
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
                   {tool.category && (
-                    <span 
-                      className="px-3 py-1 bg-[#f59e0b]/10 text-[#f59e0b] text-xs font-medium border border-[#f59e0b]/30"
-                      style={{ clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))' }}
-                    >
+                    <span className="rounded-md border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">
                       {tool.category.name}
                     </span>
                   )}
                   {parseTags(tool.tags).slice(0, 3).map(tag => (
-                    <span 
-                      key={tag} 
-                      className="px-3 py-1 bg-[#1c1c2e] text-[#6b7280] text-xs border border-[#2a2a3a]"
-                      style={{ clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))' }}
-                    >
+                    <span key={tag} className="rounded-md border border-cyber-border bg-cyber-muted/60 px-2 py-0.5 text-[11px] text-cyber-muted-foreground">
                       {tag}
                     </span>
                   ))}
                 </div>
+
                 {(toExternalUrl(tool.websiteUrl) || toExternalUrl(tool.githubUrl)) && (
-                  <div className="flex items-center gap-2 mt-3 flex-wrap">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     {toExternalUrl(tool.websiteUrl) && (
                       <a
                         href={toExternalUrl(tool.websiteUrl)!}
                         target="_blank"
                         rel="noopener noreferrer"
                         title="打开官网"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold text-[#00d4ff] bg-[#00d4ff]/10 border border-[#00d4ff]/30 hover:bg-[#00d4ff]/20 hover:border-[#00d4ff] transition-colors"
-                        style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-neon-cyan/30 bg-neon-cyan/10 px-2.5 py-1.5 font-mono text-xs font-semibold text-neon-cyan transition-colors hover:border-neon-cyan/70 hover:bg-neon-cyan/20"
                       >
-                        <Globe className="w-3.5 h-3.5" />
+                        <Globe className="h-3.5 w-3.5" />
                         官网
                       </a>
                     )}
@@ -1024,10 +946,9 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="打开 GitHub"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold text-[#e0e0e0] bg-[#1c1c2e] border border-[#2a2a3a] hover:text-[#f59e0b] hover:border-[#f59e0b] hover:bg-[#f59e0b]/10 transition-colors"
-                        style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-cyber-border bg-cyber-muted/60 px-2.5 py-1.5 font-mono text-xs font-semibold text-cyber-foreground transition-colors hover:border-amber-400/60 hover:text-amber-300"
                       >
-                        <Github className="w-3.5 h-3.5" />
+                        <Github className="h-3.5 w-3.5" />
                         GitHub
                       </a>
                     )}
@@ -1038,67 +959,51 @@ export default function UserShareCard({ share }: UserShareCardProps) {
           </div>
         )}
       </div>
-      
+
       {/* 操作栏 */}
-      <div className="flex items-center justify-between px-5 py-4 border-t border-[#2a2a3a]">
-        <div className="flex items-center gap-0.5 sm:gap-1 flex-nowrap">
+      <div className="flex items-center justify-between gap-2 border-t border-cyber-border/70 px-3 py-2.5 sm:px-4">
+        <div className="flex flex-nowrap items-center gap-0.5 sm:gap-1">
           {/* 点赞 */}
           <button
             id={`like-btn-${share.id}`}
             onClick={handleLike}
-            className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2.5 transition-all duration-200 whitespace-nowrap flex-shrink-0 ${
-              isLiked 
-                ? 'text-[#ff3366] bg-[#ff3366]/10 border border-[#ff3366]/30' 
-                : 'text-[#6b7280] hover:text-[#ff3366] hover:bg-[#ff3366]/5'
+            aria-pressed={isLiked}
+            className={`flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 font-mono text-[13px] font-medium transition-colors ${
+              isLiked
+                ? 'bg-neon-red/10 text-neon-red'
+                : 'text-cyber-muted-foreground hover:bg-neon-red/10 hover:text-neon-red'
             }`}
-            style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
           >
-            <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isLiked ? 'fill-current' : ''} transition-transform ${isLiked ? 'scale-110' : ''}`} />
-            <span className="text-xs sm:text-sm font-semibold font-mono">{likeCount > 0 ? likeCount : '点赞'}</span>
+            <Heart className={`h-[18px] w-[18px] ${isLiked ? 'scale-110 fill-current' : ''} transition-transform`} />
+            <span>{likeCount > 0 ? likeCount : '点赞'}</span>
           </button>
-          
+
           {/* 评论 */}
           <button
             onClick={() => { guard.resetGuard(); guard.markFormStart(); setIsCommentModalOpen(true) }}
-            className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2.5 text-[#6b7280] hover:text-[#e0e0e0] hover:bg-[#1c1c2e] transition-all duration-200 whitespace-nowrap flex-shrink-0"
-            style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
+            className="flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 font-mono text-[13px] font-medium text-cyber-muted-foreground transition-colors hover:bg-neon-green/10 hover:text-neon-green"
           >
-            <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="text-xs sm:text-sm font-semibold font-mono">
-              {Number(share._count.comments || 0) > 0 ? share._count.comments : '评论'}
-            </span>
+            <MessageCircle className="h-[18px] w-[18px]" />
+            <span>{Number(share._count.comments || 0) > 0 ? share._count.comments : '评论'}</span>
           </button>
-          
+
           {/* 分享 */}
           <button
             onClick={systemShare}
-            className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2.5 text-[#6b7280] hover:text-[#e0e0e0] hover:bg-[#1c1c2e] transition-all duration-200 whitespace-nowrap flex-shrink-0"
-            style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
+            className="flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 font-mono text-[13px] font-medium text-cyber-muted-foreground transition-colors hover:bg-cyber-muted hover:text-cyber-foreground"
           >
-            <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="text-xs sm:text-sm font-semibold font-mono">分享</span>
+            <Share2 className="h-[18px] w-[18px]" />
+            <span>分享</span>
           </button>
         </div>
-        
+
         {/* 浏览量 */}
-        <div className="flex items-center gap-2 text-xs text-[#6b7280] font-mono">
-          <div className="flex -space-x-1">
-            <div className="w-5 h-5 bg-gradient-to-br from-[#00d4ff] to-[#00ff88] border-2 border-[#12121a]"
-              style={{ clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))' }}
-            />
-            <div className="w-5 h-5 bg-gradient-to-br from-[#ff00ff] to-[#f59e0b] border-2 border-[#12121a]"
-              style={{ clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))' }}
-            />
-            <div className="w-5 h-5 bg-[#1c1c2e] border-2 border-[#12121a] flex items-center justify-center text-[8px] text-[#00ff88] font-bold"
-              style={{ clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))' }}
-            >
-              +
-            </div>
-          </div>
+        <div className="flex flex-shrink-0 items-center gap-1.5 pr-1 font-mono text-xs text-cyber-muted-foreground">
+          <Eye className="h-3.5 w-3.5" />
           <span>{share.viewCount?.toLocaleString() || 0} 浏览</span>
         </div>
       </div>
-      
+
       {/* 评论弹窗 */}
       {isCommentModalOpen && typeof document !== 'undefined' && createPortal(
         <div 
@@ -1107,8 +1012,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
           onClick={() => setIsCommentModalOpen(false)}
         >
           <div 
-            className="w-full max-w-2xl max-h-[85vh] bg-[#0a0a0f] border border-[#2a2a3a] flex flex-col animate-in zoom-in-95 duration-200"
-            style={{ clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))' }}
+            className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-cyber-border bg-cyber-card shadow-2xl shadow-black/50"
             onClick={(e) => e.stopPropagation()}
           >
             {/* 弹窗头部 */}

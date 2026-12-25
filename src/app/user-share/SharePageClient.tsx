@@ -50,17 +50,17 @@ export default function SharePageClient({ mode }: SharePageClientProps) {
   }
 
   function getButtonStyle() {
-    if (isToolMode) return 'bg-neon-green text-cyber-background hover:shadow-neon font-bold'
-    if (isTechMode) return 'bg-neon-green/80 text-cyber-background hover:shadow-neon font-bold'
-    if (isQaMode) return 'bg-neon-magenta/80 text-cyber-background hover:shadow-neon-secondary font-bold'
-    return 'bg-neon-cyan text-cyber-background hover:shadow-neon-tertiary font-bold'
+    if (isToolMode) return 'bg-neon-green text-[#04130b] hover:brightness-110'
+    if (isTechMode) return 'bg-neon-magenta text-[#160016] hover:brightness-110'
+    if (isQaMode) return 'bg-amber-400 text-[#1a1200] hover:brightness-110'
+    return 'bg-neon-cyan text-[#03121a] hover:brightness-110'
   }
 
   return (
     <>
       <button
         onClick={isToolMode ? handleToolSubmit : handleLifeShare}
-        className={`flex items-center gap-2 px-4 py-2.5 clip-chamfer-sm text-sm font-mono uppercase tracking-wider transition-all ${getButtonStyle()}`}
+        className={`flex flex-shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-[13px] font-bold transition-all shadow-[0_0_18px_rgba(0,0,0,0.25)] ${getButtonStyle()}`}
       >
         <Plus className="w-4 h-4" />
         {getButtonText()}
