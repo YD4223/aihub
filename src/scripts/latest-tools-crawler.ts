@@ -1,12 +1,12 @@
 /**
  * 最新 AI 工具抓取脚本
- * 从 GitHub 和 RSS 源抓取最近发布的 AI 工具
+ * 数据源只有 GitHub：① 热门高星项目 ② 近 90 天新项目
+ * （RSS 资讯由 src/scripts/rss-crawler.ts 负责，本文件原带的一段 RSS 工具抓取从未被调用，已移除）
  */
 
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { execSync } from 'child_process'
-import Parser from 'rss-parser'
 import { prisma } from '@/lib/prisma'
 import { autoCategorize } from '@/lib/categorize'
 import { isTransientDbError } from '@/lib/db-retry'
@@ -43,116 +43,6 @@ try {
   console.log('✅ 已加载 .env 环境变量')
 } catch {
   console.log('⚠️ 未找到 .env 文件，使用系统环境变量')
-}
-
-const rssParser = new Parser()
-
-// RSS 源配置
-const rssSources = [
-  { name: '量子位', url: 'https://www.qbitai.com/rss', type: 'news' },
-  { name: 'MarkTechPost', url: 'https://www.marktechpost.com/feed/', type: 'news' },
-  { name: 'TechCrunch AI', url: 'https://techcrunch.com/category/artificial-intelligence/feed/', type: 'news' },
-  { name: 'The Verge AI', url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml', type: 'news' },
-]
-
-const DAYS_LIMIT = 30
-
-// 从 RSS 源获取最新 AI 工具
-async function fetchFromRSS(itemLimit: number = 10): Promise<any[]> {
-  const thirtyDaysAgo = new Date(Date.now() - DAYS_LIMIT * 24 * 60 * 60 * 1000)
-  
-  // 并行抓取所有 RSS 源
-  const results = await Promise.allSettled(rssSources.map(async (source) => {
-    console.log(`📡 正在抓取: ${source.name}`)
-    const feed = await rssParser.parseURL(source.url)
-    const items: any[] = []
-    
-    for (const item of feed.items?.slice(0, itemLimit) || []) {
-      const pubDate = item.pubDate ? new Date(item.pubDate) : new Date()
-      if (pubDate < thirtyDaysAgo) continue
-      
-      const title = item.title || ''
-      const content = item.content || item['content:encoded'] || item.summary || ''
-      const link = item.link || ''
-      
-      // 区分工具关键词和泛AI关键词
-      const toolKeywords = ['发布', '新品', '推出', '上线', 'launch', 'release', 'announces', 'introduces']
-      const aiKeywords = ['AI', 'LLM', 'ChatGPT']
-      
-      const lowerTitle = title.toLowerCase()
-      const lowerContent = content.toLowerCase()
-      
-      const hasToolKeyword = toolKeywords.some(kw => lowerTitle.includes(kw))
-      const hasGitHub = !!extractGitHubUrl(content)
-      const isShortTitle = title.length < 35  // 短标题更像工具名
-      const hasAIKeyword = aiKeywords.some(kw => lowerTitle.includes(kw.toLowerCase()) || lowerContent.includes(kw.toLowerCase()))
-      
-      // 满足任一条件才算工具：
-      // 1. 有明确发布/推出等关键词
-      // 2. 有 GitHub 链接（开源工具）
-      // 3. 提到AI且标题很短（像工具名而非新闻标题）
-      const isAITool = hasToolKeyword || hasGitHub || (hasAIKeyword && isShortTitle)
-      
-      if (isAITool) {
-        items.push({
-          name: title.split('：')[0].split('|')[0].slice(0, 50),
-          description: content.replace(/<[^>]*>/g, '').slice(0, 200),
-          websiteUrl: link,
-          githubUrl: extractGitHubUrl(content) || '',
-          stars: 0,
-          publishedAt: pubDate.toISOString(),
-          source: source.name,
-          sourceUrl: link,
-          tags: extractTags(title + ' ' + content),
-          isOpenSource: !!extractGitHubUrl(content)
-        })
-      }
-    }
-    
-    console.log(`✅ ${source.name}: 获取 ${items.length} 条`)
-    return items
-  }))
-  
-  const tools: any[] = []
-  for (const result of results) {
-    if (result.status === 'fulfilled') {
-      tools.push(...result.value)
-    } else {
-      console.error(`❌ RSS源抓取失败:`, result.reason?.message || result.reason)
-    }
-  }
-  
-  return tools
-}
-
-function extractGitHubUrl(text: string): string | null {
-  const match = text.match(/https:\/\/github\.com\/[\w-]+\/[\w-]+/)
-  return match ? match[0] : null
-}
-
-function extractTags(text: string): string {
-  const tagMap: Record<string, string> = {
-    '图像': '图像生成', '绘画': '图像生成', '视频': '视频生成',
-    '音频': '音频处理', '音乐': '音频处理', '写作': '写作助手',
-    '代码': '代码助手', '编程': '代码助手', '搜索': '搜索引擎',
-    '翻译': '翻译工具', '聊天': '聊天对话', '对话': '聊天对话',
-    '设计': '设计工具', '办公': '办公效率', '教育': '教育学习',
-    '医疗': '健康医疗', '金融': '金融理财',
-    'image': '图像生成', 'video': '视频生成', 'audio': '音频处理',
-    'code': '代码助手', 'search': '搜索引擎', 'chat': '聊天对话',
-    'chatbot': '聊天对话', 'design': '设计工具', 'productivity': '办公效率',
-  }
-  
-  const lowerText = text.toLowerCase()
-  const tags: string[] = []
-  
-  for (const [keyword, tag] of Object.entries(tagMap)) {
-    if (lowerText.includes(keyword.toLowerCase()) && !tags.includes(tag)) {
-      tags.push(tag)
-    }
-  }
-  
-  return tags.slice(0, 3).join(',') || 'AI工具'
 }
 
 function generateSlug(name: string): string {
@@ -758,35 +648,44 @@ async function main() {
     }
   }
 
-  // 补全有 GitHub 链接但 stars=0 的 star 数
-  console.log('\n⭐ 检查并补全 GitHub star 数...')
-  try {
-    execSync('npx tsx scripts/backfill-stars.ts', {
-      cwd: process.cwd(),
-      encoding: 'utf-8',
-      timeout: 120000,
-    })
-  } catch (err) {
-    console.error('⚠️ 补 star 过程出错:', err instanceof Error ? err.message : err)
-  }
+  // 补全 star 数、通知搜索引擎：只在本轮真有新增工具时才做
+  // （之前无论有无新增都跑一遍，IndexNow 每次提交 200 条 URL 白打 60~90s）
+  if (totalNew > 0) {
+    console.log('\n⭐ 检查并补全 GitHub star 数...')
+    try {
+      execSync('npx tsx scripts/backfill-stars.ts', {
+        cwd: process.cwd(),
+        encoding: 'utf-8',
+        timeout: 120000,
+      })
+    } catch (err) {
+      console.error('⚠️ 补 star 过程出错:', err instanceof Error ? err.message : err)
+    }
 
-  // 通知搜索引擎内容已更新
-  console.log('\n🔔 通知 IndexNow 搜索引擎内容已更新...')
-  try {
-    execSync('npx tsx scripts/submit-indexnow.ts', {
-      cwd: process.cwd(),
-      encoding: 'utf-8',
-      // 原 60s 不够：npx 启动(~4s) + 本机到 Supabase 建连(15s) + 200 条 URL
-      // 分 40 批流式提交、每批间隔 500ms(20s+) + 40 次 HTTP 往返，实测 60~90s，
-      // 必然撞 ETIMEDOUT。给足余量，同时覆盖脚本内的 DB 重试。
-      timeout: 180000,
-    })
-    console.log('✅ IndexNow 提交完成')
-  } catch (err) {
-    console.log('⚠️ IndexNow 提交失败（不影响已保存的工具）:', err instanceof Error ? err.message : err)
+    // 通知搜索引擎内容已更新
+    console.log('\n🔔 通知 IndexNow 搜索引擎内容已更新...')
+    try {
+      execSync('npx tsx scripts/submit-indexnow.ts', {
+        cwd: process.cwd(),
+        encoding: 'utf-8',
+        // 原 60s 不够：npx 启动(~4s) + 本机到 Supabase 建连(15s) + 200 条 URL
+        // 分 40 批流式提交、每批间隔 500ms(20s+) + 40 次 HTTP 往返，实测 60~90s，
+        // 必然撞 ETIMEDOUT。给足余量，同时覆盖脚本内的 DB 重试。
+        timeout: 180000,
+      })
+      console.log('✅ IndexNow 提交完成')
+    } catch (err) {
+      console.log('⚠️ IndexNow 提交失败（不影响已保存的工具）:', err instanceof Error ? err.message : err)
+    }
+  } else {
+    console.log('\nℹ️ 本轮无新增工具，跳过翻译 / 补星 / IndexNow')
   }
 
   await prisma.$disconnect()
 }
 
-main().catch(console.error)
+main().catch(async (e) => {
+  console.error(e)
+  await prisma.$disconnect().catch(() => {})
+  process.exit(1)
+})

@@ -4,7 +4,8 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 async function main() {
-  const days = parseInt(process.argv[2] || '30')
+  const rawDays = parseInt(process.argv[2] || '30', 10)
+  const days = Number.isFinite(rawDays) && rawDays > 0 ? rawDays : 30
   const cutoff = new Date()
   cutoff.setDate(cutoff.getDate() - days)
 

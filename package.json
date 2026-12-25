@@ -16,6 +16,7 @@
     "crawl:rss": "tsx src/scripts/rss-crawler.ts",
     "backfill:news-translate": "tsx scripts/backfill-news-translate.ts",
     "crawl:latest": "tsx src/scripts/latest-tools-crawler.ts",
+    "update": "npm run crawl:latest && npm run crawl:rss && npm run clean:news",
     "backfill:stars": "tsx scripts/backfill-stars.ts",
     "crawl:itc": "tsx src/scripts/itc-crawler.ts",
     "crawl:github": "tsx src/scripts/github-trending-crawler.ts",
