@@ -605,6 +605,92 @@
   box-shadow: 0 0 18px rgba(var(--bubble-rgb, 0, 255, 136), 0.4);
 }
 
+/* ===== 用户分享页：多列 / 横向布局 ===== */
+.share-layout > * {
+  min-width: 0;
+}
+
+/* 网格模式：卡片按内容自然高度，避免被同行长帖拉出整块空白 */
+.share-layout-grid2 .share-card,
+.share-layout-grid3 .share-card,
+.share-layout-grid4 .share-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 双列：过长正文收敛，避免一行被个别长帖拉成整屏 */
+.share-layout-grid2 .share-card-content {
+  display: -webkit-box;
+  -webkit-line-clamp: 10;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 三列紧凑 */
+.share-layout-grid3 .share-card-header { padding: 14px 14px 0; gap: 10px; }
+.share-layout-grid3 .share-card-avatar { zoom: 0.86; }
+.share-layout-grid3 .share-card-body { padding: 10px 14px 14px; }
+.share-layout-grid3 .share-card-content {
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.share-layout-grid3 .share-card-tool { margin-top: 10px; padding: 10px; }
+.share-layout-grid3 .share-card-actions { padding: 6px 8px; }
+.share-layout-grid3 .share-card-actions button { padding: 6px; font-size: 12px; gap: 4px; }
+
+/* 四列紧凑 */
+.share-layout-grid4 .share-card-header { padding: 12px 12px 0; gap: 8px; }
+.share-layout-grid4 .share-card-avatar { zoom: 0.75; }
+.share-layout-grid4 .share-card-body { padding: 8px 12px 12px; }
+.share-layout-grid4 .share-card-content {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.share-layout-grid4 .share-card-tool { margin-top: 8px; padding: 8px; }
+.share-layout-grid4 .share-card-tool h3 { font-size: 13px; }
+.share-layout-grid4 .share-card-tool .h-12.w-12 { width: 34px; height: 34px; font-size: 14px; border-radius: 8px; }
+.share-layout-grid4 .share-card-tool p { font-size: 12px; }
+.share-layout-grid4 .share-card-actions { padding: 6px; gap: 2px; }
+.share-layout-grid4 .share-card-actions button { padding: 5px; font-size: 11px; gap: 3px; }
+.share-layout-grid4 .share-card-actions svg { width: 14px; height: 14px; }
+.share-layout-grid4 .share-card-views { display: none; }
+
+/* 横向翻阅 */
+.share-hscroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 255, 136, 0.35) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.share-hscroll::-webkit-scrollbar { height: 6px; }
+.share-hscroll::-webkit-scrollbar-thumb { background: rgba(0, 255, 136, 0.35); border-radius: 999px; }
+.share-hscroll::-webkit-scrollbar-track { background: transparent; }
+.share-hitem { flex: 0 0 clamp(280px, 62vw, 340px); min-width: 0; display: flex; align-items: flex-start; }
+.share-hitem > .share-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.share-layout-horizontal .share-card-content {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.share-layout-horizontal .share-card-body img { max-height: 200px; object-fit: cover; }
+.share-layout-horizontal .share-card-header { padding: 14px 14px 0; }
+.share-layout-horizontal .share-card-body { padding: 10px 14px 14px; }
+.share-layout-horizontal .share-card-tool { margin-top: 10px; padding: 10px; }
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *,

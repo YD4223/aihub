@@ -2,8 +2,16 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Clock, Flame, Heart, MessageCircle, Eye, Check, Star } from 'lucide-react'
-import { SORT_KEYS, SORT_LABELS, SORT_PREF_COOKIE, type SortKey } from './sorts'
+import { Clock, Flame, Heart, MessageCircle, Eye } from 'lucide-react'
+import { SORT_KEYS, SORT_LABELS, type SortKey } from './sorts'
+import {
+  LAYOUT_KEYS,
+  LAYOUT_LABELS,
+  LAYOUT_CHANGE_EVENT,
+  applyLayout,
+  parseLayout,
+  type LayoutKey,
+} from './layouts'
 
 const SORT_ICONS: Record<SortKey, typeof Clock> = {
   latest: Clock,
@@ -17,17 +25,69 @@ interface SortBarProps {
   tab: string
   search?: string
   sort: SortKey
-  /** 用户已保存的默认排序（来自 cookie，无则为 null） */
-  prefSort: SortKey | null
+  /** 服务端从 cookie 读到的当前布局（首屏一致，无闪烁） */
+  layout: LayoutKey
 }
 
-// 排序切换条：点击即切换列表排序；带「设为默认排序」按钮（写 cookie，服务端读取，下次进来直接按偏好排）
-export default function SortBar({ tab, search, sort, prefSort }: SortBarProps) {
-  const [pref, setPref] = useState<SortKey | null>(prefSort)
+// 布局图标：用方块数量直观表示 1/2/3/4 列与横向翻阅
+function LayoutGlyph({ layout }: { layout: LayoutKey }) {
+  const common = { fill: 'currentColor', rx: 0.8 } as const
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      {layout === 'list' && (
+        <>
+          <rect x="2" y="2.2" width="12" height="2.8" {...common} />
+          <rect x="2" y="6.6" width="12" height="2.8" {...common} />
+          <rect x="2" y="11" width="12" height="2.8" {...common} />
+        </>
+      )}
+      {layout === 'grid2' && (
+        <>
+          <rect x="2" y="2.2" width="5.2" height="11.6" {...common} />
+          <rect x="8.8" y="2.2" width="5.2" height="11.6" {...common} />
+        </>
+      )}
+      {layout === 'grid3' && (
+        <>
+          <rect x="1.8" y="2.2" width="3.2" height="11.6" {...common} />
+          <rect x="6.4" y="2.2" width="3.2" height="11.6" {...common} />
+          <rect x="11" y="2.2" width="3.2" height="11.6" {...common} />
+        </>
+      )}
+      {layout === 'grid4' && (
+        <>
+          <rect x="1.4" y="2.2" width="2.4" height="11.6" {...common} />
+          <rect x="5.3" y="2.2" width="2.4" height="11.6" {...common} />
+          <rect x="9.2" y="2.2" width="2.4" height="11.6" {...common} />
+          <rect x="13.1" y="2.2" width="1.9" height="11.6" {...common} />
+        </>
+      )}
+      {layout === 'horizontal' && (
+        <>
+          <rect x="1.6" y="3.2" width="5.6" height="9.6" {...common} />
+          <rect x="8.8" y="3.2" width="5.6" height="9.6" {...common} opacity="0.55" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+// 排序 + 布局切换条：排序走链接（服务端重新排），布局纯客户端即时生效并自动记住到 cookie
+export default function SortBar({ tab, search, sort, layout: initialLayout }: SortBarProps) {
+  const [layout, setLayout] = useState<LayoutKey>(initialLayout)
 
   useEffect(() => {
-    setPref(prefSort)
-  }, [prefSort])
+    setLayout(initialLayout)
+  }, [initialLayout])
+
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const next = parseLayout((e as CustomEvent<string>).detail)
+      if (next) setLayout(next)
+    }
+    window.addEventListener(LAYOUT_CHANGE_EVENT, onChange)
+    return () => window.removeEventListener(LAYOUT_CHANGE_EVENT, onChange)
+  }, [])
 
   const buildHref = (key: SortKey) => {
     const params = new URLSearchParams()
@@ -37,70 +97,70 @@ export default function SortBar({ tab, search, sort, prefSort }: SortBarProps) {
     return `/user-share?${params.toString()}`
   }
 
-  const savePref = (key: SortKey) => {
-    // cookie 一年有效，服务端渲染页面时读取它作为默认排序
-    document.cookie = `${SORT_PREF_COOKIE}=${key}; path=/; max-age=31536000; samesite=lax`
-    setPref(key)
-  }
-
-  const clearPref = () => {
-    document.cookie = `${SORT_PREF_COOKIE}=; path=/; max-age=0; samesite=lax`
-    setPref(null)
+  const pickLayout = (key: LayoutKey) => {
+    setLayout(key)
+    applyLayout(key)
   }
 
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-xs text-cyber-muted-foreground font-mono">排序</span>
+    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2.5">
+      {/* 排序 */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 font-mono text-xs text-cyber-muted-foreground">排序</span>
+        {SORT_KEYS.map((key) => {
+          const Icon = SORT_ICONS[key]
+          const active = sort === key
+          return (
+            <Link
+              key={key}
+              href={buildHref(key)}
+              scroll={false}
+              aria-current={active ? 'true' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                active
+                  ? 'border-neon-green/60 bg-neon-green/15 text-neon-green'
+                  : 'border-cyber-border text-cyber-muted-foreground hover:border-cyber-muted-foreground/50 hover:text-cyber-foreground'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {SORT_LABELS[key]}
+            </Link>
+          )
+        })}
+      </div>
 
-      {SORT_KEYS.map((key) => {
-        const Icon = SORT_ICONS[key]
-        const active = sort === key
-        return (
-          <Link
-            key={key}
-            href={buildHref(key)}
-            scroll={false}
-            aria-current={active ? 'true' : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-              active
-                ? 'border-neon-green/60 bg-neon-green/15 text-neon-green'
-                : 'border-cyber-border text-cyber-muted-foreground hover:border-cyber-muted-foreground/50 hover:text-cyber-foreground'
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {SORT_LABELS[key]}
-          </Link>
-        )
-      })}
-
-      <div className="ml-auto flex items-center gap-2">
-        {pref && pref !== sort && (
-          <span className="hidden sm:inline text-[11px] text-cyber-muted-foreground font-mono">
-            当前默认：{SORT_LABELS[pref]}
-          </span>
-        )}
-        {pref === sort ? (
-          <button
-            type="button"
-            onClick={clearPref}
-            title="取消后，未指定排序时默认按「最新」展示"
-            className="inline-flex items-center gap-1.5 rounded-full border border-neon-green/40 bg-neon-green/10 px-3 py-1.5 text-[12px] font-mono text-neon-green hover:bg-neon-green/20 transition-colors"
-          >
-            <Check className="h-3.5 w-3.5" />
-            已设为默认
-            <span className="text-neon-green/60">· 取消</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => savePref(sort)}
-            title="记住当前排序，下次进入分享页自动按它展示"
-            className="inline-flex items-center gap-1.5 rounded-full border border-cyber-border px-3 py-1.5 text-[12px] font-mono text-cyber-muted-foreground hover:border-neon-green/50 hover:text-neon-green transition-colors"
-          >
-            <Star className="h-3.5 w-3.5" />
-            设为默认排序
-          </button>
-        )}
+      {/* 布局 */}
+      <div className="flex items-center gap-1.5 sm:ml-auto">
+        <span className="mr-1 font-mono text-xs text-cyber-muted-foreground">布局</span>
+        <div
+          role="group"
+          aria-label="列表布局"
+          className="flex items-center gap-0.5 rounded-full border border-cyber-border bg-cyber-background/60 p-1"
+        >
+          {LAYOUT_KEYS.map((key) => {
+            const active = layout === key
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => pickLayout(key)}
+                aria-pressed={active}
+                aria-label={LAYOUT_LABELS[key]}
+                title={`${LAYOUT_LABELS[key]}（点击切换，自动记住）`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                  active
+                    ? 'bg-neon-green/15 text-neon-green shadow-[inset_0_0_0_1px_rgba(0,255,136,0.45)]'
+                    : 'text-cyber-muted-foreground hover:bg-cyber-muted hover:text-cyber-foreground'
+                }`}
+              >
+                <LayoutGlyph layout={key} />
+              </button>
+            )
+          })}
+        </div>
+        <span className="hidden min-w-[48px] font-mono text-[11px] text-cyber-muted-foreground sm:inline">
+          {LAYOUT_LABELS[layout]}
+        </span>
       </div>
     </div>
   )

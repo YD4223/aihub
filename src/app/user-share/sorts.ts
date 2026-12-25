@@ -33,5 +33,3 @@ export function parseSort(value?: string | null): SortKey | null {
   }
 }
 
-/** 用户把某个排序「设为默认」时写入的 cookie 名 */
-export const SORT_PREF_COOKIE = 'share_sort'

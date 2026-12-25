@@ -670,25 +670,27 @@ export default function UserShareCard({ share }: UserShareCardProps) {
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl border bg-cyber-card transition-all duration-300 ${
+      className={`share-card group relative overflow-hidden rounded-2xl border bg-cyber-card transition-all duration-300 ${
         isPinned
           ? 'border-amber-400/50 shadow-[0_0_28px_rgba(255,196,0,0.08)]'
           : 'border-cyber-border hover:border-neon-green/35 hover:shadow-[0_10px_36px_rgba(0,0,0,0.28)]'
       }`}
     >
       {/* 头部 - 分享者信息 */}
-      <div className="flex items-start gap-3 px-5 pt-5 sm:px-6">
+      <div className="share-card-header flex items-start gap-3 px-5 pt-5 sm:px-6">
           {/* 头像 - 可点击跳转到用户主页 */}
-          <Avatar
-            userId={user.id}
-            username={user.username}
-            avatarUrl={user.avatarUrl}
-            size="lg"
-            linkable
-            showOnline
-            isAI={isAIUser(user.username)}
-            badgeCount={achievementCount || undefined}
-          />
+          <div className="share-card-avatar flex-shrink-0">
+            <Avatar
+              userId={user.id}
+              username={user.username}
+              avatarUrl={user.avatarUrl}
+              size="lg"
+              linkable
+              showOnline
+              isAI={isAIUser(user.username)}
+              badgeCount={achievementCount || undefined}
+            />
+          </div>
           
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -769,8 +771,8 @@ export default function UserShareCard({ share }: UserShareCardProps) {
       </div>
 
       {/* 正文区 */}
-      <div className="px-5 pb-5 pt-4 sm:px-6">
-        <p className="whitespace-pre-wrap break-words text-[15px] leading-[1.8] text-cyber-foreground/90">
+      <div className="share-card-body px-5 pb-5 pt-4 sm:px-6">
+        <p className="share-card-content whitespace-pre-wrap break-words text-[15px] leading-[1.8] text-cyber-foreground/90">
           {share.content}
         </p>
 
@@ -849,7 +851,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         
         {/* 关联的工具卡片 */}
         {tool && (
-          <div className="group/tool mt-4 rounded-xl border border-cyber-border bg-cyber-background/60 p-4 transition-colors duration-300 hover:border-amber-400/45">
+          <div className="share-card-tool group/tool mt-4 rounded-xl border border-cyber-border bg-cyber-background/60 p-4 transition-colors duration-300 hover:border-amber-400/45">
             <div className="flex items-start gap-3.5">
               {tool.slug ? (
                 <Link href={`/tools/${tool.slug}`} className="flex-shrink-0">
@@ -961,7 +963,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
       </div>
 
       {/* 操作栏 */}
-      <div className="flex items-center justify-between gap-2 border-t border-cyber-border/70 px-3 py-2.5 sm:px-4">
+      <div className="share-card-actions flex items-center justify-between gap-2 border-t border-cyber-border/70 px-3 py-2.5 sm:px-4">
         <div className="flex flex-nowrap items-center gap-0.5 sm:gap-1">
           {/* 点赞 */}
           <button
@@ -998,7 +1000,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
         </div>
 
         {/* 浏览量 */}
-        <div className="flex flex-shrink-0 items-center gap-1.5 pr-1 font-mono text-xs text-cyber-muted-foreground">
+        <div className="share-card-views flex flex-shrink-0 items-center gap-1.5 pr-1 font-mono text-xs text-cyber-muted-foreground">
           <Eye className="h-3.5 w-3.5" />
           <span>{share.viewCount?.toLocaleString() || 0} 浏览</span>
         </div>

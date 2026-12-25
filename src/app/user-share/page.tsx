@@ -12,7 +12,9 @@ import LiveShareStats from './LiveShareStats'
 import SiteAnnouncement from '@/components/SiteAnnouncement'
 import SignInCard from '@/components/SignInCard'
 import SortBar from './SortBar'
-import { SORT_PREF_COOKIE, parseSort, type SortKey } from './sorts'
+import ShareLayout from './ShareLayout'
+import { LAYOUT_COOKIE, parseLayout, type LayoutKey } from './layouts'
+import { parseSort, type SortKey } from './sorts'
 import {
   ChevronLeft,
   ChevronRight,
@@ -285,9 +287,9 @@ export default async function UserSharePage(props: UserSharePageProps) {
 
   // 排序优先级：URL 显式指定 > 用户保存的默认排序（cookie）> 最新
   const cookieStore = await cookies()
-  const prefSort = parseSort(cookieStore.get(SORT_PREF_COOKIE)?.value)
+  const layout: LayoutKey = parseLayout(cookieStore.get(LAYOUT_COOKIE)?.value) || 'list'
   const urlSort = parseSort(typeof searchParams.sort === 'string' ? searchParams.sort : null)
-  const sort: SortKey = urlSort || prefSort || 'latest'
+  const sort: SortKey = urlSort || 'latest'
 
   // 鉴权：验证是否已登录（未登录则显示登录提示）
   const token = cookieStore.get('auth_token')?.value
@@ -463,7 +465,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
                 </div>
               </form>
 
-              <SortBar tab={tab} search={search} sort={sort} prefSort={prefSort} />
+              <SortBar tab={tab} search={search} sort={sort} layout={layout} />
             </div>
 
             {/* 搜索结果提示 */}
@@ -505,7 +507,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
                 </p>
               </div>
             ) : (
-              <div className="space-y-5">
+              <ShareLayout initialLayout={layout}>
                 {currentShares.map((share: any) => {
                   const isUserSubmitted = !share.toolId && share.submitToolName
                   const toolData = isUserSubmitted
@@ -560,7 +562,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
                     />
                   )
                 })}
-              </div>
+              </ShareLayout>
             )}
 
             {/* 分页 */}
