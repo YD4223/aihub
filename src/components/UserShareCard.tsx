@@ -132,7 +132,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
     if (minutes < 60) return `${minutes}分钟前`
     if (hours < 24) return `${hours}小时前`
     if (days < 30) return `${days}天前`
-    return date.toLocaleDateString('zh-CN')
+    return date.toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })
   }
 
   useEffect(() => {
@@ -706,7 +706,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
               )}
             </div>
             <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-cyber-muted-foreground">
-              <span>{timeText || new Date(share.createdAt).toLocaleDateString('zh-CN')}</span>
+              <span>{timeText || new Date(share.createdAt).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}</span>
               <span className="h-1 w-1 rounded-full bg-cyber-muted-foreground/40"></span>
               <span>公开</span>
             </div>
