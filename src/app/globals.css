@@ -558,15 +558,29 @@
 }
 .social-tip-right {
   left: calc(100% + 12px);
+  --tip-x: 6px;
 }
 .social-tip-left {
   right: calc(100% + 12px);
   left: auto;
   transform: translateY(-50%) translateX(-6px);
+  --tip-x: -6px;
 }
 .social-bubble:hover .social-tip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
+  animation: none;
+}
+/* 开场每个气泡依次「冒个泡」把文案说一遍（只跑一次），之后靠悬停再看 */
+@keyframes socialTipPeek {
+  0% { opacity: 0; transform: translateY(-50%) translateX(var(--tip-x, 6px)); }
+  10%, 80% { opacity: 1; transform: translateY(-50%) translateX(0); }
+  100% { opacity: 0; transform: translateY(-50%) translateX(var(--tip-x, 6px)); }
+}
+@media (min-width: 1280px) {
+  .social-tip {
+    animation: socialTipPeek 4.6s ease var(--peek-delay, 1s) 1 both;
+  }
 }
 .social-mini {
   display: inline-flex;
