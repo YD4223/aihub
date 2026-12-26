@@ -1,0 +1,64 @@
+# Render Blueprint（免费过渡部署，撑到 Vercel 额度恢复）
+# 在 Render 控制台：New → Blueprint → 选择 YD4223/aihub → 按提示填写带 sync:false 的环境变量
+services:
+  - type: web
+    name: aihub
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: PUPPETEER_SKIP_DOWNLOAD=1 npm ci --include=dev --no-audit --no-fund && npx prisma generate && npm run build -- --no-lint
+    startCommand: npm run start -- -p $PORT
+    healthCheckPath: /
+    envVars:
+      # ---- 构建/运行参数（已配好，无需改动） ----
+      - key: LOW_MEM_BUILD
+        value: "1"
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=400"
+      - key: TZ
+        value: "Asia/Shanghai"
+      - key: PUPPETEER_SKIP_DOWNLOAD
+        value: "1"
+      # ---- 以下从 Vercel 环境变量原样复制（sync:false = 不在仓库里，创建时在 Render 页面填写） ----
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: QQ_EMAIL
+        sync: false
+      - key: QQ_EMAIL_AUTH_CODE
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
+      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+        sync: false
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_PUBLIC_URL
+        sync: false
+      - key: AI_PROVIDER
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: AI_API_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false

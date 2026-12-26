@@ -11,8 +11,11 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
+  // Render 免费实例（512MB）构建支持：低内存模式跳过构建期类型检查并限制并发（不影响 Vercel 构建）
+  typescript: process.env.LOW_MEM_BUILD === '1' ? { ignoreBuildErrors: true } : undefined,
   // 客户端路由缓存：30 秒内前进/后退/重复进入直接复用已取数据，少打服务端（省函数执行）
   experimental: {
+    ...(process.env.LOW_MEM_BUILD === '1' ? { cpus: 1 } : {}),
     staleTimes: {
       dynamic: 30,
       static: 180,
