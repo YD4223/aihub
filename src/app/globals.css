@@ -911,3 +911,8 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 带筛选参数的静态页：水合前隐藏服务端默认视图，避免先闪一下未筛选列表（见 layout 内联脚本） */
+html.has-query [data-initial-view] {
+  visibility: hidden !important;
+}

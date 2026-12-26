@@ -1,0 +1,419 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import {
+  Heart, MessageCircle, Eye, Users,
+  ArrowUp, ArrowDown, Minus, Flame,
+  Code, Sparkles, Wrench, HelpCircle, Crown, TrendingUp
+} from 'lucide-react'
+import { useUrlQuery, navigateQuery, isPlainClick } from '@/lib/use-url-query'
+
+export interface LeaderboardShare {
+  id: number
+  content: string
+  likes: number
+  viewCount: number
+  type: string
+  createdAt: string
+  commentsCount: number
+  user: {
+    id: number | null
+    username: string | null
+    avatarUrl: string | null
+  }
+  tool: {
+    name: string
+    slug: string
+    shortDesc: string | null
+  } | null
+}
+
+export interface LeaderboardUser {
+  id: number
+  username: string
+  avatarUrl: string | null
+  joinDate: string
+  shareCount: number
+  totalLikes: number
+  commentCount: number
+}
+
+export interface LeaderboardTrending {
+  id: number
+  name: string
+  slug: string
+  viewCount: number
+  stars: number
+  upvotes: number
+  shortDesc: string | null
+  todayViews: number
+  weekAgoViews: number | null
+  yesterdayViews?: number | null
+  categoryName?: string | null
+}
+
+export interface LeaderboardData {
+  shares: LeaderboardShare[]
+  users: LeaderboardUser[]
+  trending: LeaderboardTrending[]
+}
+
+type TabKey = keyof LeaderboardData
+
+const TAB_CONFIG = {
+  shares: { label: '热门分享', icon: Flame, activeBg: 'bg-gradient-to-r from-neon-green to-emerald-500 text-cyber-background shadow-[0_0_15px_rgba(0,255,136,0.5)]' },
+  users: { label: '活跃用户', icon: Users, activeBg: 'bg-gradient-to-r from-neon-magenta to-pink-600 text-cyber-background shadow-[0_0_15px_rgba(255,0,255,0.5)]' },
+  trending: { label: '趋势上升', icon: TrendingUp, activeBg: 'bg-gradient-to-r from-neon-cyan to-blue-500 text-cyber-background shadow-[0_0_15px_rgba(0,212,255,0.5)]' },
+} as const
+
+function getTypeLabel(type: string) {
+  switch (type) {
+    case 'tool': return <><Wrench className="w-3 h-3 inline mr-0.5" />工具圈</>
+    case 'life': return <><Sparkles className="w-3 h-3 inline mr-0.5" />生活圈</>
+    case 'tech_share': return <><Code className="w-3 h-3 inline mr-0.5" />技术分享</>
+    case 'qa_help': return <><HelpCircle className="w-3 h-3 inline mr-0.5" />问答求助</>
+    case 'lottery': return <>🎁 抽奖</>
+    default: return type
+  }
+}
+
+function formatNumber(n: number): string {
+  if (n >= 10000) return (n / 10000).toFixed(1) + 'w'
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'k'
+  return String(n)
+}
+
+function timeAgo(date: Date | string, nowMs: number): string {
+  const now = new Date(nowMs)
+  const d = new Date(date)
+  const diff = now.getTime() - d.getTime()
+  const hours = Math.floor(diff / 3600000)
+  if (hours < 1) return '刚刚'
+  if (hours < 24) return `${hours}小时前`
+  const days = Math.floor(hours / 24)
+  if (days < 30) return `${days}天前`
+  const months = Math.floor(days / 30)
+  return `${months}个月前`
+}
+
+function getRankColor(index: number) {
+  if (index === 0) return 'text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]'
+  if (index === 1) return 'text-gray-300 drop-shadow-[0_0_4px_rgba(209,213,219,0.4)]'
+  if (index === 2) return 'text-amber-600 drop-shadow-[0_0_4px_rgba(217,119,6,0.4)]'
+  return 'text-cyber-muted-foreground'
+}
+
+function getRankBg(index: number) {
+  if (index === 0) return 'bg-yellow-500/20 border-yellow-500/50'
+  if (index === 1) return 'bg-gray-300/10 border-gray-300/30'
+  if (index === 2) return 'bg-amber-600/20 border-amber-600/50'
+  return 'bg-cyber-muted/30 border-cyber-border'
+}
+
+function stringToColor(str: string): string {
+  let hash = 0
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  const colors = [
+    '#00ff88', '#00d4ff', '#ff00ff', '#ff3366', '#f59e0b',
+    '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'
+  ]
+  return colors[Math.abs(hash) % colors.length]
+}
+
+export default function LeaderboardClient({ data, renderedAt }: { data: LeaderboardData; renderedAt: string }) {
+  const query = useUrlQuery()
+  const tab = query.tab as TabKey
+  const validTab: TabKey = tab in TAB_CONFIG ? tab : 'shares'
+  const items = data[validTab] || []
+
+  // 静态页 HTML 使用构建时间渲染相对时间（保证水合一致），挂载后再切换为浏览器当前时间
+  const [now, setNow] = useState(() => new Date(renderedAt).getTime())
+  useEffect(() => {
+    setNow(Date.now())
+  }, [])
+
+  const tabHref = (key: TabKey) => `/leaderboard?tab=${key}`
+
+  const handleTabClick = (e: React.MouseEvent<HTMLAnchorElement>, key: TabKey) => {
+    if (!isPlainClick(e)) return
+    e.preventDefault()
+    navigateQuery({ tab: key }, { pathname: '/leaderboard' })
+  }
+
+  return (
+    <section data-initial-view={validTab === 'shares' ? '' : undefined} className="pb-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Tab 切换 - 霓虹渐变按钮 */}
+        <div className="bg-cyber-card/50 border border-cyber-border clip-chamfer p-1.5 mb-8">
+          <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
+            {(Object.entries(TAB_CONFIG) as [TabKey, typeof TAB_CONFIG[TabKey]][]).map(([key, item]) => (
+              <a
+                key={key}
+                href={tabHref(key)}
+                onClick={(e) => handleTabClick(e, key)}
+                className={`flex-shrink-0 md:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-5 py-3 clip-chamfer-sm text-sm font-mono uppercase tracking-wider transition-all duration-300 relative overflow-hidden group ${
+                  validTab === key
+                    ? item.activeBg + ' font-bold scale-[1.02]'
+                    : 'text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted/50 border border-transparent hover:border-cyber-border'
+                }`}
+              >
+                {/* 悬停光效 */}
+                {validTab !== key && (
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                )}
+                <item.icon className={`w-4 h-4 ${validTab === key ? 'drop-shadow-[0_0_4px_rgba(255,255,255,0.5)]' : ''}`} />
+                {item.label}
+                {/* 活跃指示线 */}
+                {validTab === key && (
+                  <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-white/60 rounded-full shadow-[0_0_6px_rgba(255,255,255,0.4)]" />
+                )}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* 排行榜榜单 */}
+        <div className="space-y-3">
+          {items.length === 0 && (
+            <div className="bg-cyber-card border border-cyber-border clip-chamfer p-12 text-center">
+              {validTab === 'trending' ? (
+                <>
+                  <p className="text-cyber-muted-foreground font-mono mb-2">暂无工具数据</p>
+                  <p className="text-cyber-muted-foreground/60 text-xs font-mono">等待工具趋势数据积累后即可显示涨幅排名</p>
+                </>
+              ) : (
+                <p className="text-cyber-muted-foreground font-mono">暂无排行数据</p>
+              )}
+            </div>
+          )}
+
+          {validTab === 'shares' && (data.shares || []).map((item, index) => (
+            <Link
+              key={item.id}
+              href={`/share/${item.id}`}
+              className={`block bg-cyber-card border ${getRankBg(index)} clip-chamfer p-4 hover:bg-cyber-muted/50 hover:scale-[1.01] transition-all duration-200 group`}
+            >
+              <div className="flex items-center gap-4">
+                {/* 排名 - 金牌样式 */}
+                <div className={`w-10 h-10 flex items-center justify-center font-orbitron font-bold ${getRankColor(index)} flex-shrink-0 ${index < 3 ? 'drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]' : ''}`}>
+                  {index === 0 ? (
+                    <div className="relative">
+                      <Crown className="w-7 h-7 text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.8)]" />
+                      <span className="absolute -top-1 -right-1 text-[8px] font-bold text-yellow-500">1</span>
+                    </div>
+                  ) : index === 1 ? (
+                    <div className="relative">
+                      <span className="text-2xl font-orbitron font-bold text-gray-300 drop-shadow-[0_0_4px_rgba(209,213,219,0.4)]">2</span>
+                      <span className="absolute -top-0.5 -right-2 text-[8px]">🥈</span>
+                    </div>
+                  ) : index === 2 ? (
+                    <div className="relative">
+                      <span className="text-2xl font-orbitron font-bold text-amber-600 drop-shadow-[0_0_4px_rgba(217,119,6,0.4)]">3</span>
+                      <span className="absolute -top-0.5 -right-2 text-[8px]">🥉</span>
+                    </div>
+                  ) : (
+                    <span className={`text-lg font-orbitron font-bold ${getRankColor(index)}`}>
+                      #{index + 1}
+                    </span>
+                  )}
+                </div>
+
+                {/* 内容 */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    {item.user?.avatarUrl ? (
+                      <div className="w-5 h-5 clip-chamfer-sm overflow-hidden flex-shrink-0 border border-cyber-border">
+                        <img src={item.user.avatarUrl} alt="" className="w-full h-full object-cover" />
+                      </div>
+                    ) : (
+                      <div
+                        className="w-5 h-5 flex items-center justify-center text-[8px] font-bold text-cyber-background clip-chamfer-sm flex-shrink-0"
+                        style={{ background: `linear-gradient(135deg, ${stringToColor(item.user?.username || '?')}, #00d4ff)` }}
+                      >
+                        {item.user?.username?.charAt(0).toUpperCase() || '?'}
+                      </div>
+                    )}
+                    <span className="text-xs text-cyber-muted-foreground font-mono truncate">{item.user?.username}</span>
+                    {item.type && (
+                      <span className={`text-[9px] px-1.5 py-0.5 font-mono whitespace-nowrap flex-shrink-0 clip-chamfer-sm font-medium ${
+                        item.type === 'tool' ? 'text-orange-400 bg-orange-500/10 border border-orange-500/20'
+                        : item.type === 'tech_share' ? 'text-neon-cyan bg-cyan-500/10 border border-cyan-500/20'
+                        : item.type === 'qa_help' ? 'text-neon-magenta bg-magenta-500/10 border border-magenta-500/20'
+                        : item.type === 'lottery' ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20'
+                        : 'text-neon-green bg-green-500/10 border border-green-500/20'
+                      }`}>
+                        {getTypeLabel(item.type)}
+                      </span>
+                    )}
+                    <span className="text-[10px] text-cyber-muted-foreground/40 font-mono ml-auto">
+                      {timeAgo(item.createdAt, now)}
+                    </span>
+                  </div>
+                  <p className="text-sm text-cyber-foreground line-clamp-1 group-hover:text-neon-green transition-colors font-mono leading-relaxed">
+                    {item.content}
+                  </p>
+                  {item.tool?.name && (
+                    <p className="text-xs text-cyber-muted-foreground/50 mt-1 font-mono">
+                      关联 <span className="text-neon-cyan border-b border-neon-cyan/30 hover:border-neon-cyan transition-colors">{item.tool.name}</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* 数据 */}
+                <div className="flex items-center gap-2.5 text-xs flex-shrink-0">
+                  <div className="flex items-center gap-1 px-2 py-1 bg-neon-green/5 border border-neon-green/20 clip-chamfer-sm">
+                    <Heart className="w-3 h-3 text-neon-green" />
+                    <span className="text-cyber-muted-foreground font-mono font-medium">{formatNumber(item.likes)}</span>
+                  </div>
+                  <div className="flex items-center gap-1 px-2 py-1 bg-neon-cyan/5 border border-neon-cyan/20 clip-chamfer-sm">
+                    <MessageCircle className="w-3 h-3 text-neon-cyan" />
+                    <span className="text-cyber-muted-foreground font-mono font-medium">{item.commentsCount}</span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          ))}
+
+          {validTab === 'users' && (data.users || []).map((item, index) => (
+            <Link
+              key={item.id}
+              href={`/u/${item.id}`}
+              className={`block bg-cyber-card border ${getRankBg(index)} clip-chamfer p-4 hover:bg-cyber-muted/50 hover:scale-[1.01] transition-all duration-200 group`}
+            >
+              <div className="flex items-center gap-4">
+                {/* 排名 */}
+                <div className={`w-10 h-10 flex items-center justify-center font-orbitron font-bold ${getRankColor(index)} flex-shrink-0 ${index < 3 ? 'drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]' : ''}`}>
+                  {index === 0 ? (
+                    <div className="relative">
+                      <Crown className="w-7 h-7 text-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.8)]" />
+                      <span className="absolute -top-1 -right-1 text-[8px] font-bold text-yellow-500">1</span>
+                    </div>
+                  ) : index === 1 ? (
+                    <div className="relative">
+                      <span className="text-2xl font-orbitron font-bold text-gray-300 drop-shadow-[0_0_4px_rgba(209,213,219,0.4)]">2</span>
+                      <span className="absolute -top-0.5 -right-2 text-[8px]">🥈</span>
+                    </div>
+                  ) : index === 2 ? (
+                    <div className="relative">
+                      <span className="text-2xl font-orbitron font-bold text-amber-600 drop-shadow-[0_0_4px_rgba(217,119,6,0.4)]">3</span>
+                      <span className="absolute -top-0.5 -right-2 text-[8px]">🥉</span>
+                    </div>
+                  ) : (
+                    <span className="text-lg font-orbitron font-bold text-cyber-muted-foreground">#{index + 1}</span>
+                  )}
+                </div>
+
+                {/* 头像 */}
+                {item.avatarUrl ? (
+                  <div className="w-10 h-10 clip-chamfer-sm overflow-hidden flex-shrink-0 border-2 border-neon-green/30 shadow-[0_0_8px_rgba(0,255,136,0.15)]">
+                    <img src={item.avatarUrl} alt="" className="w-full h-full object-cover" />
+                  </div>
+                ) : (
+                  <div
+                    className="w-10 h-10 flex items-center justify-center text-sm font-bold text-cyber-background clip-chamfer-sm flex-shrink-0"
+                    style={{ background: `linear-gradient(135deg, ${stringToColor(item.username || '?')}, #00ff88)` }}
+                  >
+                    {item.username?.charAt(0).toUpperCase() || '?'}
+                  </div>
+                )}
+
+                {/* 信息 */}
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-sm font-orbitron font-bold text-cyber-foreground group-hover:text-neon-green transition-colors">
+                    {item.username}
+                  </h3>
+                  <p className="text-xs text-cyber-muted-foreground/50 mt-0.5 font-mono">
+                    {item.joinDate && `加入于 ${new Date(item.joinDate).toLocaleDateString('zh-CN', { timeZone: 'Asia/Shanghai' })}`}
+                  </p>
+                </div>
+
+                {/* 数据 - 手机上隐藏评论数，减少压缩 */}
+                <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
+                  <div className="flex items-center gap-1 px-1.5 py-1 bg-orange-500/5 border border-orange-500/20 clip-chamfer-sm">
+                    <Flame className="w-3 h-3 text-orange-400" />
+                    <span className="text-cyber-muted-foreground font-mono font-medium text-[11px]">{formatNumber(Number(item.shareCount))}</span>
+                  </div>
+                  <div className="flex items-center gap-1 px-1.5 py-1 bg-neon-green/5 border border-neon-green/20 clip-chamfer-sm">
+                    <Heart className="w-3 h-3 text-neon-green" />
+                    <span className="text-cyber-muted-foreground font-mono font-medium text-[11px]">{formatNumber(Number(item.totalLikes))}</span>
+                  </div>
+                  <div className="hidden sm:flex items-center gap-1 px-1.5 py-1 bg-neon-cyan/5 border border-neon-cyan/20 clip-chamfer-sm">
+                    <MessageCircle className="w-3 h-3 text-neon-cyan" />
+                    <span className="text-cyber-muted-foreground font-mono font-medium text-[11px]">{item.commentCount || 0}</span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          ))}
+
+          {validTab === 'trending' && (data.trending || []).map((item, index) => {
+            const todayViews = Number(item.todayViews || 0)
+            const weekAgoViews = Number(item.weekAgoViews || 0)
+            const yesterdayViews = Number(item.yesterdayViews || 0)
+            let growth = 0
+            if (weekAgoViews > 0 && todayViews > 0) {
+              growth = Math.round((todayViews - weekAgoViews) / weekAgoViews * 100)
+            } else if (todayViews > 0 && weekAgoViews === 0 && item.weekAgoViews !== null) {
+              // 7天前是0但今天有 - 从无到有
+              growth = 999
+            } else if (yesterdayViews > 0 && todayViews > 0) {
+              growth = Math.round((todayViews - yesterdayViews) / yesterdayViews * 100)
+            }
+
+            return (
+              <Link
+                key={item.id}
+                href={`/tools/${item.slug}`}
+                className={`block bg-cyber-card border ${getRankBg(index)} clip-chamfer p-4 hover:bg-cyber-muted/50 hover:scale-[1.01] transition-all duration-200 group`}
+              >
+                <div className="flex items-center gap-4">
+                  <div className={`w-10 h-10 flex items-center justify-center font-orbitron font-bold ${getRankColor(index)} flex-shrink-0 ${index < 3 ? 'drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]' : ''}`}>
+                    {index === 0 ? (
+                      <Flame className="w-7 h-7 text-orange-500 drop-shadow-[0_0_6px_rgba(249,115,22,0.6)]" />
+                    ) : index === 1 ? (
+                      <span className="text-2xl font-orbitron font-bold text-gray-300">2🥈</span>
+                    ) : index === 2 ? (
+                      <span className="text-2xl font-orbitron font-bold text-amber-600">3🥉</span>
+                    ) : (
+                      <span className="text-lg font-orbitron font-bold text-cyber-muted-foreground">#{index + 1}</span>
+                    )}
+                  </div>
+                  <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-neon-cyan/20 to-blue-500/20 border border-neon-cyan/30 clip-chamfer-sm flex-shrink-0 shadow-[0_0_8px_rgba(0,212,255,0.1)]">
+                    <span className="text-lg font-bold text-neon-cyan font-orbitron drop-shadow-[0_0_4px_rgba(0,212,255,0.3)]">
+                      {item.name?.charAt(0).toUpperCase() || '?'}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-orbitron font-bold text-cyber-foreground group-hover:text-neon-green transition-colors truncate">
+                      {item.name}
+                    </h3>
+                    {item.shortDesc && (
+                      <p className="text-xs text-cyber-muted-foreground/50 mt-0.5 font-mono truncate">{item.shortDesc}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2.5 text-xs flex-shrink-0">
+                    <div className="flex items-center gap-1 px-2 py-1 bg-neon-cyan/5 border border-neon-cyan/20 clip-chamfer-sm">
+                      <Eye className="w-3 h-3 text-neon-cyan" />
+                      <span className="text-cyber-muted-foreground font-mono font-medium">{formatNumber(Number(item.viewCount))}</span>
+                    </div>
+                    <div className={`flex items-center gap-1 px-2 py-1 clip-chamfer-sm font-mono font-bold ${
+                      growth > 0 ? 'bg-neon-green/10 border border-neon-green/30 text-neon-green'
+                      : growth < 0 ? 'bg-neon-magenta/10 border border-neon-magenta/30 text-neon-magenta'
+                      : 'bg-cyber-muted/30 border border-cyber-border text-cyber-muted-foreground'
+                    }`}>
+                      {growth > 0 ? <ArrowUp className="w-3 h-3" /> : growth < 0 ? <ArrowDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
+                      {growth > 0 ? '+' : ''}{growth}%
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}

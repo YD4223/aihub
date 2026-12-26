@@ -36,6 +36,10 @@ export const metadata: Metadata = {
   },
 }
 
+// 带筛选参数的列表页在水合前先隐藏静态默认视图，避免先闪一下未筛选内容
+// （仅对 /tools、/trending、/leaderboard、/opensource 生效；无参数访问不隐藏）
+const INITIAL_QUERY_GUARD_SCRIPT = `(function(){try{var p=location.pathname,q=new URLSearchParams(location.search),h=false;if(p==='/tools'){var s=q.get('sort'),pg=parseInt(q.get('page')||'1',10);h=!!(q.get('category')||q.get('source')||q.get('search')||(s&&s!=='stars')||pg>1);}else if(p==='/trending'){h=!!q.get('tab')&&q.get('tab')!=='trending';}else if(p==='/leaderboard'){h=!!q.get('tab')&&q.get('tab')!=='shares';}else if(p==='/opensource'){h=!!(q.get('lang')||q.get('sort'));}if(h)document.documentElement.classList.add('has-query');}catch(e){}})();`
+
 export default function RootLayout({
   children,
 }: {
@@ -44,6 +48,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning className="bg-[#0a0a0f]">
       <body className="min-h-screen bg-[#0a0a0f] text-cyber-foreground font-mono relative transition-colors duration-300">
+        <script dangerouslySetInnerHTML={{ __html: INITIAL_QUERY_GUARD_SCRIPT }} />
         {/* Grid Background Pattern - Hidden in light mode */}
         <div className="fixed inset-0 grid-pattern pointer-events-none dark-only" />
         

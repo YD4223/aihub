@@ -1,8 +1,9 @@
 'use client'
 
 import { Search, ChevronDown } from 'lucide-react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
+import { useUrlQuery, navigateQuery } from '@/lib/use-url-query'
 
 const sortOptions = [
   { value: '', label: '默认排序' },
@@ -13,8 +14,8 @@ const sortOptions = [
 
 export default function ToolsSearchBar() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const [query, setQuery] = useState(searchParams.get('search') || '')
+  const urlQuery = useUrlQuery()
+  const [searchText, setSearchText] = useState('')
   const [sortOpen, setSortOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -25,13 +26,19 @@ export default function ToolsSearchBar() {
     setTimeout(() => setToast(null), 3000)
   }
 
-  // 挂载时拦截：URL 有 search 但未登录 → 提示后跳登录页
+  // URL 中已有搜索词时同步到输入框（水合后 / 前进后退时）
   useEffect(() => {
-    if (searchParams.get('search') && !localStorage.getItem('user')) {
+    setSearchText(urlQuery.search || '')
+  }, [urlQuery.search])
+
+  // URL 有 search 但未登录 → 提示后跳登录页
+  useEffect(() => {
+    if (urlQuery.search && !localStorage.getItem('user')) {
       showToast('请先登录后再使用搜索功能')
-      setTimeout(() => router.replace('/login?redirect=/tools'), 1500)
+      const timer = setTimeout(() => router.replace('/login?redirect=/tools'), 1500)
+      return () => clearTimeout(timer)
     }
-  }, [])
+  }, [urlQuery.search, router])
 
   // 点击外部关闭下拉
   useEffect(() => {
@@ -44,28 +51,19 @@ export default function ToolsSearchBar() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const buildUrl = (overrides: Record<string, string | undefined>) => {
-    const params = new URLSearchParams()
-    const category = searchParams.get('category')
-    const source = searchParams.get('source')
-    const sort = searchParams.get('sort')
-    const search = searchParams.get('search')
-
-    if (category) params.set('category', category)
-    if (source) params.set('source', source)
-    if (sort) params.set('sort', sort)
-    if (search) params.set('search', search)
-
+  const buildNext = (overrides: Record<string, string | undefined>) => {
+    const next: Record<string, string | undefined> = {
+      category: urlQuery.category,
+      source: urlQuery.source,
+      sort: urlQuery.sort,
+      search: urlQuery.search,
+    }
     Object.entries(overrides).forEach(([k, v]) => {
-      if (v === undefined || v === '') {
-        params.delete(k)
-      } else {
-        params.set(k, v)
-      }
+      next[k] = v === undefined || v === '' ? undefined : v
     })
     // 搜索/排序变化时重置到第1页
-    params.delete('page')
-    return `/tools?${params.toString()}`
+    next.page = undefined
+    return next
   }
 
   const handleSearch = () => {
@@ -75,12 +73,8 @@ export default function ToolsSearchBar() {
       return
     }
     // 搜索时清除分类、来源和排序，只保留搜索词
-    const params = new URLSearchParams()
-    const searchValue = query.trim()
-    if (searchValue) {
-      params.set('search', searchValue)
-    }
-    router.push(`/tools?${params.toString()}`)
+    const searchValue = searchText.trim()
+    navigateQuery(searchValue ? { search: searchValue } : {})
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -88,11 +82,11 @@ export default function ToolsSearchBar() {
   }
 
   const handleSort = (value: string) => {
-    router.push(buildUrl({ sort: value || undefined }))
+    navigateQuery(buildNext({ sort: value || undefined }))
     setSortOpen(false)
   }
 
-  const currentSort = searchParams.get('sort') || ''
+  const currentSort = urlQuery.sort || ''
   const currentLabel = sortOptions.find(o => o.value === currentSort)?.label || '排序'
 
   return (
@@ -106,8 +100,8 @@ export default function ToolsSearchBar() {
         <input
           type="text"
           placeholder="搜索AI工具名称、功能、标签..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
           onKeyDown={handleKeyDown}
           className="input-cyber w-full"
         />

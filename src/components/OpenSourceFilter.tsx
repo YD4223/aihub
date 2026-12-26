@@ -1,8 +1,7 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
 import { FolderGit2, ArrowUpDown, Star, Clock, Zap } from 'lucide-react'
+import { useUrlQuery, navigateQuery, isPlainClick, type QueryInput } from '@/lib/use-url-query'
 
 interface Category {
   id: number
@@ -16,17 +15,23 @@ interface OpenSourceFilterProps {
   totalCount: number
 }
 
-export default function OpenSourceFilter({ categories, categoryCountMap, totalCount }: OpenSourceFilterProps) {
-  const searchParams = useSearchParams()
-  const lang = searchParams.get('lang')
-  const sort = searchParams.get('sort') || ''
+function buildHref(newLang?: string, newSort?: string) {
+  const params = new URLSearchParams()
+  if (newLang) params.set('lang', newLang)
+  if (newSort) params.set('sort', newSort)
+  const queryString = params.toString()
+  return queryString ? `/opensource?${queryString}` : '/opensource'
+}
 
-  const buildHref = (newLang?: string, newSort?: string) => {
-    const params = new URLSearchParams()
-    if (newLang) params.set('lang', newLang)
-    if (newSort) params.set('sort', newSort)
-    const queryString = params.toString()
-    return queryString ? `/opensource?${queryString}` : '/opensource'
+export default function OpenSourceFilter({ categories, categoryCountMap, totalCount }: OpenSourceFilterProps) {
+  const query = useUrlQuery()
+  const lang = query.lang
+  const sort = query.sort || ''
+
+  const go = (e: React.MouseEvent<HTMLAnchorElement>, next: QueryInput) => {
+    if (!isPlainClick(e)) return
+    e.preventDefault()
+    navigateQuery(next, { scroll: false, pathname: '/opensource' })
   }
 
   return (
@@ -45,9 +50,9 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
           </h3>
         </div>
         <div className="p-4 space-y-1">
-          <Link
+          <a
             href="/opensource"
-            scroll={false}
+            onClick={(e) => go(e, {})}
             className={`w-full flex items-center justify-between px-3 py-2.5 text-left transition-all duration-200 font-mono text-sm ${
               !lang 
                 ? 'bg-neon-green/10 text-neon-green border border-neon-green/50' 
@@ -59,12 +64,12 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
           >
             <span>全部</span>
             <span className="text-xs text-cyber-muted-foreground">{totalCount}</span>
-          </Link>
+          </a>
           {categories.map((cat) => (
-            <Link
+            <a
               key={cat.id}
               href={buildHref(cat.slug)}
-              scroll={false}
+              onClick={(e) => go(e, { lang: cat.slug })}
               className={`w-full flex items-center justify-between px-3 py-2.5 text-left transition-all duration-200 font-mono text-sm ${
                 lang === cat.slug 
                   ? 'bg-neon-green/10 text-neon-green border border-neon-green/50' 
@@ -76,7 +81,7 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
             >
               <span>{cat.name}</span>
               <span className="text-xs text-cyber-muted-foreground">{categoryCountMap[cat.id] || 0}</span>
-            </Link>
+            </a>
           ))}
         </div>
       </div>
@@ -100,10 +105,10 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
             { label: '最新发布', value: 'newest', icon: Clock },
             { label: '推荐最多', value: 'upvotes', icon: Zap },
           ].map((s) => (
-            <Link
+            <a
               key={s.value}
               href={buildHref(lang || undefined, s.value)}
-              scroll={false}
+              onClick={(e) => go(e, { lang, sort: s.value })}
               className={`w-full flex items-center gap-2 px-3 py-2.5 text-left transition-all duration-200 font-mono text-sm ${
                 sort === s.value 
                   ? 'bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/50' 
@@ -115,7 +120,7 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
             >
               <s.icon className="w-4 h-4" />
               {s.label}
-            </Link>
+            </a>
           ))}
         </div>
       </div>

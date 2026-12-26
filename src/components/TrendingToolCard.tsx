@@ -9,11 +9,11 @@ interface Tool {
   id: number
   name: string
   slug: string
-  shortDesc?: string
-  description?: string
+  shortDesc?: string | null
+  description?: string | null
   upvotes: number
   stars: number
-  tags?: string
+  tags?: string | null
   category?: {
     name: string
   } | null

@@ -1,7 +1,5 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname, useSearchParams } from 'next/navigation'
 import { 
   MessageSquare, 
   Image, 
@@ -17,6 +15,7 @@ import {
   Lock,
   LucideIcon
 } from 'lucide-react'
+import { useUrlQuery, navigateQuery, isPlainClick } from '@/lib/use-url-query'
 
 const STORAGE_KEY = 'aihub_category_filter'
 
@@ -47,113 +46,96 @@ interface Category {
   icon?: string | null
 }
 
+interface CategoryItem {
+  id: string
+  name: string
+  slug: string
+  type: 'category' | 'source'
+  icon: string
+}
+
 interface CategoryFilterProps {
   categories: Category[]
 }
 
-export default function CategoryFilter({ categories }: CategoryFilterProps) {
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const currentCategory = searchParams.get('category') || 'all'
-  const currentSource = searchParams.get('source') || 'all'
+// 根据 slug 获取默认图标
+function getDefaultIconForSlug(slug: string): string {
+  const map: Record<string, string> = {
+    'chat': 'MessageSquare',
+    'image': 'Image',
+    'video': 'Video',
+    'audio': 'Music',
+    'code': 'Code',
+    'writing': 'FileText',
+    'search': 'Search',
+    'office': 'Briefcase',
+    'education': 'GraduationCap',
+  }
+  return map[slug] || 'Sparkles'
+}
 
-  // 构建分类列表（包含固定选项和动态分类）
-  const buildCategoryList = () => {
-    const list = [
-      { id: 'all', name: '全部', slug: '', type: 'category', icon: 'Sparkles' },
-      { id: 'opensource', name: '开源免费', slug: 'opensource', type: 'source', icon: 'Github' },
-      { id: 'closedsource', name: '非开源', slug: 'closedsource', type: 'source', icon: 'Lock' },
-    ]
-
-    // 添加动态分类
-    categories.forEach((cat) => {
-      list.push({
-        id: String(cat.id),
-        name: cat.name,
-        slug: cat.slug,
-        type: 'category',
-        icon: cat.icon || getDefaultIconForSlug(cat.slug),
-      })
+function buildCategoryList(categories: Category[]): CategoryItem[] {
+  const list: CategoryItem[] = [
+    { id: 'all', name: '全部', slug: '', type: 'category', icon: 'Sparkles' },
+    { id: 'opensource', name: '开源免费', slug: 'opensource', type: 'source', icon: 'Github' },
+    { id: 'closedsource', name: '非开源', slug: 'closedsource', type: 'source', icon: 'Lock' },
+  ]
+  categories.forEach((cat) => {
+    list.push({
+      id: String(cat.id),
+      name: cat.name,
+      slug: cat.slug,
+      type: 'category',
+      icon: cat.icon || getDefaultIconForSlug(cat.slug),
     })
+  })
+  return list
+}
 
-    return list
+/** 计算某个筛选项对应的 URL 与 localStorage 状态（纯函数，渲染期不写存储） */
+function resolveTarget(cat: CategoryItem, currentCategory: string, currentSource: string) {
+  const next: Record<string, string> = {}
+
+  if (cat.slug === '') {
+    return { href: '/tools', next, category: 'all', source: 'all', clear: true }
   }
 
-  // 根据 slug 获取默认图标
-  const getDefaultIconForSlug = (slug: string): string => {
-    const iconMap: Record<string, string> = {
-      'chat': 'MessageSquare',
-      'image': 'Image',
-      'video': 'Video',
-      'audio': 'Music',
-      'code': 'Code',
-      'writing': 'FileText',
-      'search': 'Search',
-      'office': 'Briefcase',
-      'education': 'GraduationCap',
-    }
-    return iconMap[slug] || 'Sparkles'
+  if (cat.type === 'source') {
+    next.source = cat.slug
+    if (currentCategory && currentCategory !== 'all') next.category = currentCategory
+    const qs = new URLSearchParams(next).toString()
+    return { href: `/tools?${qs}`, next, category: currentCategory, source: cat.slug, clear: false }
   }
 
-  const categoryList = buildCategoryList()
+  next.category = cat.slug
+  if (currentSource && currentSource !== 'all') next.source = currentSource
+  const qs = new URLSearchParams(next).toString()
+  return { href: `/tools?${qs}`, next, category: cat.slug, source: currentSource, clear: false }
+}
 
-  // 保存分类选择到 localStorage
-  const saveFilter = (category: string, source: string) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ category, source }))
-    }
-  }
+export default function CategoryFilter({ categories }: CategoryFilterProps) {
+  const query = useUrlQuery()
+  const currentCategory = query.category || 'all'
+  const currentSource = query.source || 'all'
+  const categoryList = buildCategoryList(categories)
 
-  // 判断当前激活状态
-  const isActive = (cat: typeof categoryList[0]) => {
-    if (cat.type === 'source') {
-      return currentSource === cat.slug
-    }
-    if (cat.slug === '') {
-      return currentCategory === 'all' && currentSource === 'all'
-    }
+  const isActive = (cat: CategoryItem) => {
+    if (cat.type === 'source') return currentSource === cat.slug
+    if (cat.slug === '') return currentCategory === 'all' && currentSource === 'all'
     return currentCategory === cat.slug && currentSource === 'all'
   }
 
-  // 构建链接
-  const buildHref = (cat: typeof categoryList[0]) => {
-    const params = new URLSearchParams()
-    let newCategory = currentCategory
-    let newSource = currentSource
-    
-    if (cat.type === 'source') {
-      // 开源/非开源筛选
-      params.set('source', cat.slug)
-      newSource = cat.slug
-      // 保留原有的category参数
-      if (currentCategory && currentCategory !== 'all') {
-        params.set('category', currentCategory)
-      }
-    } else if (cat.slug === '') {
-      // 全部 - 清除所有筛选和 localStorage，不保存到 localStorage
-      newCategory = 'all'
-      newSource = 'all'
-      // 清除 localStorage 中的分类筛选
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(STORAGE_KEY)
-      }
-      // 直接返回 /tools，不执行后面的 saveFilter
-      return '/tools'
-    } else {
-      // 普通分类
-      params.set('category', cat.slug)
-      newCategory = cat.slug
-      // 保留原有的source参数
-      if (currentSource && currentSource !== 'all') {
-        params.set('source', currentSource)
-      }
-    }
-    
-    // 保存到 localStorage
-    saveFilter(newCategory, newSource)
-    
-    const queryString = params.toString()
-    return queryString ? `/tools?${queryString}` : '/tools'
+  const handleClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    target: ReturnType<typeof resolveTarget>
+  ) => {
+    if (!isPlainClick(e)) return
+    e.preventDefault()
+    try {
+      if (target.clear) localStorage.removeItem(STORAGE_KEY)
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify({ category: target.category, source: target.source }))
+    } catch {}
+    navigateQuery(target.next, { pathname: '/tools' })
   }
 
   return (
@@ -163,13 +145,14 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
           {categoryList.map((cat) => {
             const Icon = iconMap[cat.icon || 'Sparkles'] || defaultIcon
             const active = isActive(cat)
-            // 开源/非开源使用不同的样式
             const isSourceFilter = cat.type === 'source'
+            const target = resolveTarget(cat, currentCategory, currentSource)
 
             return (
-              <Link
+              <a
                 key={cat.id}
-                href={buildHref(cat)}
+                href={target.href}
+                onClick={(e) => handleClick(e, target)}
                 className={`
                   flex items-center gap-2 px-4 py-2 text-sm font-mono uppercase tracking-wider whitespace-nowrap
                   clip-chamfer-sm transition-all duration-200 border
@@ -185,7 +168,7 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
               >
                 <Icon className="w-4 h-4" />
                 {cat.name}
-              </Link>
+              </a>
             )
           })}
         </div>
