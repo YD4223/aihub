@@ -584,6 +584,9 @@ async function saveTools(rawTools: any[]) {
 async function main() {
   console.log('🚀 === 开始抓取 AI 工具 ===')
   console.log(`📅 时间: ${new Date().toLocaleString()}\n`)
+  if (!process.env.GITHUB_TOKEN) {
+    console.log('⚠️ 未配置 GITHUB_TOKEN，GitHub 搜索阶段将返回 0 条（在 .env 中添加只读 public_repo 的 token 后重试）\n')
+  }
 
   // =========================================================
   // 阶段 1: 查询现有数据库，准备去重

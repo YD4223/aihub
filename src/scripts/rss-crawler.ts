@@ -7,12 +7,11 @@
  * - 过期资讯由 clean-old-news.ts 负责清理（30 天滚动）
  */
 import './load-env'
-import { PrismaClient } from '@prisma/client'
+import { prisma } from '@/lib/prisma'
 import Parser from 'rss-parser'
 import slugify from 'slugify'
 import { translateToChinese } from '@/lib/translate'
 
-const prisma = new PrismaClient()
 const rssParser = new Parser({
   timeout: 30000,
   headers: {

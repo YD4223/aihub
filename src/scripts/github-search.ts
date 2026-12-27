@@ -255,4 +255,9 @@ export { searchGitHubTools, searchPopularGitHubTools, type GitHubTool }
 // Standalone run: node github-search.ts [--hot]
 const isHot = process.argv.includes('--hot')
 const fn = isHot ? searchPopularGitHubTools : searchGitHubTools
+if (!process.env.GITHUB_TOKEN) {
+  console.error('⚠️ 缺少 GITHUB_TOKEN，跳过 GitHub 搜索')
+  console.log(`__GITHUB_RESULTS__=${JSON.stringify([])}=__END__`)
+  process.exit(0)
+}
 fn().then(t => console.log(`__GITHUB_RESULTS__=${JSON.stringify(t)}=__END__`)).catch(console.error)

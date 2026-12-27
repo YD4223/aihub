@@ -1,8 +1,6 @@
 import './load-env'
 // 清理30天前的旧资讯
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { prisma } from '@/lib/prisma'
 
 async function main() {
   const rawDays = parseInt(process.argv[2] || '30', 10)
