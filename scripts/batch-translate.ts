@@ -3,6 +3,7 @@
  * 使用腾讯云翻译 API（免费额度内，不花钱）
  * 用法: npx tsx scripts/batch-translate.ts
  */
+import '../src/scripts/load-env'
 import { prisma } from '@/lib/prisma'
 import { withDbRetry } from '@/lib/db-retry'
 import { execSync } from 'child_process'

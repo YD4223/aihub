@@ -2,6 +2,7 @@
  * 为已有GitHub链接但stars=0的工具补上真实star数
  * 用法: npx tsx scripts/backfill-stars.ts
  */
+import '../src/scripts/load-env'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { prisma } from '@/lib/prisma'

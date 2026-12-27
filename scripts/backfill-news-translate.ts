@@ -8,6 +8,7 @@
  * 依赖 @/lib/translate 的多级 fallback（腾讯 → Ollama → MyMemory）。
  * 某条翻译失败不会中断，继续下一条；连续失败 5 次自动停止（避免无谓等待）。
  */
+import '../src/scripts/load-env'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { prisma } from '@/lib/prisma'
