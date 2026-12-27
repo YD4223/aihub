@@ -1,3 +1,4 @@
+import './load-env'
 // 清理30天前的旧资讯
 import { PrismaClient } from '@prisma/client'
 

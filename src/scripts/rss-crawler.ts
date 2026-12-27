@@ -6,6 +6,7 @@
  * - 英文源：标题与摘要并行翻译（原来是串行两次请求）
  * - 过期资讯由 clean-old-news.ts 负责清理（30 天滚动）
  */
+import './load-env'
 import { PrismaClient } from '@prisma/client'
 import Parser from 'rss-parser'
 import slugify from 'slugify'

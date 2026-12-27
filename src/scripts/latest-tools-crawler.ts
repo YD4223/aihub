@@ -4,8 +4,7 @@
  * （RSS 资讯由 src/scripts/rss-crawler.ts 负责，本文件原带的一段 RSS 工具抓取从未被调用，已移除）
  */
 
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
+import './load-env'
 import { execSync } from 'child_process'
 import { prisma } from '@/lib/prisma'
 import { autoCategorize } from '@/lib/categorize'
@@ -24,25 +23,6 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 5): Promise<T> {
     }
   }
   throw new Error('重试次数用尽')
-}
-
-// 加载 .env 文件（tsx 不会自动加载）
-try {
-  const envPath = resolve(process.cwd(), '.env')
-  const envContent = readFileSync(envPath, 'utf-8')
-  for (const line of envContent.split('\n')) {
-    const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('#')) continue
-    const eqIndex = trimmed.indexOf('=')
-    if (eqIndex > 0) {
-      const key = trimmed.slice(0, eqIndex).trim()
-      const val = trimmed.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, '')
-      if (!process.env[key]) process.env[key] = val
-    }
-  }
-  console.log('✅ 已加载 .env 环境变量')
-} catch {
-  console.log('⚠️ 未找到 .env 文件，使用系统环境变量')
 }
 
 function generateSlug(name: string): string {
