@@ -126,7 +126,7 @@ function stringToColor(str: string | undefined | null): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981',
+    '#3B82F6', '#8B5CF6', '#EC4899', 'rgb(var(--accent-yellow-rgb))', '#10B981',
     '#EF4444', '#6366F1', '#14B8A6', '#F97316', '#84CC16'
   ]
   return colors[Math.abs(hash) % colors.length]
@@ -1084,8 +1084,8 @@ export default function UserCenterPage() {
 
     return (
       <div className="cyber-pwd">
-        <label className="block text-sm font-mono text-[#888] mb-2 flex items-center gap-2">
-          <Lock className="w-3.5 h-3.5 text-[#00ff88]/60" />
+        <label className="block text-sm font-mono text-cyber-muted-foreground mb-2 flex items-center gap-2">
+          <Lock className="w-3.5 h-3.5 text-neon-green/60" />
           {label}
         </label>
         <div className="relative">
@@ -1094,14 +1094,14 @@ export default function UserCenterPage() {
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
-            className="w-full px-4 py-3 pr-12 bg-[#0a0f14] border border-[#2a2a3a] text-white font-mono placeholder:text-[#555] focus:border-[#00ff88] focus:shadow-[0_0_16px_rgba(0,255,136,0.15)] focus:outline-none transition-all rounded-lg"
+            className="w-full px-4 py-3 pr-12 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-green focus:shadow-[0_0_16px_rgba(var(--accent-primary-rgb),0.15)] focus:outline-none transition-all rounded-lg"
             required={required}
             minLength={minLength}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#555] hover:text-[#00ff88] transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-cyber-muted-foreground hover:text-neon-green transition-colors"
             tabIndex={-1}
           >
             {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -1285,7 +1285,7 @@ export default function UserCenterPage() {
           {Icon && (
             <div className={`w-9 h-9 rounded-md flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
               checked 
-                ? 'bg-neon-green/15 text-neon-green shadow-[0_0_8px_rgba(0,255,136,0.15)]' 
+                ? 'bg-neon-green/15 text-neon-green shadow-[0_0_8px_rgba(var(--accent-primary-rgb),0.15)]' 
                 : 'bg-cyber-muted/30 text-cyber-muted-foreground'
             }`}>
               <Icon className="w-4.5 h-4.5" />
@@ -1303,15 +1303,15 @@ export default function UserCenterPage() {
           disabled={disabled}
           className={`relative flex-shrink-0 ml-3 w-11 h-6 rounded-full transition-all duration-300 ${
             checked 
-              ? 'bg-neon-green shadow-[0_0_12px_rgba(0,255,136,0.3)]' 
-              : 'bg-[#2a2a3a]'
+              ? 'bg-neon-green shadow-[0_0_12px_rgba(var(--accent-primary-rgb),0.3)]' 
+              : 'bg-cyber-border'
           } ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
         >
           <span
             className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-all duration-300 ${
               checked 
                 ? 'translate-x-5 bg-white shadow-[0_0_6px_rgba(255,255,255,0.5)]' 
-                : 'translate-x-0 bg-[#555]'
+                : 'translate-x-0 bg-cyber-muted-foreground'
             }`}
           />
         </button>
@@ -1367,7 +1367,7 @@ export default function UserCenterPage() {
           {message.text && (
             <div className={`p-4 ${
               message.type === 'success' 
-                ? 'bg-[rgba(0,255,136,0.08)] text-neon-green border border-[rgba(0,255,136,0.25)]' 
+                ? 'bg-[rgba(var(--accent-primary-rgb),0.08)] text-neon-green border border-[rgba(var(--accent-primary-rgb),0.25)]' 
                 : 'bg-neon-red/10 text-neon-red border border-neon-red/30'
             }`}
             style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}>
@@ -1398,7 +1398,7 @@ export default function UserCenterPage() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full py-3.5 bg-gradient-to-r from-[#00ff88] to-[#00d4ff] text-[#0a0a0f] font-orbitron font-bold hover:shadow-[0_0_24px_rgba(0,255,136,0.35)] transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm tracking-wider"
+              className="w-full py-3.5 bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background font-orbitron font-bold hover:shadow-[0_0_24px_rgba(var(--accent-primary-rgb),0.35)] transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm tracking-wider"
               style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
             >
               {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> 处理中...</> : '确认修改 →'}
@@ -1410,7 +1410,7 @@ export default function UserCenterPage() {
             .cyber-pwd input:-webkit-autofill,
             .cyber-pwd input:-webkit-autofill:hover,
             .cyber-pwd input:-webkit-autofill:focus {
-              -webkit-box-shadow: 0 0 0 1000px #12121a inset !important;
+              -webkit-box-shadow: 0 0 0 1000px var(--cyber-card) inset !important;
               -webkit-text-fill-color: #fff !important;
               transition: background-color 5000s ease-in-out 0s;
             }
@@ -1477,15 +1477,15 @@ export default function UserCenterPage() {
                     }}
                     className={`relative flex-shrink-0 w-11 h-6 rounded-full transition-all duration-300 ${
                       Object.values(notificationSettings).every(v => v) 
-                        ? 'bg-neon-green shadow-[0_0_12px_rgba(0,255,136,0.3)]' 
-                        : 'bg-[#2a2a3a]'
+                        ? 'bg-neon-green shadow-[0_0_12px_rgba(var(--accent-primary-rgb),0.3)]' 
+                        : 'bg-cyber-border'
                     }`}
                   >
                     <span
                       className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-all duration-300 ${
                         Object.values(notificationSettings).every(v => v) 
                           ? 'translate-x-5 bg-white shadow-[0_0_6px_rgba(255,255,255,0.5)]' 
-                          : 'translate-x-0 bg-[#555]'
+                          : 'translate-x-0 bg-cyber-muted-foreground'
                       }`}
                     />
                   </button>
@@ -1546,7 +1546,7 @@ export default function UserCenterPage() {
               <button
                 onClick={saveNotificationSettings}
                 disabled={saving}
-                className="w-full mt-6 py-3.5 bg-gradient-to-r from-[#00ff88] to-[#00d4ff] text-[#0a0a0f] font-orbitron font-bold hover:shadow-[0_0_24px_rgba(0,255,136,0.35)] transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm tracking-wider"
+                className="w-full mt-6 py-3.5 bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background font-orbitron font-bold hover:shadow-[0_0_24px_rgba(var(--accent-primary-rgb),0.35)] transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm tracking-wider"
                 style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
               >
                 {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> 保存中...</> : '保存设置 →'}
@@ -1607,15 +1607,15 @@ export default function UserCenterPage() {
                     onClick={() => setPrivacySettings({ ...privacySettings, profilePublic: !privacySettings.profilePublic })}
                     className={`relative flex-shrink-0 w-11 h-6 rounded-full transition-all duration-300 ${
                       privacySettings.profilePublic 
-                        ? 'bg-neon-green shadow-[0_0_12px_rgba(0,255,136,0.3)]' 
-                        : 'bg-[#2a2a3a]'
+                        ? 'bg-neon-green shadow-[0_0_12px_rgba(var(--accent-primary-rgb),0.3)]' 
+                        : 'bg-cyber-border'
                     }`}
                   >
                     <span
                       className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-all duration-300 ${
                         privacySettings.profilePublic 
                           ? 'translate-x-5 bg-white shadow-[0_0_6px_rgba(255,255,255,0.5)]' 
-                          : 'translate-x-0 bg-[#555]'
+                          : 'translate-x-0 bg-cyber-muted-foreground'
                       }`}
                     />
                   </button>
@@ -1738,7 +1738,7 @@ export default function UserCenterPage() {
               <button
                 onClick={savePrivacySettings}
                 disabled={saving}
-                className="w-full mt-6 py-3.5 bg-gradient-to-r from-[#00ff88] to-[#00d4ff] text-[#0a0a0f] font-orbitron font-bold hover:shadow-[0_0_24px_rgba(0,255,136,0.35)] transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm tracking-wider"
+                className="w-full mt-6 py-3.5 bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background font-orbitron font-bold hover:shadow-[0_0_24px_rgba(var(--accent-primary-rgb),0.35)] transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm tracking-wider"
                 style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
               >
                 {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> 保存中...</> : '保存设置 →'}
@@ -1852,10 +1852,10 @@ export default function UserCenterPage() {
         input:-webkit-autofill:hover,
         input:-webkit-autofill:focus,
         input:-webkit-autofill:active {
-          -webkit-box-shadow: 0 0 0 1000px #12121a inset !important;
-          box-shadow: 0 0 0 1000px #12121a inset !important;
-          -webkit-text-fill-color: #e0e0e0 !important;
-          caret-color: #e0e0e0 !important;
+          -webkit-box-shadow: 0 0 0 1000px var(--cyber-card) inset !important;
+          box-shadow: 0 0 0 1000px var(--cyber-card) inset !important;
+          -webkit-text-fill-color: var(--cyber-foreground) !important;
+          caret-color: var(--cyber-foreground) !important;
         }
       `}</style>
       <Navbar />
@@ -1950,7 +1950,7 @@ export default function UserCenterPage() {
                   className={`w-full flex items-center justify-center gap-2 py-3 border transition-all duration-300 font-mono ${
                     signedIn
                       ? 'border-neon-green/30 text-neon-green/60 cursor-default bg-neon-green/5'
-                      : 'border-neon-green text-neon-green hover:bg-neon-green/10 hover:shadow-[0_0_20px_rgba(0,255,136,0.3)] active:scale-95'
+                      : 'border-neon-green text-neon-green hover:bg-neon-green/10 hover:shadow-[0_0_20px_rgba(var(--accent-primary-rgb),0.3)] active:scale-95'
                   }`}
                   style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
                 >
@@ -1974,7 +1974,7 @@ export default function UserCenterPage() {
 
                 {/* 签到成功弹窗 */}
                 {showSignInPopup && signInResult && (
-                  <div className="absolute left-0 right-0 mt-2 p-3 bg-cyber-card border border-neon-green/50 rounded-lg shadow-[0_0_30px_rgba(0,255,136,0.3)] z-50 animate-bounce-in">
+                  <div className="absolute left-0 right-0 mt-2 p-3 bg-cyber-card border border-neon-green/50 rounded-lg shadow-[0_0_30px_rgba(var(--accent-primary-rgb),0.3)] z-50 animate-bounce-in">
                     <div className="text-center">
                       <p className="text-sm font-mono font-bold text-neon-green">🎉 签到成功</p>
                       <p className="text-xs font-mono text-cyber-muted-foreground mt-1">
@@ -2268,10 +2268,10 @@ export default function UserCenterPage() {
                         <div className="space-y-1">
                           {notifList.map((n: any) => {
                             const typeConfig: Record<string, { icon: any; color: string; bg: string }> = {
-                              like:    { icon: Heart,        color: '#ff3366',   bg: 'rgba(255,51,102,0.1)' },
-                              comment: { icon: MessageCircle, color: '#00d4ff',   bg: 'rgba(0,212,255,0.1)'  },
-                              follow:  { icon: UserPlus,      color: '#00ff88',   bg: 'rgba(0,255,136,0.1)'  },
-                              system:  { icon: Info,          color: '#f59e0b',   bg: 'rgba(245,158,11,0.1)' },
+                              like:    { icon: Heart,        color: 'rgb(var(--accent-red-rgb))',   bg: 'rgba(var(--accent-red-rgb),0.1)' },
+                              comment: { icon: MessageCircle, color: 'rgb(var(--accent-cyan-rgb))',   bg: 'rgba(var(--accent-cyan-rgb),0.1)'  },
+                              follow:  { icon: UserPlus,      color: 'rgb(var(--accent-primary-rgb))',   bg: 'rgba(var(--accent-primary-rgb),0.1)'  },
+                              system:  { icon: Info,          color: 'rgb(var(--accent-yellow-rgb))',   bg: 'rgba(245,158,11,0.1)' },
                             }
                             const cfg = typeConfig[n.type] || typeConfig.system
                             const Icon = cfg.icon
@@ -2289,12 +2289,12 @@ export default function UserCenterPage() {
                                 className={`group relative flex items-start gap-3 p-3 border transition-all duration-200 ${
                                   n.isRead
                                     ? 'bg-cyber-card/50 border-cyber-border/50'
-                                    : 'bg-cyber-card border-neon-green/30 shadow-[inset_0_0_15px_rgba(0,255,136,0.05)]'
+                                    : 'bg-cyber-card border-neon-green/30 shadow-[inset_0_0_15px_rgba(var(--accent-primary-rgb),0.05)]'
                                 }`}
                                 style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
                               >
                                 {!n.isRead && (
-                                  <span className="absolute top-3 left-3 w-2 h-2 bg-neon-green rounded-full animate-pulse" style={{ boxShadow: '0 0 6px #00ff88' }} />
+                                  <span className="absolute top-3 left-3 w-2 h-2 bg-neon-green rounded-full animate-pulse" style={{ boxShadow: '0 0 6px rgb(var(--accent-primary-rgb))' }} />
                                 )}
                                 <div
                                   className={`flex-shrink-0 w-9 h-9 flex items-center justify-center ${n.isRead ? 'opacity-50' : ''}`}
@@ -2404,7 +2404,7 @@ export default function UserCenterPage() {
       {/* 注销账户确认弹窗 */}
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="bg-[#0a0a0f] border border-neon-red/40 w-full max-w-md mx-4 relative"
+          <div className="bg-cyber-background border border-neon-red/40 w-full max-w-md mx-4 relative"
             style={{ clipPath: 'polygon(0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px))' }}>
             
             {/* Corner accents */}
@@ -2455,7 +2455,7 @@ export default function UserCenterPage() {
                         value={deletePassword}
                         onChange={(e) => { setDeletePassword(e.target.value); setDeleteError('') }}
                         placeholder="输入当前密码确认注销"
-                        className="w-full px-4 py-3 bg-[#12121a] border border-cyber-border text-cyber-foreground font-mono text-sm outline-none focus:border-neon-red/60 transition-colors pr-10"
+                        className="w-full px-4 py-3 bg-cyber-card border border-cyber-border text-cyber-foreground font-mono text-sm outline-none focus:border-neon-red/60 transition-colors pr-10"
                         style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
                       />
                       <button

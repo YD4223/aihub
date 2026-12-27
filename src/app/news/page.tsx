@@ -74,7 +74,7 @@ export default function NewsPage() {
         {/* Background Effects */}
         <div className="absolute inset-0 bg-gradient-to-br from-neon-cyan/10 via-transparent to-neon-magenta/10" />
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(var(--accent-cyan-rgb),0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-cyan-rgb),0.03) 1px, transparent 1px)',
           backgroundSize: '40px 40px'
         }} />
         
@@ -133,7 +133,7 @@ export default function NewsPage() {
                         }}
                       >
                         <div className="absolute inset-0 opacity-20" style={{
-                          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.1) 2px, rgba(0,212,255,0.1) 4px)'
+                          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-cyan-rgb),0.1) 2px, rgba(var(--accent-cyan-rgb),0.1) 4px)'
                         }} />
                         <span className="text-6xl relative z-10">📰</span>
                       </div>
@@ -181,7 +181,7 @@ export default function NewsPage() {
                         clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                       }}
                     >
-                      <div className="bg-cyber-card border border-cyber-border p-5 hover:border-neon-cyan/50 hover:shadow-[0_0_20px_rgba(0,212,255,0.15)] transition-all duration-300">
+                      <div className="bg-cyber-card border border-cyber-border p-5 hover:border-neon-cyan/50 hover:shadow-[0_0_20px_rgba(var(--accent-cyan-rgb),0.15)] transition-all duration-300">
                         <div className="flex items-start gap-4">
                           <div 
                             className="w-20 h-20 flex items-center justify-center flex-shrink-0 relative overflow-hidden"
@@ -351,7 +351,7 @@ export default function NewsPage() {
                     tagCounts.map((tag) => (
                       <span
                         key={tag.name}
-                        className="px-3 py-1.5 bg-cyber-muted text-cyber-muted-foreground border border-cyber-border text-sm hover:border-neon-magenta hover:text-neon-magenta hover:shadow-[0_0_10px_rgba(255,0,255,0.2)] cursor-pointer transition-all duration-200 font-mono"
+                        className="px-3 py-1.5 bg-cyber-muted text-cyber-muted-foreground border border-cyber-border text-sm hover:border-neon-magenta hover:text-neon-magenta hover:shadow-[0_0_10px_rgba(var(--accent-magenta-rgb),0.2)] cursor-pointer transition-all duration-200 font-mono"
                         style={{
                           clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))'
                         }}
@@ -429,7 +429,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#00d4ff', '#00ff88', '#ff00ff', '#ff6b6b', '#ffd93d',
+    'rgb(var(--accent-cyan-rgb))', 'rgb(var(--accent-primary-rgb))', 'rgb(var(--accent-magenta-rgb))', '#ff6b6b', '#ffd93d',
     '#6bcf7f', '#4ecdc4', '#ff6b9d', '#c7ceea', '#95e1d3'
   ]
   return colors[Math.abs(hash) % colors.length]

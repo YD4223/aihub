@@ -836,21 +836,21 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                   onClick={copyLink}
                   className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] text-cyber-foreground transition-colors hover:bg-cyber-muted font-mono"
                 >
-                  {copied ? <Check className="w-4 h-4 text-[#00ff88]" /> : <Link2 className="w-4 h-4 text-[#6b7280]" />}
+                  {copied ? <Check className="w-4 h-4 text-neon-green" /> : <Link2 className="w-4 h-4 text-cyber-muted-foreground" />}
                   {copied ? '已复制链接' : '复制链接'}
                 </button>
                 <button
                   onClick={systemShare}
                   className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] text-cyber-foreground transition-colors hover:bg-cyber-muted font-mono"
                 >
-                  <Share2 className="w-4 h-4 text-[#6b7280]" />
+                  <Share2 className="w-4 h-4 text-cyber-muted-foreground" />
                   分享到...
                 </button>
                 <button
                   onClick={handleFavorite}
                   className="flex w-full items-center gap-2.5 px-3.5 py-2 text-[13px] text-cyber-foreground transition-colors hover:bg-cyber-muted font-mono"
                 >
-                  <Bookmark className={`w-4 h-4 ${isFavorited ? 'fill-current text-[#f59e0b]' : 'text-[#6b7280]'}`} />
+                  <Bookmark className={`w-4 h-4 ${isFavorited ? 'fill-current text-neon-yellow' : 'text-cyber-muted-foreground'}`} />
                   {isFavorited ? '已收藏' : '收藏'}
                 </button>
                 <div className="my-1 border-t border-cyber-border"></div>
@@ -1046,7 +1046,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
               {tool.slug ? (
                 <Link href={`/tools/${tool.slug}`} className="flex-shrink-0">
                   <div
-                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl font-orbitron text-lg font-bold text-[#0a0a0f] transition-transform duration-300 group-hover/tool:scale-105"
+                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl font-orbitron text-lg font-bold text-cyber-background transition-transform duration-300 group-hover/tool:scale-105"
                     style={{
                       background: `linear-gradient(135deg, ${stringToColor(tool.name)} 0%, ${adjustColor(stringToColor(tool.name), -40)} 100%)`,
                       boxShadow: `0 0 0 2px ${stringToColor(tool.name)}33, 0 0 18px ${stringToColor(tool.name)}26`,
@@ -1063,7 +1063,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                   className="flex-shrink-0"
                 >
                   <div
-                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl font-orbitron text-lg font-bold text-[#0a0a0f] transition-transform duration-300 hover:scale-105"
+                    className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl font-orbitron text-lg font-bold text-cyber-background transition-transform duration-300 hover:scale-105"
                     style={{
                       background: `linear-gradient(135deg, ${stringToColor(tool.name)} 0%, ${adjustColor(stringToColor(tool.name), -40)} 100%)`,
                       boxShadow: `0 0 0 2px ${stringToColor(tool.name)}33, 0 0 18px ${stringToColor(tool.name)}26`,
@@ -1208,19 +1208,19 @@ export default function UserShareCard({ share }: UserShareCardProps) {
             onClick={(e) => e.stopPropagation()}
           >
             {/* 弹窗头部 */}
-            <div className="px-6 py-4 border-b border-[#2a2a3a] flex items-center justify-between bg-[#12121a]/50 backdrop-blur-sm flex-shrink-0">
+            <div className="px-6 py-4 border-b border-cyber-border flex items-center justify-between bg-cyber-card/50 backdrop-blur-sm flex-shrink-0">
               <div className="flex items-center gap-3">
-                <MessageCircle className="w-5 h-5 text-[#00ff88]" />
-                <span className="text-lg font-bold text-[#e0e0e0] font-orbitron">
+                <MessageCircle className="w-5 h-5 text-neon-green" />
+                <span className="text-lg font-bold text-cyber-foreground font-orbitron">
                   {comments.length > 0 ? `${comments.length} 条评论` : '评论'}
                 </span>
               </div>
               <button 
                 onClick={() => setIsCommentModalOpen(false)}
-                className="p-2 hover:bg-[#1c1c2e] transition-colors"
+                className="p-2 hover:bg-cyber-muted transition-colors"
                 style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
               >
-                <X className="w-5 h-5 text-[#6b7280]" />
+                <X className="w-5 h-5 text-cyber-muted-foreground" />
               </button>
             </div>
             
@@ -1228,8 +1228,8 @@ export default function UserShareCard({ share }: UserShareCardProps) {
             <div className="flex-1 overflow-y-auto scrollbar-thin px-6 py-4 max-h-[50vh]">
             {isLoadingComments ? (
               <div className="flex items-center justify-center py-12">
-                <div className="flex flex-col items-center gap-3 text-[#6b7280]">
-                  <div className="w-10 h-10 border-2 border-[#2a2a3a] border-t-[#00ff88] animate-spin"
+                <div className="flex flex-col items-center gap-3 text-cyber-muted-foreground">
+                  <div className="w-10 h-10 border-2 border-cyber-border border-t-neon-green animate-spin"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                   />
                   <span className="text-sm font-mono">加载评论中...</span>
@@ -1237,13 +1237,13 @@ export default function UserShareCard({ share }: UserShareCardProps) {
               </div>
             ) : comments.length === 0 ? (
               <div className="text-center py-12">
-                <div className="w-20 h-20 bg-[#1c1c2e] flex items-center justify-center mx-auto mb-4"
+                <div className="w-20 h-20 bg-cyber-muted flex items-center justify-center mx-auto mb-4"
                   style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
                 >
-                  <MessageCircle className="w-10 h-10 text-[#2a2a3a]" />
+                  <MessageCircle className="w-10 h-10 text-cyber-border" />
                 </div>
-                <p className="text-[#6b7280] font-medium font-mono">还没有评论</p>
-                <p className="text-[#2a2a3a] text-sm mt-1 font-mono">来说两句吧，分享你的想法</p>
+                <p className="text-cyber-muted-foreground font-medium font-mono">还没有评论</p>
+                <p className="text-cyber-border text-sm mt-1 font-mono">来说两句吧，分享你的想法</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -1276,7 +1276,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                         />
                       ) : (
                         <div 
-                          className="w-10 h-10 flex items-center justify-center text-sm font-medium text-[#0a0a0f] flex-shrink-0 shadow-sm cursor-pointer hover:scale-105 transition-transform font-orbitron"
+                          className="w-10 h-10 flex items-center justify-center text-sm font-medium text-cyber-background flex-shrink-0 shadow-sm cursor-pointer hover:scale-105 transition-transform font-orbitron"
                           style={{ 
                             background: `linear-gradient(135deg, ${stringToColor(item.user.name)} 0%, ${adjustColor(stringToColor(item.user.name), -30)} 100%)`,
                             clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))'
@@ -1297,11 +1297,11 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                               {item.user.name}
                             </span>
                           ) : (
-                            <span className="text-sm font-bold text-[#e0e0e0] font-orbitron">{item.user.name}</span>
+                            <span className="text-sm font-bold text-cyber-foreground font-orbitron">{item.user.name}</span>
                           )}
                           {item.user.name === user.username && !isAIUser(item.user.name) && (
                             <span 
-                              className="px-1.5 py-0.5 bg-[#00ff88] text-[#0a0a0f] text-[10px] font-medium"
+                              className="px-1.5 py-0.5 bg-neon-green text-cyber-background text-[10px] font-medium"
                               style={{ clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))' }}
                             >
                               作者
@@ -1322,10 +1322,10 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                         </div>
                         
                         {/* 评论内容 */}
-                        <div className="text-sm text-[#e0e0e0] leading-relaxed break-words font-mono">
+                        <div className="text-sm text-cyber-foreground leading-relaxed break-words font-mono">
                           {item.replyTo ? (
                             <span>
-                              回复 <span className="text-[#00ff88] font-semibold">@{item.replyTo.name}</span>：{item.content}
+                              回复 <span className="text-neon-green font-semibold">@{item.replyTo.name}</span>：{item.content}
                             </span>
                           ) : (
                             item.content
@@ -1340,7 +1340,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                                 key={idx} 
                                 src={img} 
                                 alt="" 
-                                className="w-20 h-20 object-cover border border-[#2a2a3a] hover:opacity-90 cursor-pointer transition-opacity"
+                                className="w-20 h-20 object-cover border border-cyber-border hover:opacity-90 cursor-pointer transition-opacity"
                                 style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                               />
                             ))}
@@ -1349,16 +1349,16 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                         
                         {/* 操作栏 */}
                         <div className="flex items-center gap-4 mt-2">
-                          <span className="text-xs text-[#6b7280] font-mono">{item.time}</span>
+                          <span className="text-xs text-cyber-muted-foreground font-mono">{item.time}</span>
                           <button 
                             onClick={() => handleReply(item)}
-                            className="text-xs font-semibold text-[#6b7280] hover:text-[#00ff88] transition-colors font-mono"
+                            className="text-xs font-semibold text-cyber-muted-foreground hover:text-neon-green transition-colors font-mono"
                           >
                             回复
                           </button>
                           <button 
                             onClick={() => toggleCommentLike(item.id)}
-                            className={`text-xs font-semibold flex items-center gap-1 transition-colors font-mono ${item.isLiked ? 'text-[#ff3366]' : 'text-[#6b7280] hover:text-[#ff3366]'}`}
+                            className={`text-xs font-semibold flex items-center gap-1 transition-colors font-mono ${item.isLiked ? 'text-neon-red' : 'text-cyber-muted-foreground hover:text-neon-red'}`}
                           >
                             <Heart className={`w-3 h-3 ${item.isLiked ? 'fill-current' : ''}`} />
                             {item.likes > 0 && item.likes}
@@ -1374,9 +1374,9 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                           /* 折叠状态 */
                           <button 
                             onClick={() => toggleReplies(item.id)}
-                            className="flex items-center gap-1 text-xs text-[#6b7280] hover:text-[#00ff88] font-medium py-1 group font-mono"
+                            className="flex items-center gap-1 text-xs text-cyber-muted-foreground hover:text-neon-green font-medium py-1 group font-mono"
                           >
-                            <span className="w-8 h-[1px] bg-[#2a2a3a] group-hover:bg-[#00ff88] transition-colors"></span>
+                            <span className="w-8 h-[1px] bg-cyber-border group-hover:bg-neon-green transition-colors"></span>
                             <span>展开 {item.replies.length} 条回复</span>
                             <ChevronDown className="w-3.5 h-3.5" />
                           </button>
@@ -1397,7 +1397,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                                   />
                                 ) : (
                                   <div 
-                                    className="w-6 h-6 flex items-center justify-center text-[10px] font-medium text-[#0a0a0f] flex-shrink-0 mt-0.5 font-orbitron"
+                                    className="w-6 h-6 flex items-center justify-center text-[10px] font-medium text-cyber-background flex-shrink-0 mt-0.5 font-orbitron"
                                     style={{ 
                                       background: `linear-gradient(135deg, ${stringToColor(reply.user.name)} 0%, ${adjustColor(stringToColor(reply.user.name), -30)} 100%)`,
                                       clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))'
@@ -1409,7 +1409,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                                 
                                 {/* 回复内容 */}
                                 <div 
-                                  className="flex-1 min-w-0 bg-[#1c1c2e] px-3 py-2 group-hover:bg-[#242838] transition-colors"
+                                  className="flex-1 min-w-0 bg-cyber-muted px-3 py-2 group-hover:bg-cyber-muted transition-colors"
                                   style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
                                 >
                                   <div className="flex items-center gap-2 flex-wrap">
@@ -1420,25 +1420,25 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                                         {reply.user.name}
                                       </span>
                                     ) : (
-                                      <span className="text-xs font-semibold text-[#e0e0e0] font-orbitron">{reply.user.name}</span>
+                                      <span className="text-xs font-semibold text-cyber-foreground font-orbitron">{reply.user.name}</span>
                                     )}
                                     {reply.user.name === 'admin' && !isAIUser(reply.user.name) && (
                                       <span 
-                                        className="px-1 py-0 bg-[#ff3366] text-[#0a0a0f] text-[9px] font-medium"
+                                        className="px-1 py-0 bg-neon-red text-cyber-background text-[9px] font-medium"
                                         style={{ clipPath: 'polygon(0 0, calc(100% - 1px) 0, 100% 1px, 100% 100%, 1px 100%, 0 calc(100% - 1px))' }}
                                       >
                                         管理员
                                       </span>
                                     )}
                                     <span 
-                                      className="text-[10px] text-[#00ff88] bg-[#00ff88]/10 px-1.5 py-0.5 border border-[#00ff88]/30"
+                                      className="text-[10px] text-neon-green bg-neon-green/10 px-1.5 py-0.5 border border-neon-green/30"
                                       style={{ clipPath: 'polygon(0 0, calc(100% - 1px) 0, 100% 1px, 100% 100%, 1px 100%, 0 calc(100% - 1px))' }}
                                     >
                                       回复 @{item.user.name}
                                     </span>
-                                    <span className="text-xs text-[#6b7280] font-mono">{reply.time}</span>
+                                    <span className="text-xs text-cyber-muted-foreground font-mono">{reply.time}</span>
                                   </div>
-                                  <p className="text-sm text-[#e0e0e0] mt-0.5 font-mono">{reply.content}</p>
+                                  <p className="text-sm text-cyber-foreground mt-0.5 font-mono">{reply.content}</p>
                                 </div>
                               </div>
                             ))}
@@ -1446,9 +1446,9 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                             {/* 收起按钮 */}
                             <button 
                               onClick={() => toggleReplies(item.id)}
-                              className="flex items-center gap-1 text-xs text-[#6b7280] hover:text-[#00ff88] font-medium py-1 group font-mono"
+                              className="flex items-center gap-1 text-xs text-cyber-muted-foreground hover:text-neon-green font-medium py-1 group font-mono"
                             >
-                              <span className="w-8 h-[1px] bg-[#2a2a3a] group-hover:bg-[#00ff88] transition-colors"></span>
+                              <span className="w-8 h-[1px] bg-cyber-border group-hover:bg-neon-green transition-colors"></span>
                               <span>收起回复</span>
                               <ChevronUp className="w-3.5 h-3.5" />
                             </button>
@@ -1464,7 +1464,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                   <button
                     onClick={loadMore}
                     disabled={isLoadingMore}
-                    className="w-full py-3 text-sm text-[#6b7280] hover:text-[#e0e0e0] hover:bg-[#1c1c2e] transition-all flex items-center justify-center gap-2 border border-dashed border-[#2a2a3a] hover:border-[#00ff88]/50 font-mono"
+                    className="w-full py-3 text-sm text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted transition-all flex items-center justify-center gap-2 border border-dashed border-cyber-border hover:border-neon-green/50 font-mono"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
                   >
                     {isLoadingMore ? (
@@ -1484,7 +1484,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                 {visibleCount >= comments.length && comments.length > 5 && (
                   <div className="text-center py-4">
                     <div 
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#1c1c2e] text-[#6b7280]"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-cyber-muted text-cyber-muted-foreground"
                       style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -1497,12 +1497,12 @@ export default function UserShareCard({ share }: UserShareCardProps) {
           </div>
             
             {/* 底部输入框 */}
-            <div className="border-t border-[#2a2a3a] bg-[#12121a] p-5 flex-shrink-0">
+            <div className="border-t border-cyber-border bg-cyber-card p-5 flex-shrink-0">
               {/* 回复提示 */}
               {replyTo && (
                 <div className="flex items-center justify-between mb-3 px-1">
                   <div 
-                    className="flex items-center gap-2 text-xs px-3 py-1.5 text-[#00ff88] bg-[#00ff88]/10 border border-[#00ff88]/30"
+                    className="flex items-center gap-2 text-xs px-3 py-1.5 text-neon-green bg-neon-green/10 border border-neon-green/30"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                   >
                     <CornerDownRight className="w-3.5 h-3.5" />
@@ -1510,10 +1510,10 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                   </div>
                   <button 
                     onClick={cancelReply} 
-                    className="p-1.5 hover:bg-[#1c1c2e] transition-colors"
+                    className="p-1.5 hover:bg-cyber-muted transition-colors"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                   >
-                    <X className="w-4 h-4 text-[#6b7280]" />
+                    <X className="w-4 h-4 text-cyber-muted-foreground" />
                   </button>
                 </div>
               )}
@@ -1529,7 +1529,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
               {/* 输入框区域 */}
               <div className="flex items-end gap-3">
                 <div 
-                  className="flex-1 bg-[#0a0a0f] px-4 py-3 flex items-end gap-3 border border-[#2a2a3a] focus-within:border-[#00ff88] focus-within:shadow-[0_0_10px_#00ff8840] transition-all"
+                  className="flex-1 bg-cyber-background px-4 py-3 flex items-end gap-3 border border-cyber-border focus-within:border-neon-green focus-within:shadow-[0_0_10px_rgba(var(--accent-primary-rgb),0.251)] transition-all"
                   style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
                 >
                   <textarea
@@ -1537,7 +1537,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder={replyTo ? `回复 ${replyTo.name}...` : `分享你的想法...`}
-                    className="flex-1 bg-transparent text-sm text-[#e0e0e0] placeholder:text-[#6b7280] focus:outline-none min-h-[20px] max-h-[80px] resize-none font-mono"
+                    className="flex-1 bg-transparent text-sm text-cyber-foreground placeholder:text-cyber-muted-foreground focus:outline-none min-h-[20px] max-h-[80px] resize-none font-mono"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault()
@@ -1549,14 +1549,14 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => setShowEmoji(!showEmoji)}
-                      className={`p-2 transition-all ${showEmoji ? 'text-[#00ff88] bg-[#00ff88]/10' : 'text-[#6b7280] hover:text-[#e0e0e0] hover:bg-[#1c1c2e]'}`}
+                      className={`p-2 transition-all ${showEmoji ? 'text-neon-green bg-neon-green/10' : 'text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted'}`}
                       style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                     >
                       <Smile className="w-5 h-5" />
                     </button>
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="p-2 text-[#6b7280] hover:text-[#e0e0e0] hover:bg-[#1c1c2e] transition-all"
+                      className="p-2 text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted transition-all"
                       style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                     >
                       <ImageIcon className="w-5 h-5" />
@@ -1574,7 +1574,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                 <button
                   onClick={submitComment}
                   disabled={!comment.trim() && uploadedImages.length === 0}
-                  className="px-5 py-3 bg-[#00ff88] text-[#0a0a0f] font-semibold text-sm hover:bg-[#00ff88]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 font-orbitron"
+                  className="px-5 py-3 bg-neon-green text-cyber-background font-semibold text-sm hover:bg-neon-green/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 font-orbitron"
                   style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
                 >
                   <Send className="w-4 h-4" />
@@ -1584,7 +1584,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
               
               {/* 表情选择器 */}
               {showEmoji && (
-                <div className="mt-3 p-3 bg-[#1c1c2e] border border-[#2a2a3a] animate-in fade-in slide-in-from-bottom-2 duration-200"
+                <div className="mt-3 p-3 bg-cyber-muted border border-cyber-border animate-in fade-in slide-in-from-bottom-2 duration-200"
                   style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
                 >
                   <div className="flex flex-wrap gap-2">
@@ -1592,7 +1592,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                       <button
                         key={emoji}
                         onClick={() => addEmoji(emoji)}
-                        className="w-9 h-9 flex items-center justify-center text-lg hover:bg-[#2a2a3a] transition-colors"
+                        className="w-9 h-9 flex items-center justify-center text-lg hover:bg-cyber-border transition-colors"
                         style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                       >
                         {emoji}
@@ -1610,12 +1610,12 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                       <img 
                         src={img} 
                         alt="" 
-                        className="w-16 h-16 object-cover border border-[#2a2a3a]"
+                        className="w-16 h-16 object-cover border border-cyber-border"
                         style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                       />
                       <button
                         onClick={() => removeImage(idx)}
-                        className="absolute -top-2 -right-2 w-5 h-5 bg-[#ff3366] text-[#0a0a0f] flex items-center justify-center text-xs"
+                        className="absolute -top-2 -right-2 w-5 h-5 bg-neon-red text-cyber-background flex items-center justify-center text-xs"
                         style={{ clipPath: 'polygon(0 0, calc(100% - 1px) 0, 100% 1px, 100% 100%, 1px 100%, 0 calc(100% - 1px))' }}
                       >
                         ×
@@ -1647,7 +1647,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
           onClick={() => setPreviewImage(null)}
         >
           <button 
-            className="absolute top-4 right-4 p-2 text-[#e0e0e0]/80 hover:text-[#e0e0e0] bg-[#1c1c2e]/50 hover:bg-[#1c1c2e] transition-colors"
+            className="absolute top-4 right-4 p-2 text-cyber-foreground/80 hover:text-cyber-foreground bg-cyber-muted/50 hover:bg-cyber-muted transition-colors"
             style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
             onClick={() => setPreviewImage(null)}
           >
@@ -1673,7 +1673,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#00ff88', '#00d4ff', '#ff00ff', '#ff3366', '#f59e0b',
+    'rgb(var(--accent-primary-rgb))', 'rgb(var(--accent-cyan-rgb))', 'rgb(var(--accent-magenta-rgb))', 'rgb(var(--accent-red-rgb))', 'rgb(var(--accent-yellow-rgb))',
     '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'
   ]
   return colors[Math.abs(hash) % colors.length]

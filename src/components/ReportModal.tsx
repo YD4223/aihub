@@ -103,22 +103,22 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
       style={{ zIndex: 99999 }}
     >
       <div 
-        className="bg-[#12121a] border border-[#2a2a3a] w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 relative"
+        className="bg-cyber-card border border-cyber-border w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 relative"
         style={{ 
           clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))',
           zIndex: 99999
         }}
       >
         {/* 头部 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2a2a3a] bg-gradient-to-r from-[#ff3366]/10 to-transparent">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-cyber-border bg-gradient-to-r from-neon-red/10 to-transparent">
           <div className="flex items-center gap-2">
-            <Flag className="w-5 h-5 text-[#ff3366]" />
-            <h3 className="text-lg font-semibold text-[#e0e0e0]">举报{typeLabels[type] || '内容'}</h3>
+            <Flag className="w-5 h-5 text-neon-red" />
+            <h3 className="text-lg font-semibold text-cyber-foreground">举报{typeLabels[type] || '内容'}</h3>
           </div>
           <button
             onClick={handleClose}
             disabled={isSubmitting}
-            className="p-2 text-[#4b5563] hover:text-[#e0e0e0] hover:bg-[#2a2a3a] rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-border rounded-lg transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>
@@ -127,25 +127,25 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
         {/* 内容 */}
         <div className="p-6">
           {targetTitle && (
-            <p className="text-sm text-[#4b5563] mb-4 line-clamp-2 font-mono">
-              <span className="text-[#00d4ff]">{'>'}</span> 举报对象：{targetTitle}
+            <p className="text-sm text-cyber-muted-foreground mb-4 line-clamp-2 font-mono">
+              <span className="text-neon-cyan">{'>'}</span> 举报对象：{targetTitle}
             </p>
           )}
 
           {result?.success ? (
             <div className="flex flex-col items-center justify-center py-8">
-              <div className="w-16 h-16 bg-[#00ff88]/10 border border-[#00ff88]/30 rounded-full flex items-center justify-center mb-4">
-                <Check className="w-8 h-8 text-[#00ff88]" />
+              <div className="w-16 h-16 bg-neon-green/10 border border-neon-green/30 rounded-full flex items-center justify-center mb-4">
+                <Check className="w-8 h-8 text-neon-green" />
               </div>
-              <p className="text-lg font-medium text-[#00ff88] mb-2">{result.message}</p>
-              <p className="text-sm text-[#4b5563]">感谢您的反馈，我们会尽快处理</p>
+              <p className="text-lg font-medium text-neon-green mb-2">{result.message}</p>
+              <p className="text-sm text-cyber-muted-foreground">感谢您的反馈，我们会尽快处理</p>
             </div>
           ) : (
             <>
               {/* 举报原因 */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-[#e0e0e0] mb-3 font-mono">
-                  请选择举报原因 <span className="text-[#ff3366]">*</span>
+                <label className="block text-sm font-medium text-cyber-foreground mb-3 font-mono">
+                  请选择举报原因 <span className="text-neon-red">*</span>
                 </label>
                 <div className="space-y-2">
                   {REPORT_REASONS.map((reason) => (
@@ -153,8 +153,8 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
                       key={reason.id}
                       className={`flex items-start gap-3 p-3 border cursor-pointer transition-all ${
                         selectedReason === reason.id
-                          ? 'border-[#ff3366] bg-[#ff3366]/10'
-                          : 'border-[#2a2a3a] hover:border-[#4b5563] hover:bg-[#1a1a24]'
+                          ? 'border-neon-red bg-neon-red/10'
+                          : 'border-cyber-border hover:border-cyber-muted-foreground hover:bg-cyber-muted'
                       }`}
                       style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
                     >
@@ -164,11 +164,11 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
                         value={reason.id}
                         checked={selectedReason === reason.id}
                         onChange={(e) => setSelectedReason(e.target.value)}
-                        className="mt-0.5 w-4 h-4 text-[#ff3366] border-[#2a2a3a] bg-[#0a0a0f] focus:ring-[#ff3366] focus:ring-offset-0"
+                        className="mt-0.5 w-4 h-4 text-neon-red border-cyber-border bg-cyber-background focus:ring-neon-red focus:ring-offset-0"
                       />
                       <div className="flex-1">
-                        <div className="font-medium text-[#e0e0e0]">{reason.label}</div>
-                        <div className="text-xs text-[#4b5563]">{reason.desc}</div>
+                        <div className="font-medium text-cyber-foreground">{reason.label}</div>
+                        <div className="text-xs text-cyber-muted-foreground">{reason.desc}</div>
                       </div>
                     </label>
                   ))}
@@ -177,7 +177,7 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
 
               {/* 详细描述 */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-[#e0e0e0] mb-2 font-mono">
+                <label className="block text-sm font-medium text-cyber-foreground mb-2 font-mono">
                   详细描述（选填）
                 </label>
                 <textarea
@@ -186,17 +186,17 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
                   placeholder="请补充说明举报原因，有助于我们更快处理..."
                   rows={3}
                   maxLength={500}
-                  className="w-full px-4 py-3 bg-[#0a0a0f] border border-[#2a2a3a] text-[#e0e0e0] resize-none focus:outline-none focus:border-[#ff3366] focus:shadow-[0_0_10px_#ff336640] transition-all text-sm"
+                  className="w-full px-4 py-3 bg-cyber-background border border-cyber-border text-cyber-foreground resize-none focus:outline-none focus:border-neon-red focus:shadow-[0_0_10px_rgba(var(--accent-red-rgb),0.251)] transition-all text-sm"
                   style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
                 />
-                <div className="text-right text-xs text-[#4b5563] mt-1 font-mono">
+                <div className="text-right text-xs text-cyber-muted-foreground mt-1 font-mono">
                   {description.length}/500
                 </div>
               </div>
 
               {/* 错误提示 */}
               {result && !result.success && (
-                <div className="flex items-center gap-2 p-3 bg-[#ff3366]/10 border border-[#ff3366]/30 text-[#ff3366] text-sm mb-4 font-mono">
+                <div className="flex items-center gap-2 p-3 bg-neon-red/10 border border-neon-red/30 text-neon-red text-sm mb-4 font-mono">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   {result.message}
                 </div>
@@ -206,7 +206,7 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
               <button
                 onClick={handleSubmit}
                 disabled={isSubmitting || !selectedReason}
-                className="w-full py-3 bg-[#ff3366] text-white font-medium hover:bg-[#ff3366]/80 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 font-mono"
+                className="w-full py-3 bg-neon-red text-white font-medium hover:bg-neon-red/80 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 font-mono"
                 style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
               >
                 {isSubmitting ? (
@@ -222,7 +222,7 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
                 )}
               </button>
 
-              <p className="text-center text-xs text-[#4b5563] mt-4 font-mono">
+              <p className="text-center text-xs text-cyber-muted-foreground mt-4 font-mono">
                 我们会认真处理每一条举报，恶意举报将被追究责任
               </p>
             </>

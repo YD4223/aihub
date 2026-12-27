@@ -87,7 +87,7 @@ export default function SignInCard() {
           className={`w-full flex items-center justify-center gap-2 py-2.5 text-sm font-mono font-bold transition-all duration-200 ${
             signedIn
               ? 'bg-neon-green/10 text-neon-green/60 border border-neon-green/30 cursor-default'
-              : 'bg-neon-green text-cyber-background hover:bg-neon-green/90 active:scale-[0.98] shadow-[0_0_15px_rgba(0,255,136,0.3)]'
+              : 'bg-neon-green text-cyber-background hover:bg-neon-green/90 active:scale-[0.98] shadow-[0_0_15px_rgba(var(--accent-primary-rgb),0.3)]'
           }`}
           style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
         >

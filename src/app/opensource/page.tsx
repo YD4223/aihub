@@ -61,13 +61,13 @@ export default async function OpenSourcePage() {
         {/* Animated gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-neon-green/15 via-transparent to-neon-cyan/10" />
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(0,255,136,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,136,0.02) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(var(--accent-primary-rgb),0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-primary-rgb),0.02) 1px, transparent 1px)',
           backgroundSize: '50px 50px'
         }} />
 
         {/* Code rain effect overlay */}
         <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.1) 2px, rgba(0,255,136,0.1) 4px)'
+          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-primary-rgb),0.1) 2px, rgba(var(--accent-primary-rgb),0.1) 4px)'
         }} />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

@@ -55,7 +55,7 @@ function stringToColor(str: string): string {
   for (let i = 0; i < str.length; i++) {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
-  const colors = ['#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#6366F1', '#14B8A6', '#F97316', '#84CC16', '#EF4444']
+  const colors = ['#3B82F6', '#8B5CF6', '#EC4899', 'rgb(var(--accent-yellow-rgb))', '#10B981', '#6366F1', '#14B8A6', '#F97316', '#84CC16', '#EF4444']
   return colors[Math.abs(hash) % colors.length]
 }
 
@@ -336,8 +336,8 @@ export default function UserProfilePage() {
             <div className="absolute inset-0 opacity-20"
               style={{
                 backgroundImage: `
-                  linear-gradient(rgba(0,255,136,.15) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(0,255,136,.15) 1px, transparent 1px)
+                  linear-gradient(rgba(var(--accent-primary-rgb),.15) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(var(--accent-primary-rgb),.15) 1px, transparent 1px)
                 `,
                 backgroundSize: '24px 24px'
               }}
@@ -345,7 +345,7 @@ export default function UserProfilePage() {
             {/* 扫描线效果 */}
             <div className="absolute inset-0 opacity-10"
               style={{
-                backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,.05) 2px, rgba(0,212,255,.05) 4px)'
+                backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-cyan-rgb),.05) 2px, rgba(var(--accent-cyan-rgb),.05) 4px)'
               }}
             />
             {/* 左上角装饰线 */}
@@ -379,7 +379,7 @@ export default function UserProfilePage() {
                     {profile.username}
                   </h1>
                   {(profile.role === 'ADMIN') && (
-                    <span className="px-2 py-0.5 bg-neon-red text-[#0a0a0f] text-xs font-bold font-mono"
+                    <span className="px-2 py-0.5 bg-neon-red text-cyber-background text-xs font-bold font-mono"
                       style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}>
                       管理员
                     </span>
@@ -409,7 +409,7 @@ export default function UserProfilePage() {
                         className={`inline-flex items-center justify-center gap-1.5 px-6 py-2 font-bold font-mono text-sm transition-all duration-200 ${
                           isFollowing 
                             ? 'bg-cyber-muted/40 text-cyber-foreground/70 border border-cyber-border hover:bg-neon-red/20 hover:text-neon-red hover:border-neon-red/40' 
-                            : 'bg-neon-green text-[#0a0a0f] hover:bg-neon-green/85'
+                            : 'bg-neon-green text-cyber-background hover:bg-neon-green/85'
                         }`}
                         style={{ clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' }}>
                         {followLoading ? (

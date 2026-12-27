@@ -10,7 +10,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#00ff88', '#00d4ff', '#ff00ff', '#ff3366', '#f59e0b',
+    'rgb(var(--accent-primary-rgb))', 'rgb(var(--accent-cyan-rgb))', 'rgb(var(--accent-magenta-rgb))', 'rgb(var(--accent-red-rgb))', 'rgb(var(--accent-yellow-rgb))',
     '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'
   ]
   return colors[Math.abs(hash) % colors.length]
@@ -109,7 +109,7 @@ export default function Avatar({
     />
   ) : (
     <div
-      className={`${s.wrapper} flex items-center justify-center flex-shrink-0 text-[#0a0a0f] font-bold font-orbitron ${className}`}
+      className={`${s.wrapper} flex items-center justify-center flex-shrink-0 text-cyber-background font-bold font-orbitron ${className}`}
       style={{
         background: `linear-gradient(135deg, ${color} 0%, ${adjustColor(color, -30)} 100%)`,
         clipPath: `polygon(0 0, calc(100% - ${cornerPx}px) 0, 100% ${cornerPx}px, 100% 100%, ${cornerPx}px 100%, 0 calc(100% - ${cornerPx}px))`,
@@ -125,13 +125,13 @@ export default function Avatar({
       {avatarContent}
       {showOnline && (
         <div
-          className={`absolute -bottom-0.5 -right-0.5 ${s.online} bg-[#00ff88] ${s.onlineBorder} border-[#12121a] z-10`}
+          className={`absolute -bottom-0.5 -right-0.5 ${s.online} bg-neon-green ${s.onlineBorder} border-cyber-card z-10`}
           style={{ clipPath: `polygon(0 0, calc(100% - 1px) 0, 100% 1px, 100% 100%, 1px 100%, 0 calc(100% - 1px))` }}
         />
       )}
       {badgeCount !== undefined && badgeCount > 0 && size !== 'xs' && (
         <div
-          className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 flex items-center justify-center gap-0.5 px-1.5 bg-neon-green text-[#0a0a0f] text-[10px] font-bold font-mono z-20 shadow-[0_0_6px_rgba(0,255,136,0.5)]"
+          className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 flex items-center justify-center gap-0.5 px-1.5 bg-neon-green text-cyber-background text-[10px] font-bold font-mono z-20 shadow-[0_0_6px_rgba(var(--accent-primary-rgb),0.5)]"
           style={{ clipPath: 'polygon(0 2px, 2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px))' }}
         >
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">

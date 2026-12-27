@@ -50,7 +50,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981',
+    '#3B82F6', '#8B5CF6', '#EC4899', 'rgb(var(--accent-yellow-rgb))', '#10B981',
     '#EF4444', '#6366F1', '#14B8A6', '#F97316', '#84CC16'
   ]
   return colors[Math.abs(hash) % colors.length]
@@ -149,7 +149,7 @@ export default async function ToolPage(props: ToolPageProps) {
                 <div 
                   className="w-24 h-24 flex items-center justify-center flex-shrink-0"
                   style={{ 
-                    background: 'linear-gradient(135deg, rgba(0,255,255,0.1), rgba(255,0,255,0.1))',
+                    background: 'linear-gradient(135deg, rgba(0,255,255,0.1), rgba(var(--accent-magenta-rgb),0.1))',
                     border: '2px solid rgba(0,255,255,0.3)',
                     clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))'
                   }}
@@ -348,7 +348,7 @@ export default async function ToolPage(props: ToolPageProps) {
                     <div 
                       className="w-12 h-12 flex items-center justify-center flex-shrink-0"
                       style={{ 
-                        background: 'linear-gradient(135deg, rgba(0,255,255,0.1), rgba(255,0,255,0.1))',
+                        background: 'linear-gradient(135deg, rgba(0,255,255,0.1), rgba(var(--accent-magenta-rgb),0.1))',
                         border: '1px solid rgba(0,255,255,0.2)',
                         clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))'
                       }}

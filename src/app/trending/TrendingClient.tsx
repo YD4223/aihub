@@ -56,9 +56,9 @@ export default function TrendingClient({ data }: { data: TrendingTabsData }) {
               const colorClass = t.color === 'neon-magenta' ? 'text-neon-magenta border-neon-magenta' :
                                 t.color === 'neon-cyan' ? 'text-neon-cyan border-neon-cyan' :
                                 'text-neon-green border-neon-green'
-              const glowClass = t.color === 'neon-magenta' ? 'shadow-[0_0_15px_rgba(255,0,255,0.3)]' :
-                               t.color === 'neon-cyan' ? 'shadow-[0_0_15px_rgba(0,212,255,0.3)]' :
-                               'shadow-[0_0_15px_rgba(0,255,136,0.3)]'
+              const glowClass = t.color === 'neon-magenta' ? 'shadow-[0_0_15px_rgba(var(--accent-magenta-rgb),0.3)]' :
+                               t.color === 'neon-cyan' ? 'shadow-[0_0_15px_rgba(var(--accent-cyan-rgb),0.3)]' :
+                               'shadow-[0_0_15px_rgba(var(--accent-primary-rgb),0.3)]'
 
               return (
                 <a

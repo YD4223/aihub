@@ -206,13 +206,13 @@ export default function SubmitToolPage() {
         {/* Animated gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-neon-magenta/15 via-transparent to-neon-cyan/10" />
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(255,0,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,255,0.02) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px)',
           backgroundSize: '50px 50px'
         }} />
         
         {/* Scanline effect overlay */}
         <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,0,255,0.1) 2px, rgba(255,0,255,0.1) 4px)'
+          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-magenta-rgb),0.1) 2px, rgba(var(--accent-magenta-rgb),0.1) 4px)'
         }} />
 
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
@@ -253,7 +253,7 @@ export default function SubmitToolPage() {
                   clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))'
                 }}
               >
-                <step.icon className={`w-6 h-6 text-${step.color}`} style={{ color: step.color === 'neon-cyan' ? '#00d4ff' : step.color === 'neon-magenta' ? '#ff00ff' : '#00ff88' }} />
+                <step.icon className={`w-6 h-6 text-${step.color}`} style={{ color: step.color === 'neon-cyan' ? 'rgb(var(--accent-cyan-rgb))' : step.color === 'neon-magenta' ? 'rgb(var(--accent-magenta-rgb))' : 'rgb(var(--accent-primary-rgb))' }} />
               </div>
               <div className="font-orbitron font-semibold text-cyber-foreground mb-1">{step.title}</div>
               <div className="text-sm text-cyber-muted-foreground font-mono">{step.desc}</div>
@@ -566,7 +566,7 @@ export default function SubmitToolPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-neon-magenta text-cyber-background py-4 font-orbitron font-bold text-lg hover:shadow-[0_0_20px_rgba(255,0,255,0.5)] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full bg-neon-magenta text-cyber-background py-4 font-orbitron font-bold text-lg hover:shadow-[0_0_20px_rgba(var(--accent-magenta-rgb),0.5)] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               style={{
                 clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))'
               }}

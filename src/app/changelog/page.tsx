@@ -162,7 +162,7 @@ export const metadata = {
 
 export default function ChangelogPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-cyber-foreground">
+    <div className="min-h-screen bg-cyber-background text-cyber-foreground">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}

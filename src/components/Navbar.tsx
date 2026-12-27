@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Search, Menu, X, Zap, Plus, User, Bell, BrainCircuit, Sun, Moon, ChevronDown, Globe, Lock, Check } from 'lucide-react'
+import { Search, Menu, X, Zap, Plus, User, Bell, BrainCircuit, Moon, Snowflake, ChevronDown, Globe, Lock, Check } from 'lucide-react'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { WEB_SEARCH_MIN_LEVEL, getLevelConfig, getLevelByExp } from '@/lib/level'
@@ -20,100 +20,37 @@ interface UserData {
   exp?: number
 }
 
-// 赛博朋克风格主题切换按钮 - 小巧精致版
+// 冬季主题切换按钮（白昼·雪霁 / 黑夜·雪夜）
 function ThemeToggle() {
   const [isDark, setIsDark] = useState(true)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme) {
-      setIsDark(savedTheme === 'dark')
-    }
+    setIsDark(localStorage.getItem('theme') !== 'light')
   }, [])
 
   const toggleTheme = () => {
     const newTheme = !isDark
     setIsDark(newTheme)
     localStorage.setItem('theme', newTheme ? 'dark' : 'light')
-    if (newTheme) {
-      document.documentElement.classList.remove('light-mode')
-    } else {
-      document.documentElement.classList.add('light-mode')
-    }
+    document.documentElement.classList.toggle('light-mode', !newTheme)
   }
 
   if (!mounted) {
-    return (
-      <div className="w-7 h-7 bg-cyber-card border border-cyber-border/50" 
-        style={{ clipPath: 'polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px)' }} 
-      />
-    )
+    return <div className="w-8 h-8 rounded-lg bg-cyber-card border border-cyber-border" />
   }
 
   return (
     <button
       onClick={toggleTheme}
-      className="relative group w-7 h-7 flex items-center justify-center overflow-hidden transition-all duration-300 hover:scale-105"
-      style={{
-        clipPath: 'polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px)'
-      }}
-      aria-label={isDark ? '切换到白昼模式' : '切换到黑夜模式'}
+      aria-label={isDark ? '切换到白昼模式（雪霁）' : '切换到黑夜模式（雪夜）'}
+      title={isDark ? '白昼 · 雪霁' : '黑夜 · 雪夜'}
+      className="group relative w-8 h-8 flex items-center justify-center rounded-lg border border-cyber-border bg-cyber-card/70 text-cyber-foreground/80 transition-all duration-300 hover:border-neon-cyan/60 hover:text-neon-cyan hover:bg-neon-cyan/10"
     >
-      {/* 背景层 */}
-      <span className={`absolute inset-0 transition-all duration-300 ${
-        isDark 
-          ? 'bg-cyber-card group-hover:bg-cyber-muted' 
-          : 'bg-neon-cyan/10 group-hover:bg-neon-cyan/20'
-      }`} />
-      
-      {/* 边框 */}
-      <span className={`absolute inset-0 transition-all duration-300 ${
-        isDark 
-          ? 'shadow-[inset_0_0_0_1px_rgba(0,212,255,0.4)] group-hover:shadow-[inset_0_0_0_1px_rgba(0,212,255,0.7),0_0_8px_rgba(0,212,255,0.3)]' 
-          : 'shadow-[inset_0_0_0_1px_rgba(0,212,170,0.5)] group-hover:shadow-[inset_0_0_0_1px_rgba(0,212,170,0.8),0_0_8px_rgba(0,212,170,0.4)]'
-      }`} />
-      
-      {/* 小角落装饰 */}
-      <span className={`absolute top-0 left-0 w-1.5 h-1.5 border-t border-l transition-colors duration-300 ${
-        isDark ? 'border-neon-cyan/60' : 'border-neon-green/60'
-      }`} />
-      <span className={`absolute top-0 right-0 w-1.5 h-1.5 border-t border-r transition-colors duration-300 ${
-        isDark ? 'border-neon-cyan/60' : 'border-neon-green/60'
-      }`} />
-      <span className={`absolute bottom-0 right-0 w-1.5 h-1.5 border-b border-r transition-colors duration-300 ${
-        isDark ? 'border-neon-cyan/60' : 'border-neon-green/60'
-      }`} />
-      <span className={`absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l transition-colors duration-300 ${
-        isDark ? 'border-neon-cyan/60' : 'border-neon-green/60'
-      }`} />
-      
-      {/* 图标切换动画 */}
-      <div className="relative w-3.5 h-3.5">
-        {/* 太阳图标 - 白昼模式 */}
-        <Sun 
-          className={`absolute inset-0 w-3.5 h-3.5 transition-all duration-300 ${
-            isDark 
-              ? 'opacity-0 rotate-90 scale-50 text-neon-green' 
-              : 'opacity-100 rotate-0 scale-100 text-neon-green'
-          }`}
-          style={{
-            filter: isDark ? 'none' : 'drop-shadow(0 0 4px rgba(0,212,170,0.5))'
-          }}
-        />
-        {/* 月亮图标 - 黑夜模式 */}
-        <Moon 
-          className={`absolute inset-0 w-3.5 h-3.5 transition-all duration-300 ${
-            isDark 
-              ? 'opacity-100 rotate-0 scale-100 text-neon-cyan' 
-              : 'opacity-0 -rotate-90 scale-50 text-neon-cyan'
-          }`}
-          style={{
-            filter: isDark ? 'drop-shadow(0 0 4px rgba(0,212,255,0.5))' : 'none'
-          }}
-        />
-      </div>
+      {isDark
+        ? <Moon className="w-4 h-4 text-neon-cyan transition-transform duration-300 group-hover:-rotate-12" />
+        : <Snowflake className="w-4 h-4 text-neon-cyan transition-transform duration-300 group-hover:rotate-45" />}
     </button>
   )
 }
@@ -557,8 +494,8 @@ export default function Navbar() {
                 {/* 边框发光 */}
                 <span className={`absolute inset-0 transition-all duration-300 ${
                   isActive(shareItem.href)
-                    ? 'shadow-[inset_0_0_20px_rgba(255,0,255,0.5),0_0_20px_rgba(255,0,255,0.6)]'
-                    : 'shadow-[inset_0_0_0_1px_rgba(255,0,255,0.8),0_0_10px_rgba(255,0,255,0.4)] group-hover:shadow-[inset_0_0_20px_rgba(255,0,255,0.5),0_0_30px_rgba(255,0,255,0.8)]'
+                    ? 'shadow-[inset_0_0_20px_rgba(var(--accent-magenta-rgb),0.5),0_0_20px_rgba(var(--accent-magenta-rgb),0.6)]'
+                    : 'shadow-[inset_0_0_0_1px_rgba(var(--accent-magenta-rgb),0.8),0_0_10px_rgba(var(--accent-magenta-rgb),0.4)] group-hover:shadow-[inset_0_0_20px_rgba(var(--accent-magenta-rgb),0.5),0_0_30px_rgba(var(--accent-magenta-rgb),0.8)]'
                 }`} />
                 
                 {/* 角落装饰 */}
@@ -665,11 +602,11 @@ export default function Navbar() {
                     <span className="status-dot status-dot-online" />
                   </Link>
                   {/* 下拉菜单 */}
-                  <div style={{position:'absolute', left:'0', top:'100%', marginTop:'4px', background:'#12121a', border:'1px solid #2a2a3a', transition:'all 0.2s', zIndex:'999', width:'100%', whiteSpace:'nowrap'}}
+                  <div style={{position:'absolute', left:'0', top:'100%', marginTop:'4px', background:'var(--cyber-card)', border:'1px solid var(--cyber-border)', transition:'all 0.2s', zIndex:'999', width:'100%', whiteSpace:'nowrap'}}
                     className="opacity-0 invisible group-hover:opacity-100 group-hover:visible"
                   >
-                    <Link href="/user-center" style={{display:'block', padding:'8px 16px', fontSize:'12px', color:'#e0e0e0', fontFamily:'monospace', textDecoration:'none'}} onMouseOver={e => e.currentTarget.style.background='#1c1c2e'} onMouseOut={e => e.currentTarget.style.background='transparent'}>👤 用户中心</Link>
-                    <Link href="/user-center/edit" style={{display:'block', padding:'8px 16px', fontSize:'12px', color:'#e0e0e0', fontFamily:'monospace', textDecoration:'none'}} onMouseOver={e => e.currentTarget.style.background='#1c1c2e'} onMouseOut={e => e.currentTarget.style.background='transparent'}>⚙️ 设置</Link>
+                    <Link href="/user-center" style={{display:'block', padding:'8px 16px', fontSize:'12px', color:'var(--cyber-foreground)', fontFamily:'monospace', textDecoration:'none'}} onMouseOver={e => e.currentTarget.style.background='var(--cyber-muted)'} onMouseOut={e => e.currentTarget.style.background='transparent'}>👤 用户中心</Link>
+                    <Link href="/user-center/edit" style={{display:'block', padding:'8px 16px', fontSize:'12px', color:'var(--cyber-foreground)', fontFamily:'monospace', textDecoration:'none'}} onMouseOver={e => e.currentTarget.style.background='var(--cyber-muted)'} onMouseOut={e => e.currentTarget.style.background='transparent'}>⚙️ 设置</Link>
                     <button 
                       onClick={() => { 
                         localStorage.removeItem('user'); 
@@ -680,8 +617,8 @@ export default function Navbar() {
                           window.location.href = '/'
                         })
                       }}
-                      style={{display:'block', width:'100%', textAlign:'left', padding:'8px 16px', fontSize:'12px', color:'#ff3366', fontFamily:'monospace', border:'none', background:'transparent', cursor:'pointer'}}
-                      onMouseOver={e => e.currentTarget.style.background='#1c1c2e'} onMouseOut={e => e.currentTarget.style.background='transparent'}
+                      style={{display:'block', width:'100%', textAlign:'left', padding:'8px 16px', fontSize:'12px', color:'rgb(var(--accent-red-rgb))', fontFamily:'monospace', border:'none', background:'transparent', cursor:'pointer'}}
+                      onMouseOver={e => e.currentTarget.style.background='var(--cyber-muted)'} onMouseOut={e => e.currentTarget.style.background='transparent'}
                     >🚪 退出登录</button>
                   </div>
                 </div>
@@ -856,8 +793,8 @@ export default function Navbar() {
                 {/* 发光边框 */}
                 <span className={`absolute inset-0 ${
                   isActive(shareItem.href)
-                    ? 'shadow-[inset_0_0_15px_rgba(255,0,255,0.5)]'
-                    : 'shadow-[inset_0_0_0_1px_rgba(255,0,255,0.8)]'
+                    ? 'shadow-[inset_0_0_15px_rgba(var(--accent-magenta-rgb),0.5)]'
+                    : 'shadow-[inset_0_0_0_1px_rgba(var(--accent-magenta-rgb),0.8)]'
                 }`} />
                 
                 {/* 角落装饰 */}
@@ -908,7 +845,7 @@ export default function Navbar() {
       {/* Toast 提示 */}
       {toast && (
         <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[200] animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="bg-red-500/90 text-white px-6 py-3 clip-chamfer-sm shadow-[0_0_20px_rgba(255,51,102,0.3)] font-mono text-sm flex items-center gap-2 border border-red-400/30">
+          <div className="bg-red-500/90 text-white px-6 py-3 clip-chamfer-sm shadow-[0_0_20px_rgba(var(--accent-red-rgb),0.3)] font-mono text-sm flex items-center gap-2 border border-red-400/30">
             <span>⚠</span>
             {toast}
           </div>

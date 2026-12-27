@@ -26,10 +26,10 @@ interface NotificationItem {
 const PAGE_SIZE = 20
 
 const TYPE_CONFIG: Record<string, { icon: typeof Heart; color: string; bg: string }> = {
-  like:    { icon: Heart,        color: '#ff3366',   bg: 'rgba(255,51,102,0.1)' },
-  comment: { icon: MessageCircle, color: '#00d4ff',   bg: 'rgba(0,212,255,0.1)'  },
-  follow:  { icon: UserPlus,      color: '#00ff88',   bg: 'rgba(0,255,136,0.1)'  },
-  system:  { icon: Info,          color: '#f59e0b',   bg: 'rgba(245,158,11,0.1)' },
+  like:    { icon: Heart,        color: 'rgb(var(--accent-red-rgb))',   bg: 'rgba(var(--accent-red-rgb),0.1)' },
+  comment: { icon: MessageCircle, color: 'rgb(var(--accent-cyan-rgb))',   bg: 'rgba(var(--accent-cyan-rgb),0.1)'  },
+  follow:  { icon: UserPlus,      color: 'rgb(var(--accent-primary-rgb))',   bg: 'rgba(var(--accent-primary-rgb),0.1)'  },
+  system:  { icon: Info,          color: 'rgb(var(--accent-yellow-rgb))',   bg: 'rgba(245,158,11,0.1)' },
 }
 
 function timeAgo(dateStr: string): string {
@@ -221,13 +221,13 @@ export default function NotificationsPage() {
                   className={`group relative flex items-start gap-4 p-4 border transition-all duration-200 ${
                     n.isRead
                       ? 'bg-cyber-card/50 border-cyber-border/50'
-                      : 'bg-cyber-card border-neon-green/30 shadow-[inset_0_0_15px_rgba(0,255,136,0.05)]'
+                      : 'bg-cyber-card border-neon-green/30 shadow-[inset_0_0_15px_rgba(var(--accent-primary-rgb),0.05)]'
                   }`}
                   style={{ clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))' }}
                 >
                   {/* 未读指示器 */}
                   {!n.isRead && (
-                    <span className="absolute top-4 left-4 w-2 h-2 bg-neon-green rounded-full animate-pulse" style={{ boxShadow: '0 0 6px #00ff88' }} />
+                    <span className="absolute top-4 left-4 w-2 h-2 bg-neon-green rounded-full animate-pulse" style={{ boxShadow: '0 0 6px rgb(var(--accent-primary-rgb))' }} />
                   )}
 
                   {/* 图标 */}

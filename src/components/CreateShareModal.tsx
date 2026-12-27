@@ -28,7 +28,7 @@ function stringToColor(str: string): string {
   for (let i = 0; i < str.length; i++) {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
-  const colors = ['#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#EF4444', '#6366F1', '#14B8A6']
+  const colors = ['#3B82F6', '#8B5CF6', '#EC4899', 'rgb(var(--accent-yellow-rgb))', '#10B981', '#EF4444', '#6366F1', '#14B8A6']
   return colors[Math.abs(hash) % colors.length]
 }
 
@@ -405,13 +405,13 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
       <div
         className="relative w-full max-w-lg rounded-lg shadow-2xl overflow-hidden"
         style={{
-          backgroundColor: '#12121a',
-          border: '2px solid #00d4ff',
+          backgroundColor: 'var(--cyber-card)',
+          border: '2px solid rgb(var(--accent-cyan-rgb))',
           minHeight: '300px'
         }}
       >
         {/* Header - 简化 */}
-        <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: '#2a2a3a' }}>
+        <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'var(--cyber-border)' }}>
           <h2 className="text-cyber-foreground font-bold text-base">
             {mode === 'tool' ? '分享使用体验' : '发布动态'}
           </h2>
@@ -443,9 +443,9 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
               placeholder={mode === 'life' ? '分享你的美好生活...' : '这个工具怎么样？说说你的体验...'}
               className="w-full h-24 resize-none rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-cyan/50 font-mono"
               style={{
-                backgroundColor: '#0a0a0f',
-                color: '#e0e0e0',
-                border: '1px solid #2a2a3a'
+                backgroundColor: 'var(--cyber-background)',
+                color: 'var(--cyber-foreground)',
+                border: '1px solid var(--cyber-border)'
               }}
             />
             <span className={`absolute bottom-2 right-3 text-xs font-mono ${content.length >= MAX_CONTENT_LENGTH - 20 ? 'text-neon-pink' : 'text-cyber-foreground/30'}`}>

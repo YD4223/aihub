@@ -117,7 +117,7 @@ export default function SocialBubbles() {
 export function SocialLinksRow({ className = '' }: { className?: string }) {
   return (
     <div className={`flex items-center justify-center gap-3 ${className}`}>
-      <span className="text-[11px] font-mono tracking-[0.18em] text-[#666]">关注我</span>
+      <span className="text-[11px] font-mono tracking-[0.18em] text-cyber-muted-foreground">关注我</span>
       {SOCIALS.map((s) => (
         <a
           key={s.id}

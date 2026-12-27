@@ -10,23 +10,24 @@ module.exports = {
       colors: {
         // Cyberpunk Design System Colors - Dark Mode (Default)
         cyber: {
-          background: 'var(--cyber-background)',
-          foreground: 'var(--cyber-foreground)',
-          card: 'var(--cyber-card)',
-          muted: 'var(--cyber-muted)',
-          'muted-foreground': 'var(--cyber-muted-foreground)',
-          border: 'var(--cyber-border)',
-          input: 'var(--cyber-input)',
-          ring: 'var(--cyber-ring)',
-          destructive: 'var(--cyber-destructive)',
+          background: 'rgb(var(--cyber-background-rgb) / <alpha-value>)',
+          foreground: 'rgb(var(--cyber-foreground-rgb) / <alpha-value>)',
+          card: 'rgb(var(--cyber-card-rgb) / <alpha-value>)',
+          muted: 'rgb(var(--cyber-muted-rgb) / <alpha-value>)',
+          'muted-foreground': 'rgb(var(--cyber-muted-foreground-rgb) / <alpha-value>)',
+          border: 'rgb(var(--cyber-border-rgb) / <alpha-value>)',
+          input: 'rgb(var(--cyber-input-rgb) / <alpha-value>)',
+          ring: 'rgb(var(--cyber-ring-rgb) / <alpha-value>)',
+          destructive: 'rgb(var(--cyber-destructive-rgb) / <alpha-value>)',
         },
         // Neon accent colors
+        // 冬季主题强调色：跟随 CSS 变量（白昼/黑夜自动切换）
         neon: {
-          green: '#00ff88',
-          magenta: '#ff00ff',
-          cyan: '#00d4ff',
-          yellow: '#ffff00',
-          red: '#ff3366',
+          green: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
+          magenta: 'rgb(var(--accent-magenta-rgb) / <alpha-value>)',
+          cyan: 'rgb(var(--accent-cyan-rgb) / <alpha-value>)',
+          yellow: 'rgb(var(--accent-yellow-rgb) / <alpha-value>)',
+          red: 'rgb(var(--accent-red-rgb) / <alpha-value>)',
         },
         // Legacy primary (keep for compatibility)
         primary: {
@@ -44,19 +45,19 @@ module.exports = {
         tech: ['Share Tech Mono', 'monospace'],
       },
       boxShadow: {
-        // Neon glow effects
-        'neon': '0 0 5px #00ff88, 0 0 10px #00ff8840',
-        'neon-sm': '0 0 3px #00ff88, 0 0 6px #00ff8830',
-        'neon-lg': '0 0 10px #00ff88, 0 0 20px #00ff8860, 0 0 40px #00ff8830',
-        'neon-secondary': '0 0 5px #ff00ff, 0 0 20px #ff00ff60',
-        'neon-tertiary': '0 0 5px #00d4ff, 0 0 20px #00d4ff60',
-        'neon-red': '0 0 5px #ff3366, 0 0 20px #ff336660',
-        'neon-yellow': '0 0 5px #ffff00, 0 0 10px #ffff0040',
+        // 柔和光晕/卡片阴影（由主题变量控制）
+        'neon': 'var(--shadow-neon)',
+        'neon-sm': 'var(--shadow-neon-sm)',
+        'neon-lg': 'var(--shadow-neon-lg)',
+        'neon-secondary': 'var(--shadow-neon-secondary)',
+        'neon-tertiary': 'var(--shadow-neon-tertiary)',
+        'neon-red': 'var(--shadow-neon-red)',
+        'neon-yellow': 'var(--shadow-neon-yellow)',
       },
       textShadow: {
-        'neon': '0 0 10px rgba(0, 255, 136, 0.5)',
-        'neon-lg': '0 0 20px rgba(0, 255, 136, 0.3)',
-        'glitch': '-2px 0 #ff00ff, 2px 0 #00d4ff',
+        'neon': '0 0 12px rgba(var(--accent-primary-rgb), 0.45)',
+        'neon-lg': '0 0 22px rgba(var(--accent-cyan-rgb), 0.3)',
+        'glitch': '-2px 0 rgb(var(--accent-magenta-rgb)), 2px 0 rgb(var(--accent-cyan-rgb))',
       },
       animation: {
         'blink': 'blink 1s step-end infinite',
@@ -82,12 +83,12 @@ module.exports = {
           '100%': { transform: 'translateY(100vh)' },
         },
         rgbShift: {
-          '0%, 100%': { textShadow: '-2px 0 #ff00ff, 2px 0 #00d4ff' },
-          '50%': { textShadow: '2px 0 #ff00ff, -2px 0 #00d4ff' },
+          '0%, 100%': { textShadow: '-2px 0 rgb(var(--accent-magenta-rgb)), 2px 0 rgb(var(--accent-cyan-rgb))' },
+          '50%': { textShadow: '2px 0 rgb(var(--accent-magenta-rgb)), -2px 0 rgb(var(--accent-cyan-rgb))' },
         },
         pulseNeon: {
-          '0%, 100%': { boxShadow: '0 0 5px #00ff88, 0 0 10px #00ff8840' },
-          '50%': { boxShadow: '0 0 10px #00ff88, 0 0 20px #00ff8860, 0 0 40px #00ff8830' },
+          '0%, 100%': { boxShadow: 'var(--shadow-neon-sm)' },
+          '50%': { boxShadow: 'var(--shadow-neon)' },
         },
         flicker: {
           '0%, 100%': { opacity: '1' },
@@ -120,13 +121,13 @@ module.exports = {
           clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))',
         },
         '.text-shadow-neon': {
-          textShadow: '0 0 10px rgba(0, 255, 136, 0.5)',
+          textShadow: '0 0 12px rgba(var(--accent-primary-rgb), 0.45)',
         },
         '.text-shadow-neon-lg': {
-          textShadow: '0 0 20px rgba(0, 255, 136, 0.3)',
+          textShadow: '0 0 22px rgba(var(--accent-cyan-rgb), 0.32)',
         },
         '.text-shadow-glitch': {
-          textShadow: '-2px 0 #ff00ff, 2px 0 #00d4ff',
+          textShadow: '-2px 0 rgb(var(--accent-magenta-rgb)), 2px 0 rgb(var(--accent-cyan-rgb))',
         },
       })
     },

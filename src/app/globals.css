@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -15,465 +15,320 @@
 
 @layer base {
   :root {
-    /* Cyberpunk Design Tokens - Dark Mode (Default) */
-    --cyber-background: #0a0a0f;
-    --cyber-foreground: #e0e0e0;
-    --cyber-card: #12121a;
-    --cyber-muted: #1c1c2e;
-    --cyber-muted-foreground: #6b7280;
-    --cyber-border: #2a2a3a;
-    --cyber-input: #12121a;
-    --cyber-ring: #00ff88;
-    --cyber-destructive: #ff3366;
-    
-    /* Neon Colors */
-    --neon-green: #00ff88;
-    --neon-magenta: #ff00ff;
-    --neon-cyan: #00d4ff;
-    --neon-red: #ff3366;
-    
-    /* Glow Shadows */
-    --shadow-neon: 0 0 5px #00ff88, 0 0 10px #00ff8840;
-    --shadow-neon-sm: 0 0 3px #00ff88, 0 0 6px #00ff8830;
-    --shadow-neon-lg: 0 0 10px #00ff88, 0 0 20px #00ff8860, 0 0 40px #00ff8830;
-    --shadow-neon-secondary: 0 0 5px #ff00ff, 0 0 20px #ff00ff60;
-    --shadow-neon-tertiary: 0 0 5px #00d4ff, 0 0 20px #00d4ff60;
+    color-scheme: dark;
+    /* ===== 冬季主题 · 黑夜（雪夜 / 默认）===== */
+    --cyber-background-rgb: 10, 20, 34;
+    --cyber-foreground-rgb: 232, 241, 251;
+    --cyber-card-rgb: 16, 29, 48;
+    --cyber-muted-rgb: 24, 42, 66;
+    --cyber-muted-foreground-rgb: 147, 170, 196;
+    --cyber-border-rgb: 34, 54, 79;
+    --cyber-input-rgb: 13, 25, 41;
+    --cyber-ring-rgb: 125, 211, 252;
+    --cyber-destructive-rgb: 248, 113, 113;
+    --cyber-background: rgb(var(--cyber-background-rgb));
+    --cyber-foreground: rgb(var(--cyber-foreground-rgb));
+    --cyber-card: rgb(var(--cyber-card-rgb));
+    --cyber-muted: rgb(var(--cyber-muted-rgb));
+    --cyber-muted-foreground: rgb(var(--cyber-muted-foreground-rgb));
+    --cyber-border: rgb(var(--cyber-border-rgb));
+    --cyber-input: rgb(var(--cyber-input-rgb));
+    --cyber-ring: rgb(var(--cyber-ring-rgb));
+    --cyber-destructive: rgb(var(--cyber-destructive-rgb));
+
+    /* 冬季强调色（RGB 三元组，供 rgb(var(--x) / a) 与 rgb(var(--x)) 使用） */
+    --accent-primary-rgb: 94, 234, 212;   /* 极光青 */
+    --accent-cyan-rgb: 125, 211, 252;     /* 冰蓝 */
+    --accent-magenta-rgb: 251, 113, 133;  /* 年味红 / 珊瑚 */
+    --accent-yellow-rgb: 252, 211, 77;    /* 暖金 */
+    --accent-red-rgb: 248, 113, 113;
+
+    /* 旧变量名（兼容内联样式里的 var(--neon-*) 引用） */
+    --neon-green: rgb(var(--accent-primary-rgb));
+    --neon-magenta: rgb(var(--accent-magenta-rgb));
+    --neon-cyan: rgb(var(--accent-cyan-rgb));
+    --neon-red: rgb(var(--accent-red-rgb));
+
+    /* 柔和光晕与卡片阴影（代替刺眼霓虹） */
+    --shadow-neon: 0 0 0 1px rgba(var(--accent-primary-rgb), 0.28), 0 8px 22px rgba(var(--accent-primary-rgb), 0.16);
+    --shadow-neon-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 0 10px rgba(var(--accent-primary-rgb), 0.14);
+    --shadow-neon-lg: 0 0 0 1px rgba(var(--accent-primary-rgb), 0.3), 0 14px 36px rgba(var(--accent-cyan-rgb), 0.18);
+    --shadow-neon-secondary: 0 0 0 1px rgba(var(--accent-magenta-rgb), 0.3), 0 8px 22px rgba(var(--accent-magenta-rgb), 0.16);
+    --shadow-neon-tertiary: 0 0 0 1px rgba(var(--accent-cyan-rgb), 0.3), 0 8px 22px rgba(var(--accent-cyan-rgb), 0.16);
+    --shadow-neon-red: 0 0 0 1px rgba(var(--accent-red-rgb), 0.3), 0 8px 22px rgba(var(--accent-red-rgb), 0.16);
+    --shadow-neon-yellow: 0 0 0 1px rgba(var(--accent-yellow-rgb), 0.32), 0 8px 22px rgba(var(--accent-yellow-rgb), 0.16);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 30px rgba(0, 0, 0, 0.22);
+    --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.3), 0 14px 38px rgba(var(--accent-cyan-rgb), 0.14);
+
+    /* 背景纹样与雪点 */
+    --pattern-line: rgba(var(--accent-cyan-rgb), 0.055);
+    --pattern-dot: rgba(255, 255, 255, 0.14);
+    --snow-color: rgba(255, 255, 255, 0.62);
   }
-  
+
+  /* ===== 冬季主题 · 白昼（雪霁）===== */
+  html.light-mode {
+    color-scheme: light;
+    --cyber-background-rgb: 242, 247, 252;
+    --cyber-foreground-rgb: 23, 40, 60;
+    --cyber-card-rgb: 255, 255, 255;
+    --cyber-muted-rgb: 230, 239, 248;
+    --cyber-muted-foreground-rgb: 86, 110, 134;
+    --cyber-border-rgb: 203, 220, 240;
+    --cyber-input-rgb: 255, 255, 255;
+    --cyber-ring-rgb: 11, 111, 164;
+    --cyber-destructive-rgb: 192, 57, 43;
+    --cyber-background: rgb(var(--cyber-background-rgb));
+    --cyber-foreground: rgb(var(--cyber-foreground-rgb));
+    --cyber-card: rgb(var(--cyber-card-rgb));
+    --cyber-muted: rgb(var(--cyber-muted-rgb));
+    --cyber-muted-foreground: rgb(var(--cyber-muted-foreground-rgb));
+    --cyber-border: rgb(var(--cyber-border-rgb));
+    --cyber-input: rgb(var(--cyber-input-rgb));
+    --cyber-ring: rgb(var(--cyber-ring-rgb));
+    --cyber-destructive: rgb(var(--cyber-destructive-rgb));
+
+    --accent-primary-rgb: 11, 111, 164;   /* 冰湖蓝 */
+    --accent-cyan-rgb: 14, 116, 144;      /* 深湖青 */
+    --accent-magenta-rgb: 190, 18, 60;    /* 胭脂红 */
+    --accent-yellow-rgb: 180, 83, 9;      /* 琥珀金 */
+    --accent-red-rgb: 185, 28, 28;
+
+    --shadow-neon: 0 0 0 1px rgba(var(--accent-primary-rgb), 0.22), 0 8px 20px rgba(var(--accent-primary-rgb), 0.16);
+    --shadow-neon-sm: 0 1px 2px rgba(15, 44, 75, 0.08), 0 2px 8px rgba(var(--accent-primary-rgb), 0.12);
+    --shadow-neon-lg: 0 0 0 1px rgba(var(--accent-primary-rgb), 0.24), 0 14px 34px rgba(var(--accent-primary-rgb), 0.14);
+    --shadow-neon-secondary: 0 0 0 1px rgba(var(--accent-magenta-rgb), 0.24), 0 8px 20px rgba(var(--accent-magenta-rgb), 0.14);
+    --shadow-neon-tertiary: 0 0 0 1px rgba(var(--accent-cyan-rgb), 0.24), 0 8px 20px rgba(var(--accent-cyan-rgb), 0.14);
+    --shadow-neon-red: 0 0 0 1px rgba(var(--accent-red-rgb), 0.24), 0 8px 20px rgba(var(--accent-red-rgb), 0.14);
+    --shadow-neon-yellow: 0 0 0 1px rgba(var(--accent-yellow-rgb), 0.28), 0 8px 20px rgba(var(--accent-yellow-rgb), 0.12);
+    --shadow-card: 0 1px 2px rgba(15, 44, 75, 0.05), 0 8px 24px rgba(15, 44, 75, 0.07);
+    --shadow-card-hover: 0 2px 6px rgba(15, 44, 75, 0.08), 0 14px 34px rgba(var(--accent-cyan-rgb), 0.12);
+
+    --pattern-line: rgba(var(--accent-cyan-rgb), 0.07);
+    --pattern-dot: rgba(var(--accent-cyan-rgb), 0.16);
+    --snow-color: rgba(var(--accent-cyan-rgb), 0.34);
+  }
+
   * {
     @apply border-cyber-border;
   }
-  
-  /* Prevent white flash on page load */
+
+  /* 防止加载时白闪：背景始终跟随主题变量 */
   html {
-    background-color: #0a0a0f;
-  }
-  
-  body {
-    @apply antialiased text-cyber-foreground font-mono;
-    background-color: #0a0a0f;
-    transition: background-color 0.3s ease, color 0.3s ease;
-  }
-  
-  /* Light Mode Variables - Darker & Softer */
-  html.light-mode {
-    --cyber-background: #1a1d29;
-    --cyber-foreground: #e4e6eb;
-    --cyber-card: #242838;
-    --cyber-muted: #2d3142;
-    --cyber-muted-foreground: #8b92a8;
-    --cyber-border: #3d4252;
-    --cyber-input: #242838;
-    --cyber-ring: #00d4aa;
-    --cyber-destructive: #ff5a6a;
-    
-    /* Neon Colors for Dark-Soft Mode */
-    --neon-green: #00d4aa;
-    --neon-magenta: #ff6b9d;
-    --neon-cyan: #4facfe;
-    --neon-red: #ff5a6a;
-    
-    /* Glow Shadows for Dark-Soft */
-    --shadow-neon: 0 0 5px #00d4aa, 0 0 10px #00d4aa40;
-    --shadow-neon-sm: 0 0 3px #00d4aa, 0 0 6px #00d4aa30;
-    --shadow-neon-lg: 0 0 10px #00d4aa, 0 0 20px #00d4aa60, 0 0 40px #00d4aa30;
-    --shadow-neon-secondary: 0 0 5px #ff6b9d, 0 0 20px #ff6b9d60;
-    --shadow-neon-tertiary: 0 0 5px #4facfe, 0 0 20px #4facfe60;
-  }
-  
-  /* Smooth theme transition */
-  html.light-mode body {
     background-color: var(--cyber-background);
   }
-  
-  /* Show/hide elements based on theme */
-  .dark-only {
-    display: block;
+
+  body {
+    @apply antialiased text-cyber-foreground font-mono;
+    background-color: var(--cyber-background);
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
-  
-  .light-only {
-    display: none;
-  }
-  
-  html.light-mode .dark-only {
-    display: none;
-  }
-  
-  html.light-mode .light-only {
-    display: block;
-  }
-  
-  /* Scrollbar Styling */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  
-  ::-webkit-scrollbar-track {
-    background: var(--cyber-background);
-  }
-  
-  ::-webkit-scrollbar-thumb {
-    background: var(--cyber-border);
-    border-radius: 4px;
-  }
-  
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--neon-green);
-    box-shadow: var(--shadow-neon);
-  }
-  
-  /* Light mode scrollbar adjustments */
-  html.light-mode ::-webkit-scrollbar-thumb {
-    background: #adb5bd;
-  }
-  
-  html.light-mode ::-webkit-scrollbar-thumb:hover {
-    background: var(--neon-green);
-  }
+
+  /* 按主题显示/隐藏 */
+  .dark-only { display: block; }
+  .light-only { display: none; }
+  html.light-mode .dark-only { display: none; }
+  html.light-mode .light-only { display: block; }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--cyber-background); }
+  ::-webkit-scrollbar-thumb { background: var(--cyber-border); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--accent-primary-rgb)); }
+  html.light-mode ::-webkit-scrollbar-thumb { background: #b8cde2; }
+  html.light-mode ::-webkit-scrollbar-thumb:hover { background: rgb(var(--accent-primary-rgb)); }
 }
 
 @layer components {
-  /* Cyberpunk Button Variants */
+  /* ===== 按钮（冬季版：圆角、低饱和、去刺眼霓虹）===== */
   .btn-cyber {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           border-2 border-neon-green text-neon-green bg-transparent
-           transition-all duration-200
-           hover:bg-neon-green hover:text-cyber-background hover:shadow-neon;
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           border border-neon-green/60 text-neon-green bg-neon-green/5 rounded-xl
+           transition-all duration-200 hover:bg-neon-green hover:text-cyber-background hover:-translate-y-0.5;
   }
 
-  /* 霓虹发光按钮 - 圆角矩形版 */
   .btn-cyber-glow {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           border border-neon-green text-neon-green bg-neon-green/10
-           transition-all duration-200 rounded-md
-           hover:bg-neon-green hover:text-cyber-background
-           shadow-[0_0_6px_rgba(0,255,136,0.4)] 
-           hover:shadow-[0_0_12px_rgba(0,255,136,0.6)];
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           rounded-xl text-cyber-background border border-transparent
+           transition-all duration-200 shadow-neon-sm hover:-translate-y-0.5 hover:shadow-neon;
+    background-image: linear-gradient(100deg, rgb(var(--accent-primary-rgb)), rgb(var(--accent-cyan-rgb)));
   }
 
-  /* 霓虹发光按钮 - 洋红版 */
   .btn-cyber-glow-magenta {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           border border-neon-magenta text-neon-magenta bg-neon-magenta/10
-           transition-all duration-200 rounded-md
-           hover:bg-neon-magenta hover:text-cyber-background
-           shadow-[0_0_6px_rgba(255,0,255,0.4)] 
-           hover:shadow-[0_0_12px_rgba(255,0,255,0.6)];
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           rounded-xl border border-transparent text-cyber-background
+           transition-all duration-200 shadow-neon-secondary hover:-translate-y-0.5 hover:shadow-neon;
+    background-image: linear-gradient(100deg, rgb(var(--accent-magenta-rgb)), rgb(var(--accent-yellow-rgb)));
   }
 
-  /* 霓虹轮廓按钮 - 圆角矩形版（青色） */
   .btn-cyber-outline-neon {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           border border-neon-cyan text-neon-cyan bg-transparent
-           transition-all duration-200 rounded-md
-           hover:bg-neon-cyan/10
-           hover:shadow-[0_0_8px_rgba(0,212,255,0.4)];
-  }
-
-  /* 按钮四角装饰（使用伪元素） */
-  .btn-cyber::before,
-  .btn-cyber::after {
-    content: '';
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    border-color: #00ff88;
-    border-style: solid;
-    border-width: 0;
-    transition: all 0.2s;
-  }
-  .btn-cyber::before {
-    top: -1px;
-    left: -1px;
-    border-top-width: 2px;
-    border-left-width: 2px;
-  }
-  .btn-cyber::after {
-    bottom: -1px;
-    right: -1px;
-    border-bottom-width: 2px;
-    border-right-width: 2px;
-  }
-  .btn-cyber:hover::before,
-  .btn-cyber:hover::after {
-    width: 12px;
-    height: 12px;
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           border border-neon-cyan/50 text-neon-cyan bg-cyber-card/60 rounded-xl
+           transition-all duration-200 hover:bg-neon-cyan/10 hover:border-neon-cyan hover:-translate-y-0.5;
   }
 
   .btn-cyber-secondary {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           border-2 border-neon-magenta text-neon-magenta bg-transparent
-           transition-all duration-200
-           hover:bg-neon-magenta hover:text-cyber-background hover:shadow-neon-secondary;
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           border border-neon-magenta/60 text-neon-magenta bg-neon-magenta/5 rounded-xl
+           transition-all duration-200 hover:bg-neon-magenta hover:text-cyber-background hover:-translate-y-0.5;
   }
-  
+
   .btn-cyber-outline {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           border border-cyber-border text-cyber-foreground bg-transparent
-           transition-all duration-200
-           hover:border-neon-green hover:text-neon-green hover:shadow-neon;
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           border border-cyber-border text-cyber-foreground bg-cyber-card/70 rounded-xl
+           transition-all duration-200 hover:border-neon-cyan/60 hover:text-neon-cyan hover:bg-neon-cyan/5 hover:-translate-y-0.5;
   }
-  .btn-cyber-outline::before,
-  .btn-cyber-outline::after {
-    content: '';
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    border-color: #2a2a3a;
-    border-style: solid;
-    border-width: 0;
-    transition: all 0.2s;
-  }
-  .btn-cyber-outline::before {
-    top: -1px;
-    left: -1px;
-    border-top-width: 2px;
-    border-left-width: 2px;
-  }
-  .btn-cyber-outline::after {
-    bottom: -1px;
-    right: -1px;
-    border-bottom-width: 2px;
-    border-right-width: 2px;
-  }
-  .btn-cyber-outline:hover::before,
-  .btn-cyber-outline:hover::after {
-    border-color: #00ff88;
-  }
-  
+
   .btn-cyber-ghost {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           text-cyber-foreground bg-transparent
-           transition-all duration-200
-           hover:bg-neon-green/10 hover:text-neon-green;
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           text-cyber-foreground/80 bg-transparent rounded-xl
+           transition-all duration-200 hover:bg-neon-green/10 hover:text-neon-green;
   }
-  
+
   .btn-cyber-glitch {
-    @apply relative px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wider 
-           bg-neon-green text-cyber-background
-           transition-all duration-200
-           hover:brightness-110;
+    @apply relative inline-flex items-center justify-center px-6 py-3 font-mono text-sm font-semibold tracking-wide
+           bg-neon-green text-cyber-background rounded-xl transition-all duration-200 hover:brightness-105;
   }
-  
-  /* Cyberpunk Card Variants */
+
+  /* ===== 卡片 ===== */
   .card-cyber {
-    @apply relative bg-cyber-card border border-cyber-border
-           transition-all duration-300
-           hover:-translate-y-1 hover:border-neon-green hover:shadow-neon;
+    @apply relative bg-cyber-card border border-cyber-border rounded-2xl transition-all duration-300;
+    box-shadow: var(--shadow-card);
   }
-  
+  .card-cyber:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--accent-cyan-rgb) / 0.45);
+    box-shadow: var(--shadow-card-hover);
+  }
+
   .card-cyber-terminal {
-    @apply relative bg-cyber-background border border-cyber-border
-           overflow-hidden;
+    @apply relative bg-cyber-card border border-cyber-border rounded-2xl overflow-hidden;
   }
-  
   .card-cyber-terminal::before {
     content: '';
     @apply absolute top-0 left-0 right-0 h-8 bg-cyber-muted border-b border-cyber-border;
   }
-  
+
   .card-cyber-holographic {
-    @apply relative bg-cyber-muted/30 border border-neon-green/30
-           backdrop-blur-sm shadow-neon;
-  }
-  
-  /* Cyberpunk Input */
-  .input-cyber {
-    @apply relative w-full bg-cyber-input border border-cyber-border 
-           text-neon-green font-mono text-sm
-           px-4 py-3 pl-10
-           placeholder:text-cyber-muted-foreground
-           focus:border-neon-green focus:shadow-neon focus:outline-none
-           transition-all duration-200;
-  }
-  
-  .input-cyber-prefix::before {
-    content: '>';
-    @apply absolute left-3 top-1/2 -translate-y-1/2 text-neon-green font-mono;
-  }
-  
-  /* Glitch Text Effect */
-  .glitch-text {
-    @apply relative inline-block;
-  }
-  
-  .glitch-text::before,
-  .glitch-text::after {
-    content: attr(data-text);
-    @apply absolute top-0 left-0 w-full h-full;
-  }
-  
-  .glitch-text::before {
-    @apply text-neon-magenta;
-    animation: glitch-1 0.3s infinite linear alternate-reverse;
-    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
-  }
-  
-  .glitch-text::after {
-    @apply text-neon-cyan;
-    animation: glitch-2 0.3s infinite linear alternate-reverse;
-    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
-  }
-  
-  /* Scanline Overlay */
-  .scanlines {
-    @apply pointer-events-none fixed inset-0 z-50;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0, 0, 0, 0.3) 2px,
-      rgba(0, 0, 0, 0.3) 4px
-    );
+    @apply relative bg-cyber-card/75 border border-neon-cyan/25 rounded-2xl
+           backdrop-blur-sm;
+    box-shadow: var(--shadow-neon-sm);
   }
 
-  /* 在管理后台页面隐藏扫描线，避免干扰亮色背景的可读性 */
-  body:has(.admin-page-root) .scanlines {
-    display: none;
+  /* ===== 输入框 ===== */
+  .input-cyber {
+    @apply relative w-full bg-cyber-input border border-cyber-border rounded-xl
+           text-cyber-foreground font-mono text-sm
+           px-4 py-3 pl-10
+           placeholder:text-cyber-muted-foreground/70
+           focus:border-neon-cyan/70 focus:shadow-neon-sm focus:outline-none
+           transition-all duration-200;
   }
-  
-  /* Grid Background Pattern */
+
+  /* ===== 背景纹样：霜线网格 + 雪点 ===== */
   .grid-pattern {
     background-image:
-      linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
+      linear-gradient(var(--pattern-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--pattern-line) 1px, transparent 1px);
+    background-size: 52px 52px;
   }
-  
-  /* Circuit Pattern Background */
+
   .circuit-pattern {
-    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10h30v30h-30z' fill='none' stroke='rgba(0,255,136,0.05)' stroke-width='1'/%3E%3Cpath d='M50 10h40v10h-40z' fill='none' stroke='rgba(0,255,136,0.05)' stroke-width='1'/%3E%3Cpath d='M10 50h10v40h-10z' fill='none' stroke='rgba(0,255,136,0.05)' stroke-width='1'/%3E%3Ccircle cx='25' cy='25' r='2' fill='rgba(0,255,136,0.1)'/%3E%3Ccircle cx='55' cy='15' r='2' fill='rgba(0,255,136,0.1)'/%3E%3Ccircle cx='15' cy='55' r='2' fill='rgba(0,255,136,0.1)'/%3E%3C/svg%3E");
+    background-image: radial-gradient(var(--pattern-dot) 1px, transparent 1.6px);
+    background-size: 30px 30px;
   }
-  
-  /* Neon Glow Utilities */
-  .glow-green {
-    box-shadow: 0 0 5px #00ff88, 0 0 10px #00ff8840;
+
+  /* 纯 CSS 飘雪：单元素 + transform 合成，无 JS、无图片 */
+  .snow-field {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 200%;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0.55;
+    background-image:
+      radial-gradient(1.6px 1.6px at 30px 40px, var(--snow-color) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 130px 160px, var(--snow-color) 50%, transparent 51%),
+      radial-gradient(2px 2px at 80px 230px, var(--snow-color) 45%, transparent 51%);
+    background-size: 220px 320px, 180px 260px, 340px 460px;
+    animation: snowFall 70s linear infinite;
+    will-change: transform;
   }
-  
-  .glow-magenta {
-    box-shadow: 0 0 5px #ff00ff, 0 0 20px #ff00ff60;
-  }
-  
-  .glow-cyan {
-    box-shadow: 0 0 5px #00d4ff, 0 0 20px #00d4ff60;
-  }
-  
-  /* Terminal Text Style */
-  .terminal-text {
-    @apply font-mono text-sm;
-  }
-  
-  .terminal-text::before {
-    content: '>';
-    @apply text-neon-green mr-2;
-  }
-  
-  /* Status Indicators */
-  .status-dot {
-    @apply w-2 h-2 rounded-full;
-  }
-  
-  .status-dot-online {
-    @apply bg-neon-green glow-green;
-  }
-  
-  .status-dot-busy {
-    @apply bg-neon-magenta glow-magenta;
-  }
-  
-  .status-dot-offline {
-    @apply bg-cyber-muted-foreground;
-  }
-  
-  /* Corner Accents for Holographic Cards */
-  .corner-accent {
-    @apply absolute w-4 h-4 border-2;
-  }
-  
-  .corner-accent-tl {
-    @apply corner-accent top-0 left-0 border-r-0 border-b-0 border-neon-green;
-  }
-  
-  .corner-accent-tr {
-    @apply corner-accent top-0 right-0 border-l-0 border-b-0 border-neon-green;
-  }
-  
-  .corner-accent-bl {
-    @apply corner-accent bottom-0 left-0 border-r-0 border-t-0 border-neon-green;
-  }
-  
-  .corner-accent-br {
-    @apply corner-accent bottom-0 right-0 border-l-0 border-t-0 border-neon-green;
-  }
+  html.light-mode .snow-field { opacity: 0.5; }
+
+  /* 发光工具类（改为柔和阴影） */
+  .glow-green { box-shadow: var(--shadow-neon-sm); }
+  .glow-magenta { box-shadow: var(--shadow-neon-secondary); }
+  .glow-cyan { box-shadow: var(--shadow-neon-tertiary); }
+
+  /* 状态点 */
+  .status-dot { @apply w-2 h-2 rounded-full; }
+  .status-dot-online { @apply bg-neon-green; box-shadow: 0 0 8px rgba(var(--accent-primary-rgb), 0.5); }
+  .status-dot-busy { @apply bg-neon-magenta; box-shadow: 0 0 8px rgba(var(--accent-magenta-rgb), 0.45); }
+  .status-dot-offline { @apply bg-cyber-muted-foreground; }
+
+  /* 角标装饰（弱化：保留细角，不再满屏赛博） */
+  .corner-accent { @apply absolute w-4 h-4 border-2; }
+  .corner-accent-tl { @apply corner-accent top-0 left-0 border-r-0 border-b-0 border-neon-green; }
+  .corner-accent-tr { @apply corner-accent top-0 right-0 border-l-0 border-b-0 border-neon-green; }
+  .corner-accent-bl { @apply corner-accent bottom-0 left-0 border-r-0 border-t-0 border-neon-green; }
+  .corner-accent-br { @apply corner-accent bottom-0 right-0 border-l-0 border-t-0 border-neon-green; }
 }
 
 @layer utilities {
-  /* Animation Keyframes */
-  @keyframes glitch-1 {
-    0% { transform: translate(0); }
-    20% { transform: translate(-2px, 2px); }
-    40% { transform: translate(2px, -2px); }
-    60% { transform: translate(-1px, -1px); }
-    80% { transform: translate(1px, 1px); }
-    100% { transform: translate(0); }
-  }
-  
-  @keyframes glitch-2 {
-    0% { transform: translate(0); }
-    20% { transform: translate(2px, -2px); }
-    40% { transform: translate(-2px, 2px); }
-    60% { transform: translate(1px, 1px); }
-    80% { transform: translate(-1px, -1px); }
-    100% { transform: translate(0); }
-  }
-  
-  /* Scanline animation for buttons */
-  @keyframes scanline {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100%); }
-  }
-  
   .animate-scanline {
     animation: scanline 2s linear infinite;
   }
-  
-  /* Glitch line animation */
+
   @keyframes glitch-line {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(100%); }
   }
-  
   .animate-glitch-line {
     animation: glitch-line 0.5s ease-out;
   }
-  
-  /* Text Gradient */
+
+  @keyframes snowFall {
+    from { transform: translateY(-50%); }
+    to { transform: translateY(0); }
+  }
+
+  /* 渐变文字：极光青 → 冰蓝 */
   .text-gradient-neon {
-    @apply bg-gradient-to-r from-neon-green via-neon-cyan to-neon-magenta bg-clip-text text-transparent;
+    background-image: linear-gradient(100deg, rgb(var(--accent-primary-rgb)), rgb(var(--accent-cyan-rgb)) 70%, rgb(var(--accent-magenta-rgb)));
+    @apply bg-clip-text text-transparent;
   }
-  
-  /* Border Gradient */
+
   .border-gradient-neon {
-    border-image: linear-gradient(135deg, #00ff88, #00d4ff, #ff00ff) 1;
+    border-image: linear-gradient(105deg, rgb(var(--accent-primary-rgb)), rgb(var(--accent-cyan-rgb)), rgb(var(--accent-magenta-rgb))) 1;
   }
-  
-  /* Backdrop blur for glass effect */
+
   .glass {
-    @apply backdrop-blur-md bg-cyber-card/50;
+    @apply backdrop-blur-md bg-cyber-card/60;
+  }
+
+  .terminal-text {
+    @apply font-mono text-sm;
+  }
+  .terminal-text::before {
+    content: '>';
+    @apply text-neon-cyan mr-2;
   }
 }
 
+
 /* Selection Color */
 ::selection {
-  background: rgba(0, 255, 136, 0.3);
+  background: rgba(var(--accent-primary-rgb),0.3);
   color: #e0e0e0;
 }
 
 /* Focus Visible Styles */
 :focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #0a0a0f, 0 0 0 4px #00ff88;
+  box-shadow: 0 0 0 2px var(--cyber-background), 0 0 0 4px rgb(var(--accent-cyan-rgb));
 }
 
 /* ==== 登录/注册页社媒悬浮气泡 ==== */
@@ -859,11 +714,11 @@
 /* 横向翻阅 */
 .share-hscroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 255, 136, 0.35) transparent;
+  scrollbar-color: rgba(var(--accent-primary-rgb), 0.35) transparent;
   -webkit-overflow-scrolling: touch;
 }
 .share-hscroll::-webkit-scrollbar { height: 6px; }
-.share-hscroll::-webkit-scrollbar-thumb { background: rgba(0, 255, 136, 0.35); border-radius: 999px; }
+.share-hscroll::-webkit-scrollbar-thumb { background: rgba(var(--accent-primary-rgb), 0.35); border-radius: 999px; }
 .share-hscroll::-webkit-scrollbar-track { background: transparent; }
 .share-hitem { flex: 0 0 clamp(280px, 62vw, 340px); min-width: 0; display: flex; align-items: flex-start; }
 .share-hitem > .share-card {

@@ -36,6 +36,9 @@ export const metadata: Metadata = {
   },
 }
 
+// 尽早应用已保存的冬季主题（白昼/黑夜），避免刷新时先闪一下默认夜色
+const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light-mode');}catch(e){}})();`
+
 // 带筛选参数的列表页在水合前先隐藏静态默认视图，避免先闪一下未筛选内容
 // （仅对 /tools、/trending、/leaderboard、/opensource 生效；无参数访问不隐藏）
 const INITIAL_QUERY_GUARD_SCRIPT = `(function(){try{var p=location.pathname,q=new URLSearchParams(location.search),h=false;if(p==='/tools'){var s=q.get('sort'),pg=parseInt(q.get('page')||'1',10);h=!!(q.get('category')||q.get('source')||q.get('search')||(s&&s!=='stars')||pg>1);}else if(p==='/trending'){h=!!q.get('tab')&&q.get('tab')!=='trending';}else if(p==='/leaderboard'){h=!!q.get('tab')&&q.get('tab')!=='shares';}else if(p==='/opensource'){h=!!(q.get('lang')||q.get('sort'));}if(h)document.documentElement.classList.add('has-query');}catch(e){}})();`
@@ -46,25 +49,16 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning className="bg-[#0a0a0f]">
-      <body className="min-h-screen bg-[#0a0a0f] text-cyber-foreground font-mono relative transition-colors duration-300">
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen bg-cyber-background text-cyber-foreground font-mono relative transition-colors duration-300">
         <script dangerouslySetInnerHTML={{ __html: INITIAL_QUERY_GUARD_SCRIPT }} />
-        {/* Grid Background Pattern - Hidden in light mode */}
-        <div className="fixed inset-0 grid-pattern pointer-events-none dark-only" />
-        
-        {/* Circuit Pattern Overlay - Hidden in light mode */}
-        <div className="fixed inset-0 circuit-pattern pointer-events-none opacity-50 dark-only" />
-        
-        {/* Scanline Overlay - Hidden in light mode */}
-        <div className="scanlines dark-only" />
-        
-        {/* Light mode subtle background pattern */}
-        <div className="fixed inset-0 light-only pointer-events-none opacity-30" 
-          style={{
-            backgroundImage: 'linear-gradient(rgba(0,184,148,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,184,148,0.05) 1px, transparent 1px)',
-            backgroundSize: '40px 40px'
-          }} 
-        />
+        {/* 冬季背景：霜线网格 + 雪点纹样 + 纯 CSS 飘雪（无 JS/图片，走合成层） */}
+        <div className="fixed inset-0 grid-pattern pointer-events-none" />
+        <div className="fixed inset-0 circuit-pattern pointer-events-none opacity-60" />
+        <div className="snow-field" aria-hidden="true" />
         
         {/* Main Content */}
         <div className="relative z-10">

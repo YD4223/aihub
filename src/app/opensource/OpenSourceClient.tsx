@@ -69,7 +69,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#00d4ff', '#00ff88', '#ff00ff', '#ff6b6b', '#ffd93d',
+    'rgb(var(--accent-cyan-rgb))', 'rgb(var(--accent-primary-rgb))', 'rgb(var(--accent-magenta-rgb))', '#ff6b6b', '#ffd93d',
     '#6bcf7f', '#4ecdc4', '#ff6b9d', '#c7ceea', '#95e1d3'
   ]
   return colors[Math.abs(hash) % colors.length]
@@ -200,7 +200,7 @@ export default function OpenSourceClient({
                     clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))'
                   }}
                 >
-                  <div className="bg-cyber-card border border-cyber-border p-5 hover:border-neon-green/50 hover:shadow-[0_0_25px_rgba(0,255,136,0.15)] transition-all duration-300">
+                  <div className="bg-cyber-card border border-cyber-border p-5 hover:border-neon-green/50 hover:shadow-[0_0_25px_rgba(var(--accent-primary-rgb),0.15)] transition-all duration-300">
                     <div className="flex items-start gap-4">
                       {/* Rank */}
                       <div 

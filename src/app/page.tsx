@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Zap, Globe, MessageCircle, Heart, Terminal, Cpu, Radio } from 'lucide-react'
+import { ArrowRight, Zap, Globe, MessageCircle, Heart, Terminal, Cpu, Radio, Snowflake } from 'lucide-react'
 import { prisma } from '@/lib/prisma'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -42,26 +42,11 @@ export async function generateMetadata() {
   }
 }
 
-// Glitch Heading Component
-function GlitchHeading({ text, className = '' }: { text: string; className?: string }) {
+// 冬季版标题：干净的粗体大字（去掉故障双影，更轻更耐看）
+function HeroHeading({ text, className = '' }: { text: string; className?: string }) {
   return (
-    <h1 
-      className={`relative font-orbitron font-black uppercase tracking-wider ${className}`}
-      data-text={text}
-    >
-      <span className="relative z-10">{text}</span>
-      <span 
-        className="absolute top-0 left-0 -z-10 text-neon-magenta opacity-70"
-        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 45%, 0 45%)', transform: 'translateX(-2px)' }}
-      >
-        {text}
-      </span>
-      <span 
-        className="absolute top-0 left-0 -z-10 text-neon-cyan opacity-70"
-        style={{ clipPath: 'polygon(0 55%, 100% 55%, 100% 100%, 0 100%)', transform: 'translateX(2px)' }}
-      >
-        {text}
-      </span>
+    <h1 className={`relative font-orbitron font-black tracking-tight ${className}`}>
+      {text}
     </h1>
   )
 }
@@ -76,7 +61,7 @@ function StatCard({ value, label, icon: Icon, color }: { value: string; label: s
   }
   
   return (
-    <div className={`relative p-6 border ${colorMap[color]} bg-cyber-card/50 backdrop-blur-sm group hover:-translate-y-1 transition-transform duration-300`}>  
+    <div className={`relative p-6 border ${colorMap[color]} bg-cyber-card/70 backdrop-blur-sm rounded-2xl group hover:-translate-y-1 transition-all duration-300`}>  
       <div className="flex items-center gap-3 mb-2">
         <Icon className={`w-5 h-5 ${color === 'green' ? 'text-neon-green' : color === 'cyan' ? 'text-neon-cyan' : color === 'magenta' ? 'text-neon-magenta' : 'text-neon-yellow'}`} />
         <span className="text-3xl font-orbitron font-black text-cyber-foreground">{value}</span>
@@ -212,29 +197,26 @@ export default async function HomePage() {
         {/* Background Effects */}
         <div className="absolute inset-0 bg-gradient-to-b from-cyber-background via-cyber-muted/20 to-cyber-background" />
         <div className="absolute inset-0" style={{
-          background: 'radial-gradient(ellipse at 50% 0%, rgba(0, 255, 136, 0.1) 0%, transparent 50%)'
+          background: 'radial-gradient(ellipse 85% 60% at 50% 0%, rgba(var(--accent-cyan-rgb),0.16) 0%, transparent 62%), radial-gradient(ellipse 40% 40% at 86% 24%, rgba(var(--accent-magenta-rgb),0.08) 0%, transparent 70%)'
         }} />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative">
           <div className="text-center max-w-4xl mx-auto">
             {/* Terminal Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 border border-neon-green/50 bg-neon-green/5 mb-8">
-              <Radio className="w-4 h-4 text-neon-green animate-pulse" />
-              <span className="text-sm font-mono text-neon-green uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-neon-cyan/35 bg-cyber-card/70 backdrop-blur-sm mb-8 shadow-neon-sm">
+              <Snowflake className="w-4 h-4 text-neon-cyan" />
+              <span className="text-sm font-mono text-cyber-foreground/90 tracking-wide">
                 已收录 {totalTools}+ AI工具
               </span>
             </div>
             
-            {/* Glitch Title */}
-            <GlitchHeading 
-              text="发现全球最新AI工具" 
+            <HeroHeading
+              text="发现全球最新AI工具"
               className="text-4xl md:text-6xl lg:text-7xl mb-6 text-cyber-foreground"
             />
             
-            {/* Subtitle with typing effect style */}
-            <p className="text-lg md:text-xl text-cyber-muted-foreground mb-8 font-mono max-w-2xl mx-auto">
-              <span className="text-neon-green">{'>'}</span> 聚合全球AI软件、开源项目和最新资讯
-              <span className="inline-block w-3 h-5 bg-neon-green ml-1 animate-blink" />
+            <p className="text-base md:text-xl text-cyber-muted-foreground mb-9 font-mono max-w-2xl mx-auto leading-relaxed">
+              聚合全球 AI 软件、开源项目与最新资讯
             </p>
             
             {/* CTA Buttons */}
@@ -274,8 +256,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider">
-                <span className="text-neon-green">{'>'}</span> 热门工具
+              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider"> 热门工具
               </h2>
               <p className="text-cyber-muted-foreground mt-1 font-mono text-sm">本周最受欢迎的AI工具</p>
             </div>
@@ -299,8 +280,7 @@ export default async function HomePage() {
       <section id="categories-section" className="py-16 relative">
         <div className="absolute inset-0 bg-cyber-muted/10" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider text-center mb-12">
-            <span className="text-neon-cyan">{'>'}</span> 探索AI工具分类
+          <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider text-center mb-12"> 探索AI工具分类
           </h2>
           <CategoryGridClient categories={categoryCards} />
         </div>
@@ -345,8 +325,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider">
-                <span className="text-neon-magenta">{'>'}</span> 用户分享
+              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider"> 用户分享
               </h2>
               <p className="text-cyber-muted-foreground mt-1 font-mono text-sm">工具分享、技术交流、社区问答，最新社区动态</p>
             </div>
@@ -374,13 +353,13 @@ export default async function HomePage() {
                         className="w-10 h-10 flex items-center justify-center text-lg font-bold text-cyber-background flex-shrink-0 clip-chamfer-sm"
                         style={{ 
                           background: share.type === 'life' 
-                            ? 'linear-gradient(135deg, #00d4ff 0%, #ff00ff 100%)'
+                            ? 'linear-gradient(135deg, rgb(var(--accent-cyan-rgb)) 0%, rgb(var(--accent-magenta-rgb)) 100%)'
                             : share.type === 'tech_share'
-                            ? 'linear-gradient(135deg, #00ff88 0%, #00d4ff 100%)'
+                            ? 'linear-gradient(135deg, rgb(var(--accent-primary-rgb)) 0%, rgb(var(--accent-cyan-rgb)) 100%)'
                             : share.type === 'qa_help' || share.type === 'lottery'
-                            ? 'linear-gradient(135deg, #ff00ff 0%, #ff3366 100%)'
-                            : 'linear-gradient(135deg, #00ff88 0%, #00d4ff 100%)',
-                          boxShadow: share.type === 'tool' ? '0 0 10px rgba(0, 255, 136, 0.3)' : 'none'
+                            ? 'linear-gradient(135deg, rgb(var(--accent-magenta-rgb)) 0%, rgb(var(--accent-red-rgb)) 100%)'
+                            : 'linear-gradient(135deg, rgb(var(--accent-primary-rgb)) 0%, rgb(var(--accent-cyan-rgb)) 100%)',
+                          boxShadow: share.type === 'tool' ? '0 0 10px rgba(var(--accent-primary-rgb),0.3)' : 'none'
                         }}
                       >
                         {share.type === 'life' ? '💬' 
@@ -414,7 +393,7 @@ export default async function HomePage() {
                         <div 
                           className="w-6 h-6 flex items-center justify-center text-cyber-background text-xs font-medium clip-chamfer-sm"
                           style={{ 
-                            background: `linear-gradient(135deg, #ff00ff 0%, #00d4ff 100%)`,
+                            background: `linear-gradient(135deg, rgb(var(--accent-magenta-rgb)) 0%, rgb(var(--accent-cyan-rgb)) 100%)`,
                           }}
                         >
                           {share.user.username.charAt(0).toUpperCase()}
@@ -427,10 +406,10 @@ export default async function HomePage() {
                         </span>
                       )}
                       <span className={`text-[9px] px-1.5 py-0.5 font-bold clip-chamfer-sm ${
-                        share.type === 'tool' ? 'bg-[#f59e0b]/20 text-[#f59e0b]' 
-                        : share.type === 'tech_share' ? 'bg-[#00d4ff]/20 text-[#00d4ff]'
-                        : share.type === 'qa_help' ? 'bg-[#ff00ff]/20 text-[#ff00ff]' : share.type === 'lottery' ? 'bg-amber-400/20 text-amber-400'
-                        : 'bg-[#00ff88]/20 text-[#00ff88]'
+                        share.type === 'tool' ? 'bg-neon-yellow/20 text-neon-yellow' 
+                        : share.type === 'tech_share' ? 'bg-neon-cyan/20 text-neon-cyan'
+                        : share.type === 'qa_help' ? 'bg-neon-magenta/20 text-neon-magenta' : share.type === 'lottery' ? 'bg-amber-400/20 text-amber-400'
+                        : 'bg-neon-green/20 text-neon-green'
                       }`}>
                         {share.type === 'tool' ? '工具圈' : share.type === 'tech_share' ? '技术' : share.type === 'qa_help' ? '问答' : share.type === 'lottery' ? '抽奖' : '生活圈'}
                       </span>
@@ -491,8 +470,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider">
-                <span className="text-neon-cyan">{'>'}</span> AI资讯
+              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider"> AI资讯
               </h2>
               <p className="text-cyber-muted-foreground mt-1 font-mono text-sm">全球AI行业最新动态</p>
             </div>
@@ -540,7 +518,7 @@ export default async function HomePage() {
       <section className="py-16 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-neon-green/5 via-cyber-muted/10 to-neon-magenta/5" />
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px), linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(90deg, rgba(var(--accent-primary-rgb),0.03) 1px, transparent 1px), linear-gradient(rgba(var(--accent-primary-rgb),0.03) 1px, transparent 1px)',
           backgroundSize: '50px 50px'
         }} />
         

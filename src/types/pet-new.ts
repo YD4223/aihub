@@ -109,7 +109,7 @@ const createPixelPattern = (pattern: string[]): string[][] => {
       'C': '#00CCFF',  // 青色
       'U': '#0088FF',  // 蓝色
       'P': '#AA00FF',  // 紫色
-      'M': '#FF00FF',  // 品红
+      'M': 'rgb(var(--accent-magenta-rgb))',  // 品红
       'K': '#FF6699',  // 粉色
       'N': '#8B4513',  // 棕色
       'T': '#D2B48C',  // 肤色
@@ -166,7 +166,7 @@ const LEGENDARY_PETS: PetDefinition[] = [
         colors: {
           primary: '#8B00FF',
           secondary: '#4B0082',
-          accent: '#FF00FF',
+          accent: 'rgb(var(--accent-magenta-rgb))',
           glow: 'rgba(139, 0, 255, 0.8)'
         },
         glowSize: 'sm'
@@ -244,7 +244,7 @@ const LEGENDARY_PETS: PetDefinition[] = [
         colors: {
           primary: '#9932CC',
           secondary: '#8B008B',
-          accent: '#FF00FF',
+          accent: 'rgb(var(--accent-magenta-rgb))',
           glow: 'rgba(153, 50, 204, 1)'
         },
         glowSize: 'lg'

@@ -191,7 +191,7 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
                       y1={30 * i}
                       x2="400"
                       y2={30 * i}
-                      stroke="rgba(42, 42, 58, 0.5)"
+                      style={{ stroke: 'var(--cyber-border)', opacity: 0.7 }}
                       strokeWidth="1"
                     />
                   ))}
@@ -207,7 +207,7 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
                   <path
                     d={generatePath()}
                     fill="none"
-                    stroke={trend.direction === 'up' ? '#00ff88' : trend.direction === 'down' ? '#ff3366' : '#00d4ff'}
+                    style={{ stroke: trend.direction === 'up' ? 'rgb(var(--accent-primary-rgb))' : trend.direction === 'down' ? 'rgb(var(--accent-red-rgb))' : 'rgb(var(--accent-cyan-rgb))' }}
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -218,12 +218,12 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
                     <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
                       <stop 
                         offset="0%" 
-                        stopColor={trend.direction === 'up' ? '#00ff88' : trend.direction === 'down' ? '#ff3366' : '#00d4ff'}
+                        style={{ stopColor: trend.direction === 'up' ? 'rgb(var(--accent-primary-rgb))' : trend.direction === 'down' ? 'rgb(var(--accent-red-rgb))' : 'rgb(var(--accent-cyan-rgb))' }}
                         stopOpacity="0.5"
                       />
                       <stop 
                         offset="100%" 
-                        stopColor={trend.direction === 'up' ? '#00ff88' : trend.direction === 'down' ? '#ff3366' : '#00d4ff'}
+                        style={{ stopColor: trend.direction === 'up' ? 'rgb(var(--accent-primary-rgb))' : trend.direction === 'down' ? 'rgb(var(--accent-red-rgb))' : 'rgb(var(--accent-cyan-rgb))' }}
                         stopOpacity="0"
                       />
                     </linearGradient>
@@ -243,8 +243,10 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
                         cx={x}
                         cy={y}
                         r="4"
-                        fill="#0a0a0f"
-                        stroke={trend.direction === 'up' ? '#00ff88' : trend.direction === 'down' ? '#ff3366' : '#00d4ff'}
+                        style={{
+                          fill: 'var(--cyber-background)',
+                          stroke: trend.direction === 'up' ? 'rgb(var(--accent-primary-rgb))' : trend.direction === 'down' ? 'rgb(var(--accent-red-rgb))' : 'rgb(var(--accent-cyan-rgb))',
+                        }}
                         strokeWidth="2"
                       />
                     )

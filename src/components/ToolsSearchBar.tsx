@@ -122,7 +122,7 @@ export default function ToolsSearchBar() {
         </button>
 
         {sortOpen && (
-          <div className="absolute right-0 top-full mt-1 z-50 min-w-full bg-cyber-card border border-cyber-border shadow-[0_0_20px_rgba(0,255,136,0.15)]">
+          <div className="absolute right-0 top-full mt-1 z-50 min-w-full bg-cyber-card border border-cyber-border shadow-[0_0_20px_rgba(var(--accent-primary-rgb),0.15)]">
             {sortOptions.map((opt, i) => (
               <button
                 key={opt.value}
@@ -146,7 +146,7 @@ export default function ToolsSearchBar() {
     {/* Toast 提示 */}
     {toast && (
       <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[100] animate-in fade-in slide-in-from-top-2 duration-300">
-        <div className="bg-red-500/90 text-white px-6 py-3 clip-chamfer-sm shadow-[0_0_20px_rgba(255,51,102,0.3)] font-mono text-sm flex items-center gap-2 border border-red-400/30">
+        <div className="bg-red-500/90 text-white px-6 py-3 clip-chamfer-sm shadow-[0_0_20px_rgba(var(--accent-red-rgb),0.3)] font-mono text-sm flex items-center gap-2 border border-red-400/30">
           <span>⚠</span>
           {toast}
         </div>

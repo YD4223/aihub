@@ -74,7 +74,7 @@ export default function AchievementWall({ userId }: { userId: number }) {
               onClick={() => setSelected(ach)}
               className={`group relative flex flex-col items-center gap-2 p-4 clip-chamfer-sm border transition-all duration-200 ${
                 ach.unlocked
-                  ? 'bg-neon-green/5 border-neon-green/40 hover:bg-neon-green/10 hover:border-neon-green hover:shadow-[0_0_10px_rgba(0,255,136,0.15)]'
+                  ? 'bg-neon-green/5 border-neon-green/40 hover:bg-neon-green/10 hover:border-neon-green hover:shadow-[0_0_10px_rgba(var(--accent-primary-rgb),0.15)]'
                   : 'bg-cyber-background/50 border-cyber-border/40 hover:border-cyber-muted-foreground/30 cursor-pointer'
               }`}
             >
@@ -89,7 +89,7 @@ export default function AchievementWall({ userId }: { userId: number }) {
               }`}>
                 {Icon ? (
                   <Icon className={`w-6 h-6 ${
-                    ach.unlocked ? 'text-neon-green drop-shadow-[0_0_6px_rgba(0,255,136,0.5)]' : 'text-cyber-muted-foreground/40'
+                    ach.unlocked ? 'text-neon-green drop-shadow-[0_0_6px_rgba(var(--accent-primary-rgb),0.5)]' : 'text-cyber-muted-foreground/40'
                   }`} />
                 ) : (
                   <div className={`w-6 h-6 ${ach.unlocked ? 'text-neon-green' : 'text-cyber-muted-foreground/40'}`}>🏆</div>
@@ -139,7 +139,7 @@ export default function AchievementWall({ userId }: { userId: number }) {
                 {(() => {
                   const Icon = ICON_MAP[selected.icon]
                   return Icon ? (
-                    <Icon className={`w-8 h-8 ${selected.unlocked ? 'text-neon-green drop-shadow-[0_0_8px_rgba(0,255,136,0.5)]' : 'text-cyber-muted-foreground/40'}`} />
+                    <Icon className={`w-8 h-8 ${selected.unlocked ? 'text-neon-green drop-shadow-[0_0_8px_rgba(var(--accent-primary-rgb),0.5)]' : 'text-cyber-muted-foreground/40'}`} />
                   ) : (
                     <span className="text-2xl">🏆</span>
                   )

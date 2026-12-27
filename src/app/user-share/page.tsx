@@ -761,7 +761,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
 // 未登录时显示的登录提示页（高级版 v2）
 function LoginPrompt() {
   return (
-    <div className="min-h-screen bg-[#0a0a0f] flex flex-col relative overflow-hidden">
+    <div className="min-h-screen bg-cyber-background flex flex-col relative overflow-hidden">
       {/* ===== 背景装饰层 ===== */}
       <div className="absolute inset-0 pointer-events-none">
         {/* 网格线 */}
@@ -769,8 +769,8 @@ function LoginPrompt() {
           className="absolute inset-0 opacity-[0.05]"
           style={{
             backgroundImage: [
-              'linear-gradient(rgba(0,212,255,0.5) 1px, transparent 1px)',
-              'linear-gradient(90deg, rgba(0,212,255,0.5) 1px, transparent 1px)'
+              'linear-gradient(rgba(var(--accent-cyan-rgb),0.5) 1px, transparent 1px)',
+              'linear-gradient(90deg, rgba(var(--accent-cyan-rgb),0.5) 1px, transparent 1px)'
             ].join(', '),
             backgroundSize: '80px 80px',
             maskImage: 'radial-gradient(circle at center, black 30%, transparent 70%)',
@@ -779,7 +779,7 @@ function LoginPrompt() {
         />
         {/* 中心光晕 - 更柔和 */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 60%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(var(--accent-cyan-rgb),0.1) 0%, transparent 60%)' }}
         />
         {/* 角落装饰 */}
         <div className="absolute top-0 left-0 w-32 h-32 border-l border-t border-neon-cyan/20" />
@@ -815,7 +815,7 @@ function LoginPrompt() {
           </div>
 
           {/* ===== 主标题 ===== */}
-          <h1 className="text-2xl font-light text-[#e0e0e0] mb-1 tracking-wide">
+          <h1 className="text-2xl font-light text-cyber-foreground mb-1 tracking-wide">
             登录后<span className="font-semibold text-neon-cyan">解锁</span>社区分享
           </h1>
           
@@ -827,10 +827,10 @@ function LoginPrompt() {
           </div>
 
           {/* ===== 描述 ===== */}
-          <p className="text-[#6b7280] text-xs leading-relaxed mb-10 max-w-[260px] mx-auto">
+          <p className="text-cyber-muted-foreground text-xs leading-relaxed mb-10 max-w-[260px] mx-auto">
             社区分享内容仅对注册用户开放
             <br />
-            <span className="text-[#4b5563]">解锁更多精彩 · 发现志同道合</span>
+            <span className="text-cyber-muted-foreground">解锁更多精彩 · 发现志同道合</span>
           </p>
 
           {/* ===== 按钮组 ===== */}
@@ -840,19 +840,19 @@ function LoginPrompt() {
               className="group relative block py-3 transition-all duration-300 hover:scale-[1.02]"
               style={{
                 clipPath: 'polygon(0 5px, 5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px))',
-                background: 'linear-gradient(135deg, rgba(0,212,255,0.25), rgba(0,212,255,0.08))',
-                border: '1px solid rgba(0,212,255,0.4)'
+                background: 'linear-gradient(135deg, rgba(var(--accent-cyan-rgb),0.25), rgba(var(--accent-cyan-rgb),0.08))',
+                border: '1px solid rgba(var(--accent-cyan-rgb),0.4)'
               }}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-neon-cyan/30 via-neon-cyan/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <span className="relative font-mono text-[13px] uppercase tracking-[0.25em] text-neon-cyan group-hover:text-white transition-colors duration-300">
+              <span className="relative font-mono text-[13px] uppercase tracking-[0.25em] text-neon-cyan group-hover:text-cyber-foreground transition-colors duration-300">
                 立即登录
               </span>
             </Link>
             
             <Link
               href="/"
-              className="group block py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#4b5563] hover:text-neon-green transition-colors duration-200"
+              className="group block py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-cyber-muted-foreground hover:text-neon-green transition-colors duration-200"
             >
               <span className="inline-flex items-center gap-1.5">
                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">

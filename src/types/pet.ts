@@ -506,7 +506,7 @@ export const PET_DEFINITIONS: PetDefinition[] = [
         name: '炎阳兽',
         icon: '🦁',
         appearance: 'fire_youth',
-        color: '#F59E0B',
+        color: 'rgb(var(--accent-yellow-rgb))',
         glowColor: 'rgba(245, 158, 11, 0.7)',
         size: 'md',
       },

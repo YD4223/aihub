@@ -49,15 +49,15 @@ export async function sendVerificationCode(email: string, code: string): Promise
     subject: '【AI工具导航】验证码',
     html: `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
-          <h2 style="color: #0a0a0f; margin: 0;">🤖 AI工具导航</h2>
+        <div style="background: linear-gradient(135deg, #5eead4 0%, #7dd3fc 100%); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
+          <h2 style="color: #0a1422; margin: 0;">🤖 AI工具导航</h2>
         </div>
-        <div style="background: #12121a; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #2a2a3a;">
-          <p style="color: #aaa; font-size: 14px; margin: 0 0 16px;">你正在注册/绑定邮箱，验证码为：</p>
-          <div style="background: #1a1a2e; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
-            <span style="color: #00ff88; font-size: 32px; font-weight: bold; letter-spacing: 8px;">${code}</span>
+        <div style="background: #101d30; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #22364f;">
+          <p style="color: #93aac4; font-size: 14px; margin: 0 0 16px;">你正在注册/绑定邮箱，验证码为：</p>
+          <div style="background: #182a42; border-radius: 8px; padding: 20px; text-align: center; margin: 20px 0;">
+            <span style="color: #5eead4; font-size: 32px; font-weight: bold; letter-spacing: 8px;">${code}</span>
           </div>
-          <p style="color: #666; font-size: 12px; margin: 16px 0 0;">有效时间 5 分钟，请勿泄露给他人</p>
+          <p style="color: #6f87a1; font-size: 12px; margin: 16px 0 0;">有效时间 5 分钟，请勿泄露给他人</p>
         </div>
       </div>
     `,

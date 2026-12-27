@@ -13,10 +13,10 @@ interface CategoryCardData {
 
 function CategoryCard({ name, icon, count, href, color }: CategoryCardData) {
   const colorMap: Record<string, { border: string; text: string; glow: string }> = {
-    green: { border: 'border-neon-green', text: 'text-neon-green', glow: 'hover:shadow-neon' },
-    magenta: { border: 'border-neon-magenta', text: 'text-neon-magenta', glow: 'hover:shadow-neon-secondary' },
-    cyan: { border: 'border-neon-cyan', text: 'text-neon-cyan', glow: 'hover:shadow-neon-tertiary' },
-    yellow: { border: 'border-neon-yellow', text: 'text-neon-yellow', glow: '' },
+    green: { border: 'border-neon-green/35', text: 'text-neon-green', glow: 'hover:border-neon-green/60 hover:shadow-neon' },
+    magenta: { border: 'border-neon-magenta/35', text: 'text-neon-magenta', glow: 'hover:border-neon-magenta/60 hover:shadow-neon-secondary' },
+    cyan: { border: 'border-neon-cyan/35', text: 'text-neon-cyan', glow: 'hover:border-neon-cyan/60 hover:shadow-neon-tertiary' },
+    yellow: { border: 'border-neon-yellow/35', text: 'text-neon-yellow', glow: 'hover:border-neon-yellow/60 hover:shadow-neon-yellow' },
   }
 
   const colors = colorMap[color] || colorMap.green
@@ -24,7 +24,7 @@ function CategoryCard({ name, icon, count, href, color }: CategoryCardData) {
   return (
     <Link
       href={href}
-      className={`relative p-6 border ${colors.border} bg-cyber-card/30 transition-all duration-300 hover:-translate-y-1 ${colors.glow} group`}
+      className={`relative p-6 border ${colors.border} bg-cyber-card/70 rounded-2xl transition-all duration-300 hover:-translate-y-1 ${colors.glow} group`}
     >
       <div className="text-3xl mb-3">{icon}</div>
       <div className={`font-orbitron font-bold ${colors.text} group-hover:text-cyber-foreground transition-colors`}>
@@ -53,9 +53,9 @@ export default function CategoryGridClient({ categories }: { categories: Categor
         <div className="text-center mt-8">
           <button
             onClick={() => setShowAll(true)}
-            className="px-6 py-2.5 border border-neon-cyan/40 text-neon-cyan font-mono text-sm
+            className="px-6 py-2.5 rounded-xl border border-neon-cyan/40 text-neon-cyan font-mono text-sm
                        transition-all duration-300 hover:bg-neon-cyan/10 hover:border-neon-cyan
-                       hover:shadow-[0_0_20px_rgba(0,212,255,0.15)]"
+                       hover:shadow-neon-sm"
           >
             [+ 加载更多分类]
           </button>
@@ -69,9 +69,9 @@ export default function CategoryGridClient({ categories }: { categories: Categor
               // 收起后滚动到分类区域顶部，避免页面跳动
               document.getElementById('categories-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}
-            className="px-6 py-2.5 border border-neon-cyan/40 text-neon-cyan font-mono text-sm
+            className="px-6 py-2.5 rounded-xl border border-neon-cyan/40 text-neon-cyan font-mono text-sm
                        transition-all duration-300 hover:bg-neon-cyan/10 hover:border-neon-cyan
-                       hover:shadow-[0_0_20px_rgba(0,212,255,0.15)]"
+                       hover:shadow-neon-sm"
           >
             [- 收起分类]
           </button>

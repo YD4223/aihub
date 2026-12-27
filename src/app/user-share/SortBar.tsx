@@ -149,7 +149,7 @@ export default function SortBar({ tab, search, sort, layout: initialLayout }: So
                 title={`${LAYOUT_LABELS[key]}（点击切换，自动记住）`}
                 className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
                   active
-                    ? 'bg-neon-green/15 text-neon-green shadow-[inset_0_0_0_1px_rgba(0,255,136,0.45)]'
+                    ? 'bg-neon-green/15 text-neon-green shadow-[inset_0_0_0_1px_rgba(var(--accent-primary-rgb),0.45)]'
                     : 'text-cyber-muted-foreground hover:bg-cyber-muted hover:text-cyber-foreground'
                 }`}
               >

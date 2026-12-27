@@ -71,10 +71,10 @@ export default function SharePageClient({ mode }: SharePageClientProps) {
   }
 
   function getButtonStyle() {
-    if (isToolMode) return 'bg-neon-green text-[#04130b] hover:brightness-110'
-    if (isTechMode) return 'bg-neon-magenta text-[#160016] hover:brightness-110'
+    if (isToolMode) return 'bg-neon-green text-cyber-background hover:brightness-110'
+    if (isTechMode) return 'bg-neon-magenta text-cyber-background hover:brightness-110'
     if (isLotteryMode) return 'lottery-publish-btn'
-    return 'bg-neon-cyan text-[#03121a] hover:brightness-110'
+    return 'bg-neon-cyan text-cyber-background hover:brightness-110'
   }
 
   return (

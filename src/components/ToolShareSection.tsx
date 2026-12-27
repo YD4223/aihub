@@ -45,7 +45,7 @@ function stringToColor(str: string): string {
   for (let i = 0; i < str.length; i++) {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
-  const colors = ['#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#EF4444', '#6366F1']
+  const colors = ['#3B82F6', '#8B5CF6', '#EC4899', 'rgb(var(--accent-yellow-rgb))', '#10B981', '#EF4444', '#6366F1']
   return colors[Math.abs(hash) % colors.length]
 }
 
@@ -239,7 +239,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
               value={commentInput}
               onChange={e => setCommentInput(e.target.value)}
               placeholder={`分享你对 ${toolName} 的看法...`}
-              className="w-full h-20 p-3 bg-[#1a1a2e] border border-cyber-border resize-none focus:outline-none focus:border-neon-cyan text-sm text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground/50"
+              className="w-full h-20 p-3 bg-cyber-input border border-cyber-border resize-none focus:outline-none focus:border-neon-cyan text-sm text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground/50"
               style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
             />
             <div className="flex justify-end mt-2">
@@ -258,7 +258,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
 
         {/* 评论列表 — 固定高度可滚动 */}
         <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1"
-          style={{ scrollbarWidth: 'thin', scrollbarColor: '#2a2a3a transparent' }}>
+          style={{ scrollbarWidth: 'thin', scrollbarColor: 'var(--cyber-border) transparent' }}>
           {commentsLoading && comments.length === 0 ? (
             <div className="text-center py-12">
               <Loader2 className="w-8 h-8 animate-spin text-neon-cyan mx-auto mb-2" />

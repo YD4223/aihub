@@ -308,20 +308,20 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
       onClick={onClose}
     >
       <div 
-        className="bg-[#12121a] border border-[#2a2a3a] w-[90%] max-w-[500px] min-h-[400px] max-h-[80vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="bg-cyber-card border border-cyber-border w-[90%] max-w-[500px] min-h-[400px] max-h-[80vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
         style={{
           clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))'
         }}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2a2a3a] flex-shrink-0 bg-[#0a0a0f]">
-          <h2 className="text-lg font-bold text-[#e0e0e0] font-orbitron uppercase tracking-wider">
-            <span className="text-[#00ff88]">{'>'}</span> {isTechMode ? '发布技术分享' : isQaMode ? '提问' : isLotteryMode ? '发布抽奖' : '发布动态'}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-cyber-border flex-shrink-0 bg-cyber-background">
+          <h2 className="text-lg font-bold text-cyber-foreground font-orbitron uppercase tracking-wider">
+            <span className="text-neon-green">{'>'}</span> {isTechMode ? '发布技术分享' : isQaMode ? '提问' : isLotteryMode ? '发布抽奖' : '发布动态'}
           </h2>
           <button 
             onClick={onClose}
-            className="p-2 text-[#6b7280] hover:text-[#00ff88] hover:bg-[#1c1c2e] transition-all"
+            className="p-2 text-cyber-muted-foreground hover:text-neon-green hover:bg-cyber-muted transition-all"
             style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
           >
             <X className="w-5 h-5" />
@@ -333,7 +333,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
           {/* 用户信息 */}
           <div className="flex items-center gap-3 mb-4">
             <div 
-              className="w-10 h-10 flex items-center justify-center text-[#0a0a0f] font-bold text-sm flex-shrink-0 font-orbitron"
+              className="w-10 h-10 flex items-center justify-center text-cyber-background font-bold text-sm flex-shrink-0 font-orbitron"
               style={{ 
                 background: `linear-gradient(135deg, ${userColor} 0%, ${adjustColor(userColor, -30)} 100%)`,
                 clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))'
@@ -344,8 +344,8 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
             <div className="flex-1">
               {user ? (
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#e0e0e0] font-orbitron">{user.username}</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium border border-[#00ff88] text-[#00ff88]"
+                  <span className="font-bold text-cyber-foreground font-orbitron">{user.username}</span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium border border-neon-green text-neon-green"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                   >
                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -355,37 +355,37 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                   </span>
                 </div>
               ) : (
-                <span className="text-[#ff3366] text-sm font-mono">[错误] 请先登录</span>
+                <span className="text-neon-red text-sm font-mono">[错误] 请先登录</span>
               )}
             </div>
           </div>
           
           {/* 文本输入 */}
           {isTechMode && (
-            <div className="flex flex-wrap gap-1 mb-2 px-1 py-2 border border-[#2a2a3a] bg-[#0f0f1a]"
+            <div className="flex flex-wrap gap-1 mb-2 px-1 py-2 border border-cyber-border bg-cyber-input"
               style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
             >
-              <button onClick={() => insertMd('**', '**')} className="p-1.5 text-[#6b7280] hover:text-[#00ff88] hover:bg-[#1c1c2e] transition-all rounded" title="加粗 Ctrl+B">
+              <button onClick={() => insertMd('**', '**')} className="p-1.5 text-cyber-muted-foreground hover:text-neon-green hover:bg-cyber-muted transition-all rounded" title="加粗 Ctrl+B">
                 <Bold className="w-4 h-4" />
               </button>
-              <button onClick={() => insertMd('*', '*')} className="p-1.5 text-[#6b7280] hover:text-[#00ff88] hover:bg-[#1c1c2e] transition-all rounded" title="斜体 Ctrl+I">
+              <button onClick={() => insertMd('*', '*')} className="p-1.5 text-cyber-muted-foreground hover:text-neon-green hover:bg-cyber-muted transition-all rounded" title="斜体 Ctrl+I">
                 <Italic className="w-4 h-4" />
               </button>
-              <div className="w-px h-5 bg-[#2a2a3a] mx-1 self-center" />
-              <button onClick={() => insertMd('`', '`')} className="p-1.5 text-[#6b7280] hover:text-[#00d4ff] hover:bg-[#1c1c2e] transition-all rounded" title="行内代码">
+              <div className="w-px h-5 bg-cyber-border mx-1 self-center" />
+              <button onClick={() => insertMd('`', '`')} className="p-1.5 text-cyber-muted-foreground hover:text-neon-cyan hover:bg-cyber-muted transition-all rounded" title="行内代码">
                 <Code className="w-4 h-4" />
               </button>
-              <button onClick={() => insertMd('```\n', '\n```')} className="p-1.5 text-[#6b7280] hover:text-[#00d4ff] hover:bg-[#1c1c2e] transition-all rounded text-[10px] font-mono font-bold" title="代码块">
+              <button onClick={() => insertMd('```\n', '\n```')} className="p-1.5 text-cyber-muted-foreground hover:text-neon-cyan hover:bg-cyber-muted transition-all rounded text-[10px] font-mono font-bold" title="代码块">
                 &lt;/&gt;
               </button>
-              <div className="w-px h-5 bg-[#2a2a3a] mx-1 self-center" />
-              <button onClick={() => insertMd('## ', '')} className="p-1.5 text-[#6b7280] hover:text-[#f59e0b] hover:bg-[#1c1c2e] transition-all rounded text-xs font-bold" title="标题 H2">
+              <div className="w-px h-5 bg-cyber-border mx-1 self-center" />
+              <button onClick={() => insertMd('## ', '')} className="p-1.5 text-cyber-muted-foreground hover:text-neon-yellow hover:bg-cyber-muted transition-all rounded text-xs font-bold" title="标题 H2">
                 <Heading1 className="w-4 h-4" />
               </button>
-              <button onClick={() => insertMd('[', '](url)')} className="p-1.5 text-[#6b7280] hover:text-[#00ff88] hover:bg-[#1c1c2e] transition-all rounded" title="插入链接">
+              <button onClick={() => insertMd('[', '](url)')} className="p-1.5 text-cyber-muted-foreground hover:text-neon-green hover:bg-cyber-muted transition-all rounded" title="插入链接">
                 <Link className="w-4 h-4" />
               </button>
-              <button onClick={insertImageMd} className="p-1.5 text-[#6b7280] hover:text-[#00ff88] hover:bg-[#1c1c2e] transition-all rounded" title="插入图片">
+              <button onClick={insertImageMd} className="p-1.5 text-cyber-muted-foreground hover:text-neon-green hover:bg-cyber-muted transition-all rounded" title="插入图片">
                 <ImagePlus className="w-4 h-4" />
               </button>
             </div>
@@ -394,37 +394,37 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
           {isLotteryMode && (
             <div className="mb-3 space-y-2.5">
               <div>
-                <label className="mb-1 block font-mono text-[11px] text-[#f59e0b]">🎁 奖品名称 *</label>
+                <label className="mb-1 block font-mono text-[11px] text-neon-yellow">🎁 奖品名称 *</label>
                 <input
                   type="text"
                   value={prize}
                   onChange={(e) => setPrize(e.target.value)}
                   maxLength={100}
                   placeholder="例如：ChatGPT Plus 月卡 / 10 元红包 / 站内 500 积分"
-                  className="w-full bg-[#0a0a0f] border border-[#2a2a3a] px-3 py-2.5 text-sm text-[#e0e0e0] font-mono placeholder:text-[#4b5563] focus:outline-none focus:border-[#f59e0b] transition-all"
+                  className="w-full bg-cyber-background border border-cyber-border px-3 py-2.5 text-sm text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:outline-none focus:border-neon-yellow transition-all"
                   style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
                 />
               </div>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_140px]">
                 <div>
-                  <label className="mb-1 block font-mono text-[11px] text-[#f59e0b]">⏰ 开奖时间 *</label>
+                  <label className="mb-1 block font-mono text-[11px] text-neon-yellow">⏰ 开奖时间 *</label>
                   <input
                     type="datetime-local"
                     value={endsAt}
                     onChange={(e) => setEndsAt(e.target.value)}
-                    className="w-full bg-[#0a0a0f] border border-[#2a2a3a] px-3 py-2.5 text-sm text-[#e0e0e0] font-mono focus:outline-none focus:border-[#f59e0b] transition-all"
+                    className="w-full bg-cyber-background border border-cyber-border px-3 py-2.5 text-sm text-cyber-foreground font-mono focus:outline-none focus:border-neon-yellow transition-all"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))', colorScheme: 'dark' }}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[11px] text-[#f59e0b]">🏆 中奖人数 *</label>
+                  <label className="mb-1 block font-mono text-[11px] text-neon-yellow">🏆 中奖人数 *</label>
                   <input
                     type="number"
                     min={1}
                     max={100}
                     value={winnerCount}
                     onChange={(e) => setWinnerCount(e.target.value)}
-                    className="w-full bg-[#0a0a0f] border border-[#2a2a3a] px-3 py-2.5 text-sm text-[#e0e0e0] font-mono focus:outline-none focus:border-[#f59e0b] transition-all"
+                    className="w-full bg-cyber-background border border-cyber-border px-3 py-2.5 text-sm text-cyber-foreground font-mono focus:outline-none focus:border-neon-yellow transition-all"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
                   />
                 </div>
@@ -441,12 +441,12 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                 }
               }}
               placeholder={isTechMode ? '分享你的技术经验、教程、踩坑记录...\n支持 Markdown 格式' : isQaMode ? '描述你的问题，尽量详细一些...' : isLotteryMode ? '填写活动说明 / 抽奖规则（选填）...' : '分享你的生活...'}
-              className={`w-full ${isTechMode ? 'h-[300px]' : 'h-[120px]'} bg-[#0a0a0f] border text-[#e0e0e0] text-sm resize-none focus:outline-none transition-all p-4 font-mono ${
+              className={`w-full ${isTechMode ? 'h-[300px]' : 'h-[120px]'} bg-cyber-background border text-cyber-foreground text-sm resize-none focus:outline-none transition-all p-4 font-mono ${
                 content.length >= MAX_CONTENT
-                  ? 'border-[#ff3366] focus:border-[#ff3366] focus:shadow-[0_0_10px_#ff336640]'
+                  ? 'border-neon-red focus:border-neon-red focus:shadow-[0_0_10px_rgba(var(--accent-red-rgb),0.251)]'
                   : content.length >= MAX_CONTENT * 0.8
-                  ? 'border-[#f59e0b] focus:border-[#f59e0b] focus:shadow-[0_0_10px_#f59e0b40]'
-                  : 'border-[#2a2a3a] focus:border-[#00ff88] focus:shadow-[0_0_10px_#00ff8840]'
+                  ? 'border-neon-yellow focus:border-neon-yellow focus:shadow-[0_0_10px_rgba(var(--accent-yellow-rgb),0.251)]'
+                  : 'border-cyber-border focus:border-neon-green focus:shadow-[0_0_10px_rgba(var(--accent-primary-rgb),0.251)]'
               }`}
               style={{
                 clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))'
@@ -455,10 +455,10 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
             {/* 字数计数 */}
             <div className={`absolute bottom-2 right-3 text-xs font-mono ${
               content.length >= MAX_CONTENT
-                ? 'text-[#ff3366]'
+                ? 'text-neon-red'
                 : content.length >= MAX_CONTENT * 0.8
-                ? 'text-[#f59e0b]'
-                : 'text-[#4b5563]'
+                ? 'text-neon-yellow'
+                : 'text-cyber-muted-foreground'
             }`}>
               {content.length}/{MAX_CONTENT}
             </div>
@@ -466,10 +466,10 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
 
           {/* 话题标签输入 */}
           <div className="mt-3">
-            <div className="flex items-center gap-2 flex-wrap border border-[#2a2a3a] bg-[#0a0a0f] px-3 py-2"
+            <div className="flex items-center gap-2 flex-wrap border border-cyber-border bg-cyber-background px-3 py-2"
               style={{ clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))' }}
             >
-              <span className="text-[#00d4ff] text-xs font-mono">#</span>
+              <span className="text-neon-cyan text-xs font-mono">#</span>
               <input
                 type="text"
                 value={tagInput}
@@ -482,7 +482,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                 }}
                 onBlur={addTag}
                 placeholder="添加话题标签（输入后自动添加）"
-                className="flex-1 bg-transparent border-none outline-none text-[#e0e0e0] text-xs font-mono placeholder:text-[#4b5563]"
+                className="flex-1 bg-transparent border-none outline-none text-cyber-foreground text-xs font-mono placeholder:text-cyber-muted-foreground"
               />
             </div>
             {selectedTags.length > 0 && (
@@ -490,11 +490,11 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                 {selectedTags.map((tag, i) => (
                   <span
                     key={i}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono bg-[#00d4ff]/10 border border-[#00d4ff]/30 text-[#00d4ff]"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan"
                     style={{ clipPath: 'polygon(0 0, calc(100% - 3px) 0, 100% 3px, 100% 100%, 3px 100%, 0 calc(100% - 3px))' }}
                   >
                     # {tag}
-                    <button onClick={() => removeTag(i)} className="text-[#6b7280] hover:text-[#ff3366] transition-colors ml-0.5">×</button>
+                    <button onClick={() => removeTag(i)} className="text-cyber-muted-foreground hover:text-neon-red transition-colors ml-0.5">×</button>
                   </span>
                 ))}
               </div>
@@ -503,16 +503,16 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
 
           {/* 规则提示 */}
           <div className="flex items-center gap-4 mt-2 px-1">
-            <span className="text-[10px] font-mono text-[#4b5563]">
-              {'>'} 文字上限 <span className="text-[#00d4ff]">{MAX_CONTENT}</span> 字
+            <span className="text-[10px] font-mono text-cyber-muted-foreground">
+              {'>'} 文字上限 <span className="text-neon-cyan">{MAX_CONTENT}</span> 字
             </span>
             {!isQaMode && (
-              <span className="text-[10px] font-mono text-[#4b5563]">
-                {'>'} 图片上限 <span className="text-[#00d4ff]">{MAX_IMAGES}</span> 张
+              <span className="text-[10px] font-mono text-cyber-muted-foreground">
+                {'>'} 图片上限 <span className="text-neon-cyan">{MAX_IMAGES}</span> 张
               </span>
             )}
             {images.length > 1 && (
-              <span className="text-[10px] font-mono text-[#00ff88]">
+              <span className="text-[10px] font-mono text-neon-green">
                 {'>'} 拖拽图片可调整顺序
               </span>
             )}
@@ -527,7 +527,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                 className={`relative w-20 h-20 group cursor-move transition-all duration-200 ${
                   draggedIndex === idx ? 'opacity-50 scale-95' : ''
                 } ${
-                  dragOverIndex === idx && draggedIndex !== idx ? 'scale-105 ring-2 ring-[#00ff88]' : ''
+                  dragOverIndex === idx && draggedIndex !== idx ? 'scale-105 ring-2 ring-neon-green' : ''
                 }`}
                 draggable
                 onDragStart={() => handleDragStart(idx)}
@@ -537,7 +537,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                 title="拖拽可调整顺序"
               >
                 {/* 序号标识 */}
-                <div className="absolute -top-1.5 -left-1.5 w-5 h-5 bg-[#00ff88] text-[#0a0a0f] text-[10px] font-bold flex items-center justify-center z-10"
+                <div className="absolute -top-1.5 -left-1.5 w-5 h-5 bg-neon-green text-cyber-background text-[10px] font-bold flex items-center justify-center z-10"
                   style={{
                     clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))'
                   }}
@@ -545,20 +545,20 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                   {idx + 1}
                 </div>
                 {/* 拖拽手柄 */}
-                <div className="absolute top-0 right-0 p-1 bg-[#0a0a0f]/80 text-[#6b7280] opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                <div className="absolute top-0 right-0 p-1 bg-cyber-background/80 text-cyber-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity z-10">
                   <GripVertical className="w-3 h-3" />
                 </div>
                 <img 
                   src={img} 
                   alt="" 
-                  className="w-full h-full object-cover border border-[#2a2a3a]"
+                  className="w-full h-full object-cover border border-cyber-border"
                   style={{
                     clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))'
                   }}
                 />
                 <button 
                   onClick={() => removeImage(idx)}
-                  className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-[#ff3366] text-[#0a0a0f] text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all font-bold z-10"
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-neon-red text-cyber-background text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all font-bold z-10"
                   style={{
                     clipPath: 'polygon(0 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 2px 100%, 0 calc(100% - 2px))'
                   }}
@@ -570,7 +570,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
             {images.length < MAX_IMAGES && (
               <button 
                 onClick={() => fileInputRef.current?.click()}
-                className="w-20 h-20 border-2 border-dashed border-[#2a2a3a] bg-[#0a0a0f] text-[#6b7280] flex items-center justify-center hover:border-[#00ff88] hover:text-[#00ff88] hover:bg-[#1c1c2e] transition-all"
+                className="w-20 h-20 border-2 border-dashed border-cyber-border bg-cyber-background text-cyber-muted-foreground flex items-center justify-center hover:border-neon-green hover:text-neon-green hover:bg-cyber-muted transition-all"
                 style={{
                   clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))'
                 }}
@@ -590,7 +590,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
 
           {/* 错误提示 */}
           {error && (
-            <div className="mt-4 p-3 bg-[#ff3366]/10 border border-[#ff3366] text-[#ff3366] text-sm font-mono"
+            <div className="mt-4 p-3 bg-neon-red/10 border border-neon-red text-neon-red text-sm font-mono"
               style={{
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))'
               }}
@@ -601,7 +601,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
           
           {/* 审核提示 */}
           {reviewNotice && (
-            <div className="mt-4 p-3 bg-[#f59e0b]/10 border border-[#f59e0b] text-[#f59e0b] text-sm font-mono animate-in fade-in slide-in-from-bottom-2 duration-300"
+            <div className="mt-4 p-3 bg-neon-yellow/10 border border-neon-yellow text-neon-yellow text-sm font-mono animate-in fade-in slide-in-from-bottom-2 duration-300"
               style={{
                 clipPath: 'polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))'
               }}
@@ -612,8 +612,8 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
                 </svg>
                 <span>帖子已提交，等待管理员审核通过后即可显示</span>
               </div>
-              <div className="mt-2 h-1 bg-[#f59e0b]/20 rounded-full overflow-hidden">
-                <div className="h-full bg-[#f59e0b] rounded-full animate-pulse" style={{ width: '60%' }} />
+              <div className="mt-2 h-1 bg-neon-yellow/20 rounded-full overflow-hidden">
+                <div className="h-full bg-neon-yellow rounded-full animate-pulse" style={{ width: '60%' }} />
               </div>
             </div>
           )}
@@ -624,8 +624,8 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
             disabled={isSubmitting || reviewNotice}
             className={`w-full mt-5 py-3 font-bold text-sm flex items-center justify-center gap-2 transition-all uppercase tracking-wider font-orbitron ${
               isSubmitting 
-                ? 'bg-[#1c1c2e] text-[#6b7280] cursor-not-allowed' 
-                : 'bg-[#00ff88] text-[#0a0a0f] hover:bg-[#00ff88]/90 hover:shadow-[0_0_20px_#00ff8860]'
+                ? 'bg-cyber-muted text-cyber-muted-foreground cursor-not-allowed' 
+                : 'bg-neon-green text-cyber-background hover:bg-neon-green/90 hover:shadow-[0_0_20px_rgba(var(--accent-primary-rgb),0.376)]'
             }`}
             style={{
               clipPath: 'polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))'
@@ -677,7 +677,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#00ff88', '#00d4ff', '#ff00ff', '#ff3366', '#f59e0b',
+    'rgb(var(--accent-primary-rgb))', 'rgb(var(--accent-cyan-rgb))', 'rgb(var(--accent-magenta-rgb))', 'rgb(var(--accent-red-rgb))', 'rgb(var(--accent-yellow-rgb))',
     '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'
   ]
   return colors[Math.abs(hash) % colors.length]

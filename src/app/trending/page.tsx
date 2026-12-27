@@ -74,7 +74,7 @@ export default async function TrendingPage() {
         {/* Animated gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-neon-magenta/15 via-transparent to-neon-yellow/10" />
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(255,0,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,255,0.02) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px)',
           backgroundSize: '50px 50px'
         }} />
 

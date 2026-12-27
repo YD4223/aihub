@@ -11,6 +11,7 @@ body:has(.admin-page-root) {
 /* 后台不显示站点装饰性背景遮罩 */
 body:has(.admin-page-root) .grid-pattern,
 body:has(.admin-page-root) .circuit-pattern,
+body:has(.admin-page-root) .snow-field,
 body:has(.admin-page-root) .light-only {
   display: none !important;
 }

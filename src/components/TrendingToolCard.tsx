@@ -68,7 +68,7 @@ export default function TrendingToolCard({ tool, rank, tab }: TrendingToolCardPr
           clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))'
         }}
       >
-        <div className="bg-cyber-card border border-cyber-border p-5 hover:border-neon-magenta/50 hover:shadow-[0_0_25px_rgba(255,0,255,0.15)] transition-all duration-300 flex items-center gap-5">
+        <div className="bg-cyber-card border border-cyber-border p-5 hover:border-neon-magenta/50 hover:shadow-[0_0_25px_rgba(var(--accent-magenta-rgb),0.15)] transition-all duration-300 flex items-center gap-5">
           {/* Rank */}
           <div className={`w-14 h-14 flex items-center justify-center flex-shrink-0 font-orbitron font-black text-2xl border-2 ${getRankStyle(rank)}`}
             style={{

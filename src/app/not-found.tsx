@@ -9,7 +9,7 @@ export default function NotFound() {
         <div className="text-center mb-8">
           <div className="relative inline-block">
             <div className="text-[120px] font-orbitron font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-magenta to-neon-cyan select-none leading-none"
-              style={{ textShadow: '0 0 40px rgba(255,0,255,0.3)' }}>
+              style={{ textShadow: '0 0 40px rgba(var(--accent-magenta-rgb),0.3)' }}>
               404
             </div>
             <div className="absolute -top-2 -right-2 w-4 h-4 bg-neon-magenta animate-pulse" 
@@ -55,7 +55,7 @@ export default function NotFound() {
         <div className="flex gap-3">
           <Link
             href="/"
-            className="flex-1 flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-[#00ff88] to-[#00d4ff] text-[#0a0a0f] font-orbitron font-bold text-sm hover:shadow-[0_0_24px_rgba(0,255,136,0.35)] transition-all tracking-wider"
+            className="flex-1 flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background font-orbitron font-bold text-sm hover:shadow-[0_0_24px_rgba(var(--accent-primary-rgb),0.35)] transition-all tracking-wider"
             style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
           >
             <Home className="w-4 h-4" />

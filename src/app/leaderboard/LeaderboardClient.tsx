@@ -62,9 +62,9 @@ export interface LeaderboardData {
 type TabKey = keyof LeaderboardData
 
 const TAB_CONFIG = {
-  shares: { label: '热门分享', icon: Flame, activeBg: 'bg-gradient-to-r from-neon-green to-emerald-500 text-cyber-background shadow-[0_0_15px_rgba(0,255,136,0.5)]' },
-  users: { label: '活跃用户', icon: Users, activeBg: 'bg-gradient-to-r from-neon-magenta to-pink-600 text-cyber-background shadow-[0_0_15px_rgba(255,0,255,0.5)]' },
-  trending: { label: '趋势上升', icon: TrendingUp, activeBg: 'bg-gradient-to-r from-neon-cyan to-blue-500 text-cyber-background shadow-[0_0_15px_rgba(0,212,255,0.5)]' },
+  shares: { label: '热门分享', icon: Flame, activeBg: 'bg-gradient-to-r from-neon-green to-emerald-500 text-cyber-background shadow-[0_0_15px_rgba(var(--accent-primary-rgb),0.5)]' },
+  users: { label: '活跃用户', icon: Users, activeBg: 'bg-gradient-to-r from-neon-magenta to-pink-600 text-cyber-background shadow-[0_0_15px_rgba(var(--accent-magenta-rgb),0.5)]' },
+  trending: { label: '趋势上升', icon: TrendingUp, activeBg: 'bg-gradient-to-r from-neon-cyan to-blue-500 text-cyber-background shadow-[0_0_15px_rgba(var(--accent-cyan-rgb),0.5)]' },
 } as const
 
 function getTypeLabel(type: string) {
@@ -117,7 +117,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#00ff88', '#00d4ff', '#ff00ff', '#ff3366', '#f59e0b',
+    'rgb(var(--accent-primary-rgb))', 'rgb(var(--accent-cyan-rgb))', 'rgb(var(--accent-magenta-rgb))', 'rgb(var(--accent-red-rgb))', 'rgb(var(--accent-yellow-rgb))',
     '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#84cc16'
   ]
   return colors[Math.abs(hash) % colors.length]
@@ -231,7 +231,7 @@ export default function LeaderboardClient({ data, renderedAt }: { data: Leaderbo
                     ) : (
                       <div
                         className="w-5 h-5 flex items-center justify-center text-[8px] font-bold text-cyber-background clip-chamfer-sm flex-shrink-0"
-                        style={{ background: `linear-gradient(135deg, ${stringToColor(item.user?.username || '?')}, #00d4ff)` }}
+                        style={{ background: `linear-gradient(135deg, ${stringToColor(item.user?.username || '?')}, rgb(var(--accent-cyan-rgb)))` }}
                       >
                         {item.user?.username?.charAt(0).toUpperCase() || '?'}
                       </div>
@@ -308,13 +308,13 @@ export default function LeaderboardClient({ data, renderedAt }: { data: Leaderbo
 
                 {/* 头像 */}
                 {item.avatarUrl ? (
-                  <div className="w-10 h-10 clip-chamfer-sm overflow-hidden flex-shrink-0 border-2 border-neon-green/30 shadow-[0_0_8px_rgba(0,255,136,0.15)]">
+                  <div className="w-10 h-10 clip-chamfer-sm overflow-hidden flex-shrink-0 border-2 border-neon-green/30 shadow-[0_0_8px_rgba(var(--accent-primary-rgb),0.15)]">
                     <img src={item.avatarUrl} alt="" className="w-full h-full object-cover" />
                   </div>
                 ) : (
                   <div
                     className="w-10 h-10 flex items-center justify-center text-sm font-bold text-cyber-background clip-chamfer-sm flex-shrink-0"
-                    style={{ background: `linear-gradient(135deg, ${stringToColor(item.username || '?')}, #00ff88)` }}
+                    style={{ background: `linear-gradient(135deg, ${stringToColor(item.username || '?')}, rgb(var(--accent-primary-rgb)))` }}
                   >
                     {item.username?.charAt(0).toUpperCase() || '?'}
                   </div>
@@ -381,8 +381,8 @@ export default function LeaderboardClient({ data, renderedAt }: { data: Leaderbo
                       <span className="text-lg font-orbitron font-bold text-cyber-muted-foreground">#{index + 1}</span>
                     )}
                   </div>
-                  <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-neon-cyan/20 to-blue-500/20 border border-neon-cyan/30 clip-chamfer-sm flex-shrink-0 shadow-[0_0_8px_rgba(0,212,255,0.1)]">
-                    <span className="text-lg font-bold text-neon-cyan font-orbitron drop-shadow-[0_0_4px_rgba(0,212,255,0.3)]">
+                  <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-neon-cyan/20 to-blue-500/20 border border-neon-cyan/30 clip-chamfer-sm flex-shrink-0 shadow-[0_0_8px_rgba(var(--accent-cyan-rgb),0.1)]">
+                    <span className="text-lg font-bold text-neon-cyan font-orbitron drop-shadow-[0_0_4px_rgba(var(--accent-cyan-rgb),0.3)]">
                       {item.name?.charAt(0).toUpperCase() || '?'}
                     </span>
                   </div>

@@ -43,11 +43,11 @@ function stringToNeonColor(str: string): { bg: string; border: string; text: str
   }
   
   const neonColors = [
-    { bg: 'rgba(0, 255, 136, 0.1)', border: 'rgba(0, 255, 136, 0.3)', text: '#00ff88' },
-    { bg: 'rgba(0, 212, 255, 0.1)', border: 'rgba(0, 212, 255, 0.3)', text: '#00d4ff' },
-    { bg: 'rgba(255, 0, 255, 0.1)', border: 'rgba(255, 0, 255, 0.3)', text: '#ff00ff' },
+    { bg: 'rgba(var(--accent-primary-rgb),0.1)', border: 'rgba(var(--accent-primary-rgb),0.3)', text: 'rgb(var(--accent-primary-rgb))' },
+    { bg: 'rgba(var(--accent-cyan-rgb),0.1)', border: 'rgba(var(--accent-cyan-rgb),0.3)', text: 'rgb(var(--accent-cyan-rgb))' },
+    { bg: 'rgba(var(--accent-magenta-rgb),0.1)', border: 'rgba(var(--accent-magenta-rgb),0.3)', text: 'rgb(var(--accent-magenta-rgb))' },
     { bg: 'rgba(255, 255, 0, 0.1)', border: 'rgba(255, 255, 0, 0.3)', text: '#ffff00' },
-    { bg: 'rgba(255, 51, 102, 0.1)', border: 'rgba(255, 51, 102, 0.3)', text: '#ff3366' },
+    { bg: 'rgba(var(--accent-red-rgb),0.1)', border: 'rgba(var(--accent-red-rgb),0.3)', text: 'rgb(var(--accent-red-rgb))' },
   ]
   
   return neonColors[Math.abs(hash) % neonColors.length]

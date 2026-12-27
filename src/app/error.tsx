@@ -8,7 +8,7 @@ export default function Error({
   reset: () => void
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0a0a0f]">
+    <div className="min-h-screen flex items-center justify-center bg-cyber-background">
       <div className="text-center px-6">
         <h2 className="text-2xl font-bold text-cyber-foreground mb-4 font-orbitron">出错了</h2>
         <p className="text-cyber-muted-foreground font-mono text-sm mb-6">

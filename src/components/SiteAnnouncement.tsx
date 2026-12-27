@@ -49,7 +49,7 @@ export default function SiteAnnouncement() {
     <div
       role="region"
       aria-label="站内公告"
-      className="relative overflow-hidden rounded-2xl border border-neon-green/35 bg-cyber-card shadow-[0_0_32px_rgba(0,255,136,0.08)]"
+      className="relative overflow-hidden rounded-2xl border border-neon-green/35 bg-cyber-card shadow-[0_0_32px_rgba(var(--accent-primary-rgb),0.08)]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -61,7 +61,7 @@ export default function SiteAnnouncement() {
 
       <div className="relative flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5">
         {/* 喇叭图标 */}
-        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-neon-green text-[#04130b] shadow-[0_0_18px_rgba(0,255,136,0.45)]">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-neon-green text-cyber-background shadow-[0_0_18px_rgba(var(--accent-primary-rgb),0.45)]">
           <Megaphone className="h-5 w-5" />
         </div>
 
@@ -87,7 +87,7 @@ export default function SiteAnnouncement() {
                 title={`第 ${i + 1} 条`}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   i === current
-                    ? 'w-5 bg-neon-green shadow-[0_0_8px_rgba(0,255,136,0.6)]'
+                    ? 'w-5 bg-neon-green shadow-[0_0_8px_rgba(var(--accent-primary-rgb),0.6)]'
                     : 'w-1.5 bg-cyber-muted-foreground/40 hover:bg-neon-green/60'
                 }`}
               />

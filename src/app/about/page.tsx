@@ -68,7 +68,7 @@ function TimelineItem({ year, title, desc, isLast = false }: { year: string; tit
     <div className="flex gap-6">
       {/* Line */}
       <div className="flex flex-col items-center">
-        <div className="w-3 h-3 rounded-full bg-neon-cyan border-2 border-neon-cyan shadow-[0_0_8px_#00d4ff] flex-shrink-0 mt-1" />
+        <div className="w-3 h-3 rounded-full bg-neon-cyan border-2 border-neon-cyan shadow-[0_0_8px_rgb(var(--accent-cyan-rgb))] flex-shrink-0 mt-1" />
         {!isLast && <div className="w-px flex-1 bg-gradient-to-b from-neon-cyan/50 to-transparent mt-1" />}
       </div>
       {/* Content */}

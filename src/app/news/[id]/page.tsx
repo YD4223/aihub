@@ -78,7 +78,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
       <div className="relative border-b border-cyber-border overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-neon-cyan/10 via-transparent to-neon-magenta/10" />
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(var(--accent-cyan-rgb),0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-cyan-rgb),0.03) 1px, transparent 1px)',
           backgroundSize: '40px 40px'
         }} />
         
@@ -123,7 +123,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
                 }}
               >
                 <div className="absolute inset-0 opacity-20" style={{
-                  backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.1) 2px, rgba(0,212,255,0.1) 4px)'
+                  backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-cyan-rgb),0.1) 2px, rgba(var(--accent-cyan-rgb),0.1) 4px)'
                 }} />
                 <span className="text-7xl relative z-10">📰</span>
               </div>
@@ -270,7 +270,7 @@ function stringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash)
   }
   const colors = [
-    '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981',
+    '#3B82F6', '#8B5CF6', '#EC4899', 'rgb(var(--accent-yellow-rgb))', '#10B981',
     '#EF4444', '#6366F1', '#14B8A6', '#F97316', '#84CC16'
   ]
   return colors[Math.abs(hash) % colors.length]

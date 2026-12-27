@@ -255,7 +255,7 @@ export default function EditProfilePage() {
                   <div 
                     className="w-20 h-20 flex items-center justify-center text-cyber-background text-2xl font-bold"
                     style={{ 
-                      background: 'linear-gradient(135deg, #00d4ff 0%, #7b2cbf 100%)',
+                      background: 'linear-gradient(135deg, rgb(var(--accent-cyan-rgb)) 0%, #7b2cbf 100%)',
                       clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                     }}
                   >
