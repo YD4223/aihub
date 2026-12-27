@@ -72,15 +72,15 @@ export default function AchievementWall({ userId }: { userId: number }) {
             <button
               key={ach.id}
               onClick={() => setSelected(ach)}
-              className={`group relative flex flex-col items-center gap-2 p-4 clip-chamfer-sm border transition-all duration-200 ${
+              className={`group relative flex flex-col items-center gap-2 rounded-2xl border p-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 ${
                 ach.unlocked
-                  ? 'bg-neon-green/5 border-neon-green/40 hover:bg-neon-green/10 hover:border-neon-green hover:shadow-[0_0_10px_rgba(var(--accent-primary-rgb),0.15)]'
-                  : 'bg-cyber-background/50 border-cyber-border/40 hover:border-cyber-muted-foreground/30 cursor-pointer'
+                  ? 'border-neon-green/40 bg-neon-green/[0.07] shadow-[inset_0_1px_0_var(--glass-highlight),0_8px_20px_rgba(var(--accent-primary-rgb),0.12)] hover:border-neon-green/70 hover:bg-neon-green/10'
+                  : 'cursor-pointer border-cyber-border/50 bg-cyber-card/40 shadow-[inset_0_1px_0_var(--glass-highlight)] hover:border-cyber-muted-foreground/40'
               }`}
             >
               {/* 已解锁发光效果 */}
               {ach.unlocked && (
-                <div className="absolute inset-0 clip-chamfer-sm bg-gradient-to-br from-neon-green/5 via-transparent to-transparent pointer-events-none" />
+                <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-neon-green/10 via-transparent to-transparent" />
               )}
 
               {/* 图标 */}
@@ -121,20 +121,20 @@ export default function AchievementWall({ userId }: { userId: number }) {
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setSelected(null)}>
           <div
-            className="bg-cyber-card border border-cyber-border clip-chamfer p-6 max-w-sm w-full mx-4 relative"
+            className="relative mx-4 w-full max-w-sm rounded-2xl border border-cyber-border/70 bg-cyber-card/90 p-6 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_64px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
             onClick={e => e.stopPropagation()}
           >
             <button
               onClick={() => setSelected(null)}
-              className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center border border-cyber-border clip-chamfer-sm text-cyber-muted-foreground hover:text-cyber-foreground hover:border-neon-green transition-colors"
+              className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-cyber-border/70 text-cyber-muted-foreground transition-colors hover:border-neon-green/60 hover:text-cyber-foreground"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="text-center">
               {/* 大图标 */}
-              <div className={`w-16 h-16 mx-auto mb-4 flex items-center justify-center clip-chamfer ${
-                selected.unlocked ? 'bg-neon-green/10 border border-neon-green/40' : 'bg-cyber-background border border-cyber-border'
+              <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border ${
+                selected.unlocked ? 'border-neon-green/40 bg-neon-green/10 shadow-[0_0_24px_rgba(var(--accent-primary-rgb),0.2)]' : 'border-cyber-border/70 bg-cyber-card/50'
               }`}>
                 {(() => {
                   const Icon = ICON_MAP[selected.icon]
@@ -154,10 +154,10 @@ export default function AchievementWall({ userId }: { userId: number }) {
                 {selected.description}
               </p>
 
-              <div className={`px-3 py-2 clip-chamfer-sm text-xs font-mono ${
+              <div className={`rounded-xl border px-3 py-2 font-mono text-xs ${
                 selected.unlocked
-                  ? 'bg-neon-green/10 text-neon-green border border-neon-green/30'
-                  : 'bg-cyber-background text-cyber-muted-foreground/60 border border-cyber-border'
+                  ? 'border-neon-green/30 bg-neon-green/10 text-neon-green'
+                  : 'border-cyber-border/70 bg-cyber-card/45 text-cyber-muted-foreground'
               }`}>
                 {selected.unlocked ? (
                   <>✅ 已解锁 · {new Date(selected.unlockedAt!).toLocaleDateString('zh-CN')}</>

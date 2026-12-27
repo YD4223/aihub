@@ -64,12 +64,11 @@ export default function FavoriteButton({ toolId, toolData }: FavoriteButtonProps
     <button
       onClick={handleFavorite}
       disabled={loading}
-      className={`flex items-center gap-2 px-6 py-3 font-orbitron font-medium transition-all ${
+      className={`flex items-center gap-2 rounded-xl border px-5 py-3 font-mono text-sm font-semibold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60 ${
         isFavorited
-          ? 'bg-neon-magenta/20 text-neon-magenta border border-neon-magenta hover:bg-neon-magenta/30'
-          : 'bg-cyber-muted/30 text-cyber-foreground border border-cyber-border hover:border-neon-magenta hover:text-neon-magenta'
+          ? 'border-neon-magenta/60 bg-neon-magenta/15 text-neon-magenta shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_22px_rgba(var(--accent-magenta-rgb),0.22)]'
+          : 'border-cyber-border bg-cyber-card/55 text-cyber-foreground shadow-[inset_0_1px_0_var(--glass-highlight)] hover:border-neon-magenta/60 hover:text-neon-magenta'
       }`}
-      style={{ borderRadius: '8px' }}
     >
       <Bookmark className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
       {isFavorited ? '已收藏' : '收藏'}

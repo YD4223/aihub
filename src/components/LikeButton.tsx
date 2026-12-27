@@ -65,12 +65,11 @@ export default function LikeButton({ toolId, toolData }: LikeButtonProps) {
     <button
       onClick={handleLike}
       disabled={loading}
-      className={`flex items-center gap-2 px-6 py-3 font-orbitron font-medium transition-all ${
+      className={`flex items-center gap-2 rounded-xl border px-5 py-3 font-mono text-sm font-semibold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60 ${
         isLiked
-          ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan hover:bg-neon-cyan/30'
-          : 'bg-cyber-muted/30 text-cyber-foreground border border-cyber-border hover:border-neon-cyan hover:text-neon-cyan'
+          ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_22px_rgba(var(--accent-cyan-rgb),0.22)]'
+          : 'border-cyber-border bg-cyber-card/55 text-cyber-foreground shadow-[inset_0_1px_0_var(--glass-highlight)] hover:border-neon-cyan/60 hover:text-neon-cyan'
       }`}
-      style={{ borderRadius: '8px' }}
     >
       <ThumbsUp className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
       {isLiked ? '已点赞' : '点赞'}

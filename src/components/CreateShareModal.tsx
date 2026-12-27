@@ -400,22 +400,19 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
   const remaining = MAX_CONTENT_LENGTH - content.length
 
   return createPortal(
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.8)' }}>
-      {/* 弹窗主体 - 简化测试 */}
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      {/* 弹窗主体 - 玻璃拟态 */}
       <div
-        className="relative w-full max-w-lg rounded-lg shadow-2xl overflow-hidden"
-        style={{
-          backgroundColor: 'var(--cyber-card)',
-          border: '2px solid rgb(var(--accent-cyan-rgb))',
-          minHeight: '300px'
-        }}
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-cyber-border/70 bg-cyber-card/90 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_64px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
       >
-        {/* Header - 简化 */}
-        <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'var(--cyber-border)' }}>
-          <h2 className="text-cyber-foreground font-bold text-base">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-cyber-border/70 px-5 py-3.5">
+          <h2 className="font-orbitron text-base font-bold text-cyber-foreground">
             {mode === 'tool' ? '分享使用体验' : '发布动态'}
           </h2>
-          <button onClick={onClose} className="text-cyber-foreground/50 hover:text-cyber-foreground text-xl transition-colors">×</button>
+          <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-lg text-cyber-foreground/60 transition-colors hover:bg-cyber-muted/40 hover:text-cyber-foreground">
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         {/* 内容 */}
@@ -441,14 +438,9 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
               value={content}
               onChange={handleContentChange}
               placeholder={mode === 'life' ? '分享你的美好生活...' : '这个工具怎么样？说说你的体验...'}
-              className="w-full h-24 resize-none rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-neon-cyan/50 font-mono"
-              style={{
-                backgroundColor: 'var(--cyber-background)',
-                color: 'var(--cyber-foreground)',
-                border: '1px solid var(--cyber-border)'
-              }}
+              className="input-cyber-flat h-24 w-full resize-none !px-4 !py-3 text-sm font-mono"
             />
-            <span className={`absolute bottom-2 right-3 text-xs font-mono ${content.length >= MAX_CONTENT_LENGTH - 20 ? 'text-neon-pink' : 'text-cyber-foreground/30'}`}>
+            <span className={`absolute bottom-2 right-3 font-mono text-xs ${content.length >= MAX_CONTENT_LENGTH - 20 ? 'text-neon-magenta' : 'text-cyber-muted-foreground/60'}`}>
               {content.length}/{MAX_CONTENT_LENGTH}
             </span>
           </div>
@@ -457,7 +449,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
           {mode === 'tool' && (
             <div ref={toolSearchRef} className="mt-4">
               {selectedTool ? (
-                <div className="flex items-center gap-2 p-2 bg-neon-cyan/5 rounded-lg border border-neon-cyan/20">
+                <div className="flex items-center gap-2 rounded-xl border border-neon-cyan/25 bg-neon-cyan/[0.06] p-2">
                   {selectedTool.logoUrl ? (
                     <img src={selectedTool.logoUrl} alt={selectedTool.name} className="w-6 h-6 rounded object-cover" />
                   ) : (
@@ -467,7 +459,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
                   )}
                   <span className="text-sm text-cyber-foreground flex-1">{selectedTool.name}</span>
                   {!defaultTool && (
-                    <button onClick={() => { setSelectedTool(null); setToolSearch('') }} className="text-xs text-cyber-foreground/40 hover:text-neon-pink px-1">更换</button>
+                    <button onClick={() => { setSelectedTool(null); setToolSearch('') }} className="px-1 font-mono text-xs text-cyber-muted-foreground hover:text-neon-magenta">更换</button>
                   )}
                 </div>
               ) : (
@@ -479,17 +471,17 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
                     onChange={e => { setToolSearch(e.target.value); setShowToolDropdown(true) }}
                     onFocus={() => setShowToolDropdown(true)}
                     placeholder="搜索要评价的工具..."
-                    className="w-full pl-9 pr-4 py-2 bg-cyber-background rounded-lg border border-cyber-border text-sm text-cyber-foreground placeholder-cyber-foreground/30 focus:outline-none focus:border-neon-cyan/50 font-mono"
+                    className="input-cyber-flat w-full !py-2 !pl-9 !pr-4 text-sm font-mono"
                   />
                   {isSearchingTool && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-cyber-foreground/30 animate-spin" />}
 
                   {showToolDropdown && toolResults.length > 0 && (
-                    <div className="absolute z-10 w-full mt-1 rounded-lg shadow-lg max-h-40 overflow-y-auto bg-cyber-card border border-cyber-border">
+                    <div className="absolute z-10 mt-1 max-h-40 w-full overflow-y-auto rounded-xl border border-cyber-border/70 bg-cyber-card/95 shadow-xl backdrop-blur-xl">
                       {toolResults.map(tool => (
                         <button
                           key={tool.id}
                           onClick={() => { setSelectedTool(tool); setToolSearch(''); setShowToolDropdown(false) }}
-                          className="w-full flex items-center gap-2 px-3 py-2 hover:bg-neon-cyan/10 text-left transition-colors"
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-neon-cyan/10"
                         >
                           {tool.logoUrl ? (
                             <img src={tool.logoUrl} alt={tool.name} className="w-6 h-6 rounded object-cover" />
@@ -522,7 +514,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
                   <img
                     src={img}
                     alt=""
-                    className="w-full h-full object-cover rounded-lg border border-cyber-border"
+                    className="h-full w-full object-cover"
                   />
                   <button
                     onClick={() => removeImage(idx)}
@@ -550,8 +542,8 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
                     
                     {/* 播放按钮 - 居中 */}
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-14 h-14 bg-white/95 rounded-full flex items-center justify-center shadow-2xl backdrop-blur-sm group-hover:scale-110 transition-transform duration-300">
-                        <Play className="w-6 h-6 text-gray-900 ml-1" fill="currentColor" />
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 shadow-2xl backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
+                        <Play className="ml-1 h-6 w-6 text-slate-900" fill="currentColor" />
                       </div>
                     </div>
                     
@@ -577,10 +569,10 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
                   {/* 视频信息 - 卡片下方 */}
                   {videoInfo && (
                     <div className="mt-3 flex items-center gap-3 text-xs">
-                      <span className="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full font-medium">
+                      <span className="rounded-full border border-cyber-border/60 bg-cyber-muted/40 px-2.5 py-1 font-mono text-cyber-muted-foreground">
                         {formatFileSize(videoInfo.size)}
                       </span>
-                      <span className="text-gray-400">
+                      <span className="font-mono text-cyber-muted-foreground/70">
                         {videoInfo.width} × {videoInfo.height}
                       </span>
                     </div>
@@ -590,7 +582,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
               
               {/* 视频处理中 */}
               {videoProcessing && (
-                <div className={`${mode === 'life' ? 'w-48 h-32' : 'w-40 h-28'} bg-cyber-background border border-cyber-border rounded-xl flex flex-col items-center justify-center gap-2`}>
+                <div className={`flex flex-col items-center justify-center gap-2 rounded-xl border border-cyber-border/60 bg-cyber-card/40 ${mode === 'life' ? 'h-32 w-48' : 'h-28 w-40'}`}>
                   <Loader2 className="w-8 h-8 text-neon-cyan animate-spin" />
                   <span className="text-xs text-cyber-foreground/50 font-mono">处理中...</span>
                 </div>
@@ -600,7 +592,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
               {!video && images.length < imageConfig.maxCount && (
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border border-dashed border-cyber-border rounded-lg flex items-center justify-center text-cyber-foreground/30 hover:border-neon-cyan/50 hover:text-neon-cyan transition-colors ${mode === 'life' ? 'w-20 h-20' : 'w-16 h-16'}`}
+                  className={`flex items-center justify-center rounded-xl border border-dashed border-cyber-border/80 bg-cyber-card/30 text-cyber-muted-foreground/60 transition-colors hover:border-neon-cyan/50 hover:text-neon-cyan ${mode === 'life' ? 'h-20 w-20' : 'h-16 w-16'}`}
                 >
                   <ImageIcon className="w-5 h-5" />
                 </button>
@@ -616,7 +608,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
 
             {/* 错误提示 - 统一显示 */}
             {(error || videoError) && (
-              <div className="mt-3 flex items-center gap-2 p-2.5 bg-neon-pink/10 border border-neon-pink/30 rounded-lg text-xs text-neon-pink font-mono">
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-neon-red/30 bg-neon-red/10 p-2.5 font-mono text-xs text-neon-red">
                 <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
                 <span>{error || videoError}</span>
               </div>
@@ -628,7 +620,7 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
         </div>
 
         {/* 底部操作栏 - 简化 */}
-        <div className="px-5 py-3 border-t border-cyber-border flex items-center justify-between flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center justify-between border-t border-cyber-border/70 px-5 py-3.5">
           {/* 左侧 - 上传进度 */}
           <div className="flex-1 mr-4">
             {isSubmitting && videoFile && (
@@ -641,11 +633,11 @@ export default function CreateShareModal({ isOpen, onClose, defaultTool, onSucce
 
           {/* 右侧 - 按钮 */}
           <div className="flex items-center gap-2">
-            <button onClick={onClose} className="px-4 py-1.5 text-sm text-cyber-foreground/50 hover:text-cyber-foreground transition-colors font-mono">取消</button>
+            <button onClick={onClose} className="rounded-lg px-3.5 py-2 font-mono text-sm text-cyber-muted-foreground transition-colors hover:bg-cyber-muted/40 hover:text-cyber-foreground">取消</button>
             <button
               onClick={handleSubmit}
               disabled={isSubmitting || !content.trim() || (mode === 'tool' && !selectedTool) || !user || videoProcessing}
-              className="px-5 py-1.5 bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/50 rounded text-sm font-medium hover:bg-neon-cyan/30 disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-mono"
+              className="rounded-xl border border-transparent bg-gradient-to-r from-neon-cyan to-neon-green px-5 py-2 font-mono text-sm font-semibold text-cyber-background shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_8px_20px_rgba(var(--accent-cyan-rgb),0.25)] transition-all duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isSubmitting ? '发布中...' : '发布'}
             </button>

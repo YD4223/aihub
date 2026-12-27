@@ -39,11 +39,11 @@ export default function LiveStats({ toolId, initialLikeCount, initialViewCount }
 
   return (
     <>
-      <span className="flex items-center gap-1 whitespace-nowrap">
-        <Heart className="w-4 h-4 text-neon-magenta flex-shrink-0" />
+      <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-cyber-border/60 bg-cyber-card/45 px-3 py-1.5">
+        <Heart className="h-4 w-4 flex-shrink-0 text-neon-magenta" />
         {formatNumber(likeCount)} 点赞
       </span>
-      <span className="whitespace-nowrap">{formatNumber(viewCount)} 次浏览</span>
+      <span className="whitespace-nowrap rounded-full border border-cyber-border/60 bg-cyber-card/45 px-3 py-1.5">{formatNumber(viewCount)} 次浏览</span>
     </>
   )
 }

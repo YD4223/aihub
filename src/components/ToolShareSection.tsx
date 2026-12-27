@@ -156,60 +156,59 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
     : comments
 
   return (
-    <div id="share-section" className="bg-cyber-card border border-cyber-border mt-6 relative"
-      style={{ clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))' }}>
-      {/* 四角装饰 */}
-      <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-neon-cyan" />
-      <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-neon-cyan" />
-      <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-neon-cyan" />
-      <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-neon-cyan" />
-
+    <div id="share-section" className="card-cyber mt-6">
       {/* 标题 — 可折叠 */}
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className="w-full flex items-center justify-between border-b border-cyber-border px-6 py-4 hover:bg-cyber-muted/10 transition-colors"
-      >
-        <h2 className="text-xl font-bold text-cyber-foreground font-orbitron flex items-center gap-2">
-          <span className="text-neon-cyan">{'>'}</span> 讨论区
+      <div className="flex items-center justify-between gap-3 border-b border-cyber-border/70 px-5 py-4 sm:px-6">
+        <button onClick={() => setCollapsed(!collapsed)} className="flex min-w-0 items-center gap-2.5 text-left">
+          <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-neon-cyan/25 bg-neon-cyan/10 text-neon-cyan">
+            <MessageCircle className="h-4 w-4" />
+          </span>
+          <h2 className="font-orbitron text-lg font-bold text-cyber-foreground sm:text-xl">讨论区</h2>
           {commentsTotal > 0 && (
-            <span className="bg-neon-cyan/20 text-neon-cyan text-xs px-2 py-0.5 font-mono ml-2"
-              style={{ clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' }}>
+            <span className="rounded-full border border-neon-cyan/30 bg-neon-cyan/10 px-2 py-0.5 font-mono text-xs text-neon-cyan">
               {commentsTotal}
             </span>
           )}
-        </h2>
-        <div className="flex items-center gap-2">
+        </button>
+        <div className="flex flex-shrink-0 items-center gap-2">
           {!collapsed && (
-            <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
+            <>
               {/* 排序 */}
-              <div className="flex bg-cyber-background border border-cyber-border p-0.5"
-                style={{ clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' }}>
+              <div className="flex items-center rounded-xl border border-cyber-border/70 bg-cyber-card/40 p-0.5">
                 <button
                   onClick={() => setSortBy('new')}
-                  className={`px-3 py-1.5 text-xs font-mono transition-colors flex items-center gap-1 ${
-                    sortBy === 'new' ? 'bg-neon-cyan text-cyber-background' : 'text-cyber-muted-foreground hover:text-cyber-foreground'
+                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-mono text-xs transition-colors ${
+                    sortBy === 'new' ? 'bg-neon-cyan/15 text-neon-cyan' : 'text-cyber-muted-foreground hover:text-cyber-foreground'
                   }`}
-                  style={{ clipPath: 'polygon(0 3px, 3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px))' }}
                 >
-                  <Clock className="w-3 h-3" /> 最新
+                  <Clock className="h-3 w-3" /> 最新
                 </button>
               </div>
               {/* 搜索 */}
               <button
                 onClick={() => setShowSearch(!showSearch)}
-                className="p-2 text-cyber-muted-foreground hover:text-neon-cyan transition-colors"
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+                  showSearch
+                    ? 'border-neon-cyan/40 bg-neon-cyan/10 text-neon-cyan'
+                    : 'border-cyber-border/70 text-cyber-muted-foreground hover:text-neon-cyan'
+                }`}
               >
-                <Search className="w-4 h-4" />
+                <Search className="h-4 w-4" />
               </button>
-            </div>
+            </>
           )}
-          {collapsed ? <ChevronDown className="w-5 h-5 text-cyber-muted-foreground" /> : <ChevronUp className="w-5 h-5 text-cyber-muted-foreground" />}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-cyber-muted-foreground transition-colors hover:bg-cyber-muted/40 hover:text-cyber-foreground"
+          >
+            {collapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+          </button>
         </div>
-      </button>
+      </div>
 
       {/* 折叠内容 */}
       {!collapsed && (
-      <div className="p-6">
+      <div className="p-5 sm:p-6">
         {/* 搜索框 */}
         {showSearch && (
           <div className="mb-4">
@@ -217,8 +216,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="搜索评论..."
-              className="w-full px-4 py-2 bg-cyber-background border border-cyber-border text-cyber-foreground font-mono text-sm focus:outline-none focus:border-neon-cyan"
-              style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
+              className="input-cyber-flat w-full !py-2.5 text-sm font-mono"
             />
           </div>
         )}
@@ -232,27 +230,23 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
         />
 
         {/* 评论输入 */}
-        <div className="flex gap-3 mb-6">
-          <div className="flex-1">
-            <textarea
-              ref={commentRef}
-              value={commentInput}
-              onChange={e => setCommentInput(e.target.value)}
-              placeholder={`分享你对 ${toolName} 的看法...`}
-              className="w-full h-20 p-3 bg-cyber-input border border-cyber-border resize-none focus:outline-none focus:border-neon-cyan text-sm text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground/50"
-              style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
-            />
-            <div className="flex justify-end mt-2">
-              <button
-                onClick={submitComment}
-                disabled={!commentInput.trim() || commentSubmitting}
-                className="flex items-center gap-2 px-5 py-2 bg-neon-cyan text-cyber-background font-orbitron font-medium text-sm hover:shadow-neon-cyan disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
-              >
-                {commentSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                {commentSubmitting ? '发表中...' : '发表'}
-              </button>
-            </div>
+        <div className="mb-6">
+          <textarea
+            ref={commentRef}
+            value={commentInput}
+            onChange={e => setCommentInput(e.target.value)}
+            placeholder={`分享你对 ${toolName} 的看法...`}
+            className="input-cyber-flat h-20 w-full resize-none !p-3 text-sm font-mono"
+          />
+          <div className="mt-2.5 flex justify-end">
+            <button
+              onClick={submitComment}
+              disabled={!commentInput.trim() || commentSubmitting}
+              className="flex items-center gap-2 rounded-xl border border-transparent bg-gradient-to-r from-neon-cyan to-neon-green px-5 py-2.5 font-mono text-sm font-semibold text-cyber-background shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_8px_20px_rgba(var(--accent-cyan-rgb),0.25)] transition-all duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {commentSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {commentSubmitting ? '发表中...' : '发表'}
+            </button>
           </div>
         </div>
 
@@ -260,14 +254,16 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
         <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1"
           style={{ scrollbarWidth: 'thin', scrollbarColor: 'var(--cyber-border) transparent' }}>
           {commentsLoading && comments.length === 0 ? (
-            <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-neon-cyan mx-auto mb-2" />
-              <p className="text-sm text-cyber-muted-foreground font-mono">加载中...</p>
+            <div className="py-12 text-center">
+              <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin text-neon-cyan" />
+              <p className="font-mono text-sm text-cyber-muted-foreground">加载中...</p>
             </div>
           ) : filteredComments.length === 0 ? (
-            <div className="text-center py-12">
-              <MessageCircle className="w-8 h-8 text-cyber-muted-foreground mx-auto mb-2" />
-              <p className="text-sm text-cyber-muted-foreground font-mono">
+            <div className="rounded-xl border border-dashed border-cyber-border/80 bg-cyber-card/30 px-6 py-12 text-center">
+              <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-cyber-border/70 bg-cyber-muted/30 text-cyber-muted-foreground">
+                <MessageCircle className="h-5 w-5" />
+              </span>
+              <p className="font-mono text-sm text-cyber-muted-foreground">
                 {searchQuery ? '没有匹配的评论' : '暂无评论，来聊聊你的看法吧'}
               </p>
             </div>
@@ -277,40 +273,32 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
                 const isLong = comment.content.length > 100
                 const isExpanded = expandedComments.has(comment.id)
                 return (
-                <div key={comment.id} className="flex gap-3 p-4 bg-cyber-muted/10 border border-cyber-border"
-                  style={{ clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))' }}>
+                <div key={comment.id} className="flex gap-3 rounded-xl border border-cyber-border/70 bg-cyber-card/40 p-4 backdrop-blur-sm transition-colors hover:border-neon-cyan/35">
                   {/* 头像 */}
-                  <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center border border-neon-cyan/30"
-                    style={{ clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' }}>
+                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-neon-cyan/30 bg-neon-cyan/10">
                     {comment.user.avatarUrl ? (
-                      <img src={comment.user.avatarUrl} alt="" className="w-full h-full object-cover" />
+                      <img src={comment.user.avatarUrl} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <span className="text-xs font-bold font-orbitron" style={{ color: stringToColor(comment.user.username) }}>
+                      <span className="font-orbitron text-xs font-bold" style={{ color: stringToColor(comment.user.username) }}>
                         {comment.user.username.charAt(0).toUpperCase()}
                       </span>
                     )}
                   </div>
                   {/* 内容 */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-sm font-medium font-mono ${comment.user.role === 'ADMIN' ? 'text-[#ffd700]' : 'text-cyber-foreground'}`}>{comment.user.username}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`font-mono text-sm font-medium ${comment.user.role === 'ADMIN' ? 'text-[#ffd700]' : 'text-cyber-foreground'}`}>{comment.user.username}</span>
                       {comment.user.role === 'ADMIN' && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-bold"
-                          style={{ 
-                            background: 'linear-gradient(135deg, #ffd700, #ff8c00)',
-                            color: '#000',
-                            clipPath: 'polygon(0 3px, 3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px))' 
-                          }}>
+                        <span className="rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 px-2 py-0.5 text-[10px] font-bold text-black">
                           👑 站长
                         </span>
                       )}
                       {isAIUser(comment.user.username) && (
-                        <span className="px-1.5 py-0.5 text-[10px] bg-gradient-to-r from-neon-cyan to-neon-magenta text-cyber-background font-bold font-mono"
-                          style={{ clipPath: 'polygon(0 3px, 3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px))' }}>
-                          <Zap className="w-3 h-3 inline" /> AI
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-2 py-0.5 font-mono text-[10px] font-bold text-cyber-background">
+                          <Zap className="inline h-3 w-3" /> AI
                         </span>
                       )}
-                      <span className="text-xs text-cyber-muted-foreground font-mono">{timeAgo(comment.createdAt)}</span>
+                      <span className="font-mono text-xs text-cyber-muted-foreground">{timeAgo(comment.createdAt)}</span>
                     </div>
                     <div className="mt-1">
                       <p className={`text-sm text-cyber-muted-foreground font-mono ${isLong && !isExpanded ? 'line-clamp-3' : ''}`}>
@@ -337,8 +325,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
                 <div className="text-center pt-4">
                   <button
                     onClick={() => setShowAllComments(true)}
-                    className="text-sm text-neon-cyan hover:text-neon-magenta font-mono transition-colors border border-cyber-border px-6 py-2 bg-cyber-muted/10"
-                    style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
+                    className="rounded-xl border border-cyber-border/80 bg-cyber-card/50 px-6 py-2 font-mono text-sm text-neon-cyan backdrop-blur-sm transition-colors hover:border-neon-cyan/50 hover:text-neon-cyan"
                   >
                     查看全部 {filteredComments.length} 条评论 ↓
                   </button>

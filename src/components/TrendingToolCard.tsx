@@ -36,9 +36,9 @@ function getRankStyle(rank: number): string {
   if (rank === 1) {
     return 'bg-gradient-to-br from-yellow-400/25 to-amber-500/10 border-neon-yellow/70 text-neon-yellow shadow-[0_0_18px_rgba(var(--accent-yellow-rgb),0.3)]'
   } else if (rank === 2) {
-    return 'bg-gradient-to-br from-slate-300/25 to-slate-500/10 border-slate-300/60 text-slate-200'
+    return 'bg-gradient-to-br from-slate-400/30 to-slate-500/10 border-slate-400/60 text-cyber-foreground'
   } else if (rank === 3) {
-    return 'bg-gradient-to-br from-orange-500/25 to-orange-700/10 border-orange-400/60 text-orange-300'
+    return 'bg-gradient-to-br from-orange-400/30 to-orange-600/10 border-orange-400/60 text-cyber-foreground'
   } else {
     return 'bg-cyber-muted/70 border-cyber-border text-cyber-muted-foreground'
   }

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft, ExternalLink, Github, Star, Heart, Flag } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Github, Star, Calendar, Tag as TagIcon, Layers } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -64,12 +64,13 @@ const pricingLabels: Record<string, string> = {
   CONTACT: '联系询价',
 }
 
-const pricingColors: Record<string, string> = {
-  FREE: 'bg-green-100 text-green-700',
-  FREEMIUM: 'bg-blue-100 text-blue-700',
-  PAID: 'bg-purple-100 text-purple-700',
-  OPEN_SOURCE: 'bg-orange-100 text-orange-700',
-  CONTACT: 'bg-gray-100 text-gray-700',
+// 玻璃拟态定价标签
+const cyberPricingColors: Record<string, string> = {
+  FREE: 'bg-neon-green/10 text-neon-green border-neon-green/35',
+  FREEMIUM: 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/35',
+  PAID: 'bg-neon-magenta/10 text-neon-magenta border-neon-magenta/35',
+  OPEN_SOURCE: 'bg-neon-yellow/10 text-neon-yellow border-neon-yellow/35',
+  CONTACT: 'bg-cyber-muted/30 text-cyber-muted-foreground border-cyber-border',
 }
 
 // 处理 tags 字符串为数组
@@ -95,7 +96,7 @@ export default async function ToolPage(props: ToolPageProps) {
 
   // 获取相关工具（同分类的其他工具）
   const relatedTools = await prisma.tool.findMany({
-    where: { 
+    where: {
       categoryId: tool.categoryId,
       isActive: true,
       id: { not: tool.id }
@@ -104,272 +105,252 @@ export default async function ToolPage(props: ToolPageProps) {
   })
 
   // 获取该工具的点赞总数
-  const likeCountResult = await prisma.$queryRawUnsafe<Array<{total: number}>>(
+  const likeCountResult = await prisma.$queryRawUnsafe<Array<{ total: number }>>(
     `SELECT COUNT(*) as total FROM user_like_tools WHERE tool_id = ${tool.id}`
   )
   const likeCount = Number(likeCountResult[0]?.total || 0)
 
-  // 赛博朋克风格定价标签
-  const cyberPricingColors: Record<string, string> = {
-    FREE: 'bg-neon-green/10 text-neon-green border-neon-green/30',
-    FREEMIUM: 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/30',
-    PAID: 'bg-neon-magenta/10 text-neon-magenta border-neon-magenta/30',
-    OPEN_SOURCE: 'bg-neon-yellow/10 text-neon-yellow border-neon-yellow/30',
-    CONTACT: 'bg-cyber-muted/30 text-cyber-muted-foreground border-cyber-border',
+  const tags = parseTags(tool.tags)
+  const toolData = {
+    id: tool.id,
+    slug: tool.slug,
+    name: tool.name,
+    description: tool.shortDesc || tool.description || '',
+    iconUrl: null,
+    websiteUrl: tool.websiteUrl || '',
+    category: tool.category?.name || '未分类'
   }
 
   return (
     <div className="min-h-screen">
       <Navbar />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Breadcrumb */}
-        <Link
-          href="/tools"
-          className="inline-flex items-center gap-2 text-cyber-muted-foreground hover:text-neon-cyan mb-6 font-mono transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {'<'} 返回工具列表
-        </Link>
+      <div className="relative">
+        {/* 页头极光氛围 */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 overflow-hidden" aria-hidden="true">
+          <div className="page-aurora page-aurora-a" />
+          <div className="page-aurora page-aurora-b" />
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            {/* Header Card */}
-            <div className="card-cyber p-8 relative"
-              style={{ clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))' }}>
-              
-              <div className="flex items-start gap-6">
-                {/* Logo - 使用首字母彩色图标 */}
-                <div 
-                  className="w-24 h-24 flex items-center justify-center flex-shrink-0"
-                  style={{ 
-                    background: 'linear-gradient(135deg, rgba(var(--accent-cyan-rgb),0.1), rgba(var(--accent-magenta-rgb),0.1))',
-                    border: '2px solid rgba(var(--accent-cyan-rgb),0.3)',
-                    clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))'
-                  }}
-                >
-                  <span 
-                    className="text-5xl font-bold font-orbitron"
-                    style={{ color: stringToColor(tool.name) }}
-                  >
-                    {tool.name.charAt(0).toUpperCase()}
-                  </span>
-                </div>
+        <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          {/* Breadcrumb */}
+          <Link
+            href="/tools"
+            className="group mb-6 inline-flex items-center gap-2 rounded-xl border border-cyber-border/70 bg-cyber-card/50 px-3.5 py-2 font-mono text-sm text-cyber-muted-foreground backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-neon-cyan/50 hover:text-neon-cyan"
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+            返回工具列表
+          </Link>
 
-                {/* Info */}
-                <div className="flex-1">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                    <div>
-                      <h1 className="text-2xl md:text-3xl font-bold text-cyber-foreground font-orbitron break-words">{tool.name}</h1>
-                      {tool.category && (
-                        <Link
-                          href={`/tools?category=${tool.category.slug}`}
-                          className="text-neon-cyan hover:text-neon-magenta transition-colors font-mono text-sm"
-                        >
-                          {'>'} {tool.category.name}
-                        </Link>
-                      )}
-                    </div>
-                    <span className={`px-3 py-1 text-sm font-medium border w-fit ${cyberPricingColors[tool.pricingType]}`}
-                      style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                      {pricingLabels[tool.pricingType]}
-                    </span>
-                  </div>
-
-                  <p className="text-cyber-muted-foreground mt-3 text-lg font-mono">{tool.shortDesc}</p>
-
-                  {/* Stats - 实时更新 */}
-                  <div className="flex items-center gap-3 md:gap-6 mt-4 text-sm text-cyber-muted-foreground font-mono flex-wrap">
-                    <span className="flex items-center gap-1 whitespace-nowrap">
-                      <Star className="w-4 h-4 text-neon-yellow flex-shrink-0" />
-                      {formatNumber(tool.stars)} stars
-                    </span>
-                    <LiveStats toolId={tool.id} initialLikeCount={likeCount} initialViewCount={tool.viewCount} />
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 mt-8">
-                {tool.websiteUrl && (
-                  <a
-                    href={tool.websiteUrl.replace(/^http:\/\//i, 'https://')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 bg-neon-cyan text-cyber-background px-6 py-3 font-orbitron font-semibold hover:shadow-neon-cyan transition-all"
-                    style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
-                  >
-                    <ExternalLink className="w-5 h-5" />
-                    访问官网
-                  </a>
-                )}
-                {tool.githubUrl && (
-                  <a
-                    href={tool.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 bg-cyber-muted/50 text-cyber-foreground border border-cyber-border px-6 py-3 font-orbitron font-semibold hover:border-neon-cyan/50 transition-all"
-                    style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
-                  >
-                    <Github className="w-5 h-5" />
-                    GitHub
-                  </a>
-                )}
-                <LikeButton 
-                  toolId={tool.id} 
-                  toolData={{
-                    id: tool.id,
-                    slug: tool.slug,
-                    name: tool.name,
-                    description: tool.shortDesc || tool.description || '',
-                    iconUrl: null,
-                    websiteUrl: tool.websiteUrl || '',
-                    category: tool.category?.name || '未分类'
-                  }}
-                />
-                <FavoriteButton 
-                  toolId={tool.id}
-                  toolData={{
-                    id: tool.id,
-                    slug: tool.slug,
-                    name: tool.name,
-                    description: tool.shortDesc || tool.description || '',
-                    iconUrl: null,
-                    websiteUrl: tool.websiteUrl || '',
-                    category: tool.category?.name || '未分类'
-                  }}
-                />
-                <ShareExperienceButton
-                  tool={{
-                    id: tool.id,
-                    name: tool.name,
-                    slug: tool.slug,
-                    shortDesc: tool.shortDesc || '',
-                    logoUrl: tool.logoUrl,
-                    categoryName: tool.category?.name
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Description（仅当与 shortDesc 不同时展示，避免重复） */}
-            {tool.description && tool.description !== tool.shortDesc && (
-              <div className="bg-cyber-card border border-cyber-border p-8 mt-6 relative"
-                style={{ clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))' }}>
-                <h2 className="text-xl font-bold text-cyber-foreground mb-4 font-orbitron flex items-center gap-2">
-                  <span className="text-neon-cyan">{'>'}</span> 工具介绍
-                </h2>
-                <p className="text-cyber-muted-foreground leading-relaxed font-mono">{tool.description}</p>
-              </div>
-            )}
-
-            {/* Tags */}
-            {parseTags(tool.tags).length > 0 && (
-              <div className="bg-cyber-card border border-cyber-border p-8 mt-6 relative"
-                style={{ clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))' }}>
-                <h2 className="text-xl font-bold text-cyber-foreground mb-4 font-orbitron flex items-center gap-2">
-                  <span className="text-neon-cyan">{'>'}</span> 标签
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {parseTags(tool.tags).map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-4 py-2 bg-cyber-muted/30 text-cyber-muted-foreground border border-cyber-border text-sm hover:border-neon-cyan/50 hover:text-neon-cyan cursor-pointer transition-colors font-mono"
-                      style={{ clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* 分享讨论区域 */}
-            <div id="share-section">
-              <ToolShareSection
-                toolId={tool.id}
-                toolName={tool.name}
-                toolSlug={tool.slug}
-                toolDesc={tool.shortDesc || tool.description || ''}
-              />
-            </div>
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Info Card */}
-            <div className="bg-cyber-card border border-cyber-border p-6 relative"
-              style={{ clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))' }}>
-              {/* 四角装饰 */}
-              <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-neon-magenta" />
-              <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-neon-magenta" />
-              <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-neon-magenta" />
-              <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-neon-magenta" />
-              
-              <h3 className="font-semibold text-cyber-foreground mb-4 font-orbitron">{'>'} 工具信息</h3>
-              <div className="space-y-3 text-sm font-mono">
-                <div className="flex justify-between">
-                  <span className="text-cyber-muted-foreground">发布日期</span>
-                  <span className="text-cyber-foreground">{formatDate(tool.createdAt)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-cyber-muted-foreground">最后更新</span>
-                  <span className="text-cyber-foreground">{formatDate(tool.updatedAt)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-cyber-muted-foreground">分类</span>
-                  <span className="text-cyber-foreground">{tool.category?.name || '未分类'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-cyber-muted-foreground">定价</span>
-                  <span className="text-cyber-foreground">{pricingLabels[tool.pricingType]}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Related Tools */}
-            <div className="bg-cyber-card border border-cyber-border p-6 relative"
-              style={{ clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))' }}>
-              <h3 className="font-semibold text-cyber-foreground mb-4 font-orbitron">{'>'} 相关工具</h3>
-              <div className="space-y-4">
-                {relatedTools.map((related) => (
-                  <Link
-                    key={related.id}
-                    href={`/tools/${related.slug}`}
-                    className="flex items-center gap-3 p-3 hover:bg-cyber-muted/20 transition-colors border border-transparent hover:border-neon-cyan/30"
-                    style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
-                  >
-                    <div 
-                      className="w-12 h-12 flex items-center justify-center flex-shrink-0"
-                      style={{ 
-                        background: 'linear-gradient(135deg, rgba(0,255,255,0.1), rgba(var(--accent-magenta-rgb),0.1))',
-                        border: '1px solid rgba(0,255,255,0.2)',
-                        clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))'
-                      }}
-                    >
-                      <span 
-                        className="text-xl font-bold font-orbitron"
-                        style={{ color: stringToColor(related.name) }}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+            {/* Main Content */}
+            <div className="lg:col-span-2">
+              {/* Header Card */}
+              <div className="card-cyber p-6 sm:p-8">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+                  {/* Logo 徽章 */}
+                  <div className="relative flex-shrink-0">
+                    <div
+                      className="absolute -inset-3 rounded-full bg-[radial-gradient(closest-side,rgba(var(--accent-cyan-rgb),0.28),transparent_72%)] blur-xl"
+                      aria-hidden="true"
+                    />
+                    <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-cyber-border/70 bg-[linear-gradient(150deg,var(--glass-bg-a),var(--glass-bg-b))] shadow-[inset_0_1px_0_var(--glass-highlight),var(--glass-shadow)] sm:h-24 sm:w-24">
+                      <span
+                        className="font-orbitron text-4xl font-black sm:text-5xl"
+                        style={{ color: stringToColor(tool.name) }}
                       >
-                        {related.name.charAt(0).toUpperCase()}
+                        {tool.name.charAt(0).toUpperCase()}
                       </span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium text-cyber-foreground font-orbitron">{related.name}</div>
-                      <div className="text-sm text-cyber-muted-foreground truncate font-mono">{related.shortDesc}</div>
+                  </div>
+
+                  {/* Info */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h1 className="break-words font-orbitron text-2xl font-bold text-cyber-foreground md:text-3xl">{tool.name}</h1>
+                        {tool.category && (
+                          <Link
+                            href={`/tools?category=${tool.category.slug}`}
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cyber-border/70 bg-cyber-card/50 px-2.5 py-0.5 font-mono text-xs text-neon-cyan transition-colors hover:border-neon-cyan/60 hover:text-neon-cyan"
+                          >
+                            <Layers className="h-3 w-3" />
+                            {tool.category.name}
+                          </Link>
+                        )}
+                      </div>
+                      <span className={`w-fit rounded-full border px-3 py-1 font-mono text-xs font-medium ${cyberPricingColors[tool.pricingType]}`}>
+                        {pricingLabels[tool.pricingType]}
+                      </span>
                     </div>
-                  </Link>
-                ))}
+
+                    {tool.shortDesc && (
+                      <p className="mt-3 font-mono text-base leading-relaxed text-cyber-muted-foreground sm:text-lg">{tool.shortDesc}</p>
+                    )}
+
+                    {/* Stats - 实时更新 */}
+                    <div className="mt-4 flex flex-wrap items-center gap-2.5 font-mono text-xs text-cyber-muted-foreground sm:gap-3 sm:text-sm">
+                      <span className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-cyber-border/60 bg-cyber-card/45 px-3 py-1.5">
+                        <Star className="h-4 w-4 flex-shrink-0 text-neon-yellow" />
+                        {formatNumber(tool.stars)} stars
+                      </span>
+                      <LiveStats toolId={tool.id} initialLikeCount={likeCount} initialViewCount={tool.viewCount} />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  {tool.websiteUrl && (
+                    <a
+                      href={tool.websiteUrl.replace(/^http:\/\//i, 'https://')}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-cyber-glow gap-2 font-semibold"
+                    >
+                      <ExternalLink className="h-5 w-5" />
+                      访问官网
+                    </a>
+                  )}
+                  {tool.githubUrl && (
+                    <a
+                      href={tool.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-cyber-outline gap-2 font-semibold"
+                    >
+                      <Github className="h-5 w-5" />
+                      GitHub
+                    </a>
+                  )}
+                  <LikeButton toolId={tool.id} toolData={toolData} />
+                  <FavoriteButton toolId={tool.id} toolData={toolData} />
+                  <ShareExperienceButton
+                    tool={{
+                      id: tool.id,
+                      name: tool.name,
+                      slug: tool.slug,
+                      shortDesc: tool.shortDesc || '',
+                      logoUrl: tool.logoUrl,
+                      categoryName: tool.category?.name
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Description（仅当与 shortDesc 不同时展示，避免重复） */}
+              {tool.description && tool.description !== tool.shortDesc && (
+                <div className="card-cyber mt-6 p-6 sm:p-8">
+                  <h2 className="heading-frost mb-4 flex items-center gap-2 font-orbitron text-xl font-bold text-cyber-foreground">
+                    工具介绍
+                  </h2>
+                  <p className="whitespace-pre-line font-mono leading-relaxed text-cyber-muted-foreground">{tool.description}</p>
+                </div>
+              )}
+
+              {/* Tags */}
+              {tags.length > 0 && (
+                <div className="card-cyber mt-6 p-6 sm:p-8">
+                  <h2 className="heading-frost mb-4 flex items-center gap-2 font-orbitron text-xl font-bold text-cyber-foreground">
+                    标签
+                  </h2>
+                  <div className="flex flex-wrap gap-2">
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="cursor-pointer rounded-full border border-cyber-border/70 bg-cyber-card/45 px-3.5 py-1.5 font-mono text-sm text-cyber-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-neon-cyan/50 hover:text-neon-cyan"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 分享讨论区域 */}
+              <div id="share-section">
+                <ToolShareSection
+                  toolId={tool.id}
+                  toolName={tool.name}
+                  toolSlug={tool.slug}
+                  toolDesc={tool.shortDesc || tool.description || ''}
+                />
               </div>
             </div>
 
-            {/* Report */}
-            <ReportButton 
-              type="tool" 
-              targetId={tool.id} 
-              targetTitle={tool.name}
-            />
+            {/* Sidebar */}
+            <div className="space-y-6">
+              {/* Info Card */}
+              <div className="card-cyber p-6">
+                <h3 className="heading-frost mb-4 flex items-center gap-2 font-orbitron text-base font-bold text-cyber-foreground">
+                  工具信息
+                </h3>
+                <div className="space-y-1 font-mono text-sm">
+                  <div className="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-cyber-muted/20">
+                    <span className="flex items-center gap-2 text-cyber-muted-foreground">
+                      <Calendar className="h-3.5 w-3.5" /> 发布日期
+                    </span>
+                    <span className="text-cyber-foreground">{formatDate(tool.createdAt)}</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-cyber-muted/20">
+                    <span className="flex items-center gap-2 text-cyber-muted-foreground">
+                      <Calendar className="h-3.5 w-3.5" /> 最后更新
+                    </span>
+                    <span className="text-cyber-foreground">{formatDate(tool.updatedAt)}</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-cyber-muted/20">
+                    <span className="flex items-center gap-2 text-cyber-muted-foreground">
+                      <Layers className="h-3.5 w-3.5" /> 分类
+                    </span>
+                    <span className="text-cyber-foreground">{tool.category?.name || '未分类'}</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-cyber-muted/20">
+                    <span className="flex items-center gap-2 text-cyber-muted-foreground">
+                      <TagIcon className="h-3.5 w-3.5" /> 定价
+                    </span>
+                    <span className="text-cyber-foreground">{pricingLabels[tool.pricingType]}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Related Tools */}
+              {relatedTools.length > 0 && (
+                <div className="card-cyber p-6">
+                  <h3 className="heading-frost mb-4 flex items-center gap-2 font-orbitron text-base font-bold text-cyber-foreground">
+                    相关工具
+                  </h3>
+                  <div className="space-y-2">
+                    {relatedTools.map((related) => (
+                      <Link
+                        key={related.id}
+                        href={`/tools/${related.slug}`}
+                        className="group flex items-center gap-3 rounded-xl border border-transparent p-2.5 transition-all duration-200 hover:border-neon-cyan/35 hover:bg-cyber-card/50"
+                      >
+                        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-cyber-border/70 bg-[linear-gradient(150deg,var(--glass-bg-a),var(--glass-bg-b))] shadow-[inset_0_1px_0_var(--glass-highlight)]">
+                          <span
+                            className="font-orbitron text-lg font-bold"
+                            style={{ color: stringToColor(related.name) }}
+                          >
+                            {related.name.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate font-orbitron text-sm font-semibold text-cyber-foreground transition-colors group-hover:text-neon-cyan">{related.name}</div>
+                          <div className="truncate font-mono text-xs text-cyber-muted-foreground">{related.shortDesc}</div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Report */}
+              <ReportButton
+                type="tool"
+                targetId={tool.id}
+                targetTitle={tool.name}
+              />
+            </div>
           </div>
         </div>
       </div>

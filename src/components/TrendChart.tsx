@@ -107,29 +107,23 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div 
-        className="bg-cyber-card border border-cyber-border w-full max-w-lg relative overflow-hidden"
-        style={{
-          clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))'
-        }}
+      <div
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/90 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_64px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-cyber-border">
+        <div className="flex items-center justify-between border-b border-cyber-border/70 p-5">
           <div>
-            <h3 className="text-lg font-orbitron font-bold text-cyber-foreground">
+            <h3 className="font-orbitron text-lg font-bold text-cyber-foreground">
               {toolName}
             </h3>
-            <p className="text-sm text-cyber-muted-foreground font-mono mt-1">
-              {'>'} 近7天热度趋势
-              {isMock && <span className="text-neon-yellow ml-2">(演示数据)</span>}
+            <p className="mt-1 font-mono text-sm text-cyber-muted-foreground">
+              近7天热度趋势
+              {isMock && <span className="ml-2 text-neon-yellow">(演示数据)</span>}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-cyber-muted text-cyber-muted-foreground hover:text-cyber-foreground transition-colors"
-            style={{
-              clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))'
-            }}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-cyber-muted-foreground transition-colors hover:border-cyber-border/70 hover:bg-cyber-muted/40 hover:text-cyber-foreground"
           >
             <X className="w-5 h-5" />
           </button>
@@ -140,16 +134,16 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
           {loading ? (
             <div className="h-40 flex items-center justify-center">
               <div className="animate-pulse text-cyber-muted-foreground font-mono">
-                {'>'} 加载中...
+                加载中...
               </div>
             </div>
           ) : error ? (
             <div className="h-40 flex items-center justify-center text-red-400 font-mono">
-              {'>'} {error}
+              {error}
             </div>
           ) : data.length === 0 ? (
             <div className="h-40 flex items-center justify-center text-cyber-muted-foreground font-mono">
-              {'>'} 暂无数据
+              暂无数据
             </div>
           ) : (
             <>
@@ -267,9 +261,9 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-cyber-muted/30 border-t border-cyber-border">
-          <p className="text-xs text-cyber-muted-foreground font-mono text-center">
-            {'>'} 数据每日自动更新 // 热度基于浏览量计算
+        <div className="border-t border-cyber-border/70 bg-cyber-muted/20 px-5 py-3">
+          <p className="text-center font-mono text-xs text-cyber-muted-foreground">
+            数据每日自动更新 · 热度基于浏览量计算
           </p>
         </div>
       </div>
