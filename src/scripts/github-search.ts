@@ -134,7 +134,9 @@ async function searchGitHubTools(): Promise<GitHubTool[]> {
   }
 
   for (let i = 0; i < QUERIES.length; i++) {
-    const q = `${QUERIES[i]}${ago} sort:stars-desc`
+    // forks:>2 stars:>5 archived:false：近期窗口被克隆农场/冒名仓库占满（77 条候选全被上层过滤器拦掉），
+    // 真项目在 90 天内涨到 5★ 以上必然带真实 fork，农场是 0 fork 批量刷星，在搜索层就挡掉以减少无效候选
+    const q = `${QUERIES[i]}${ago} forks:>2 stars:>5 archived:false sort:stars-desc`
     console.log(`GitHub ${i+1}/${QUERIES.length}: "${q.slice(0,60)}..."`)
     if (i > 0) await new Promise(r => setTimeout(r, 2000))
 
