@@ -1807,24 +1807,15 @@ export default function UserCenterPage() {
       <div className="min-h-screen">
         <Navbar />
         <div className="max-w-md mx-auto px-4 py-20 text-center">
-          <div className="bg-cyber-card border border-cyber-border p-8 relative"
-            style={{ clipPath: 'polygon(0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px))' }}>
-            {/* Corner accents */}
-            <div className="absolute top-0 left-0 w-6 h-6 border-l-2 border-t-2 border-neon-cyan" />
-            <div className="absolute top-0 right-0 w-6 h-6 border-r-2 border-t-2 border-neon-cyan" />
-            <div className="absolute bottom-0 left-0 w-6 h-6 border-l-2 border-b-2 border-neon-cyan" />
-            <div className="absolute bottom-0 right-0 w-6 h-6 border-r-2 border-b-2 border-neon-cyan" />
-            
-            <div className="w-16 h-16 bg-neon-cyan/10 border border-neon-cyan flex items-center justify-center mx-auto mb-4"
-              style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}>
-              <User className="w-8 h-8 text-neon-cyan" />
+          <div className="card-cyber p-8 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-neon-cyan/35 bg-neon-cyan/10 shadow-[0_0_28px_rgba(var(--accent-cyan-rgb),0.16)]">
+              <User className="h-8 w-8 text-neon-cyan" />
             </div>
-            <h2 className="text-xl font-orbitron font-bold text-cyber-foreground mb-2">请先登录</h2>
-            <p className="text-cyber-muted-foreground mb-6 font-mono">登录后查看你的个人中心</p>
+            <h2 className="mb-2 font-orbitron text-xl font-bold text-cyber-foreground">请先登录</h2>
+            <p className="mb-6 font-mono text-cyber-muted-foreground">登录后查看你的个人中心</p>
             <Link
               href="/login"
-              className="inline-block bg-neon-cyan text-cyber-background px-8 py-3 font-orbitron font-semibold hover:shadow-neon-cyan transition-all"
-              style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}
+              className="btn-cyber-glow px-8 py-3 font-semibold"
             >
               去登录
             </Link>
@@ -1866,12 +1857,7 @@ export default function UserCenterPage() {
           <div className="lg:col-span-1">
             <div className="bg-cyber-card border border-cyber-border p-6 sticky top-20 relative"
               style={{ clipPath: 'polygon(0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px))' }}>
-              {/* Corner accents */}
-              <div className="absolute top-0 left-0 w-6 h-6 border-l-2 border-t-2 border-neon-cyan" />
-              <div className="absolute top-0 right-0 w-6 h-6 border-r-2 border-t-2 border-neon-cyan" />
-              <div className="absolute bottom-0 left-0 w-6 h-6 border-l-2 border-b-2 border-neon-cyan" />
-              <div className="absolute bottom-0 right-0 w-6 h-6 border-r-2 border-b-2 border-neon-cyan" />
-              
+                
               <div className="text-center mb-6">
                 <div className="flex justify-center mb-4">
                   <Avatar
@@ -2407,11 +2393,6 @@ export default function UserCenterPage() {
           <div className="bg-cyber-background border border-neon-red/40 w-full max-w-md mx-4 relative"
             style={{ clipPath: 'polygon(0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px))' }}>
             
-            {/* Corner accents */}
-            <div className="absolute top-0 left-0 w-6 h-6 border-l-2 border-t-2 border-neon-red" />
-            <div className="absolute top-0 right-0 w-6 h-6 border-r-2 border-t-2 border-neon-red" />
-            <div className="absolute bottom-0 left-0 w-6 h-6 border-l-2 border-b-2 border-neon-red" />
-            <div className="absolute bottom-0 right-0 w-6 h-6 border-r-2 border-b-2 border-neon-red" />
 
             <div className="p-6 space-y-5">
               {/* 警告图标 */}

@@ -27,7 +27,6 @@ export default function NotFound() {
         <div className="bg-cyber-card border border-cyber-border p-6 relative mb-6"
           style={{ clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))' }}>
           
-          {/* Corner accents */}
           <div className="absolute top-0 left-0 w-5 h-5 border-l-2 border-t-2 border-neon-magenta" />
           <div className="absolute top-0 right-0 w-5 h-5 border-r-2 border-t-2 border-neon-magenta" />
           <div className="absolute bottom-0 left-0 w-5 h-5 border-l-2 border-b-2 border-neon-magenta" />

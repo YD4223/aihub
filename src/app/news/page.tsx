@@ -90,39 +90,36 @@ export default function NewsPage() {
               <>
                 {/* Featured News - Terminal Style (only on first page) */}
                 {currentPage === 1 && newsList[0] && (
-                  <div 
-                    className="relative mb-8 overflow-hidden group"
-                    style={{
-                      clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))'
-                    }}
-                  >
+                  <div className="card-cyber group relative mb-8 overflow-hidden">
                     {/* Terminal Header */}
-                    <div className="bg-cyber-muted px-4 py-2 flex items-center gap-2 border-b border-cyber-border">
+                    <div className="flex items-center gap-2 border-b border-cyber-border/70 bg-cyber-muted/30 px-4 py-2.5">
                       <div className="flex gap-1.5">
-                        <span className="w-3 h-3 rounded-full bg-red-500/80" />
-                        <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                        <span className="w-3 h-3 rounded-full bg-green-500/80" />
+                        <span className="w-3 h-3 rounded-full bg-red-500/70" />
+                        <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
+                        <span className="w-3 h-3 rounded-full bg-green-500/70" />
                       </div>
-                      <span className="ml-4 text-xs font-mono text-cyber-muted-foreground">featured_news.exe</span>
+                      <span className="ml-3 font-mono text-xs text-cyber-muted-foreground">featured_news.exe</span>
                     </div>
-                    
+
                     {/* Content */}
-                    <div className="bg-cyber-card border-x border-b border-cyber-border">
-                      <div 
-                        className="h-48 flex items-center justify-center relative overflow-hidden"
-                        style={{ 
-                          background: `linear-gradient(135deg, ${stringToColor(newsList[0].title)}20, ${stringToColor(newsList[0].title)}40)`, 
-                          borderBottom: '1px solid rgba(42,42,58,0.5)'
+                    <div>
+                      <div
+                        className="relative flex h-44 items-center justify-center overflow-hidden border-b border-cyber-border/60"
+                        style={{
+                          background: 'linear-gradient(135deg, rgba(var(--accent-cyan-rgb),0.12), rgba(var(--accent-magenta-rgb),0.10) 55%, rgba(var(--accent-cyan-rgb),0.05))'
                         }}
                       >
-                        <div className="absolute inset-0 opacity-20" style={{
-                          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-cyan-rgb),0.1) 2px, rgba(var(--accent-cyan-rgb),0.1) 4px)'
+                        <div className="absolute inset-0 opacity-40" style={{
+                          backgroundImage: 'linear-gradient(90deg, rgba(var(--glass-edge), 0.5) 1px, transparent 1px), linear-gradient(0deg, rgba(var(--glass-edge), 0.5) 1px, transparent 1px)',
+                          backgroundSize: '28px 28px',
+                          maskImage: 'radial-gradient(ellipse at center, #000 20%, transparent 78%)',
+                          WebkitMaskImage: 'radial-gradient(ellipse at center, #000 20%, transparent 78%)'
                         }} />
-                        <span className="text-6xl relative z-10">📰</span>
+                        <span className="relative z-10 text-5xl drop-shadow-[0_8px_24px_rgba(var(--accent-cyan-rgb),0.35)]">📰</span>
                       </div>
                       <div className="p-6">
                         <div className="flex items-center gap-3 text-sm font-mono mb-3">
-                          <span className="px-2 py-1 bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/30 text-xs uppercase tracking-wider">
+                          <span className="rounded-full border border-neon-cyan/30 bg-neon-cyan/10 px-2.5 py-1 text-xs uppercase tracking-wider text-neon-cyan">
                             头条
                           </span>
                           <span className="text-cyber-muted-foreground">{newsList[0].sourceName}</span>
@@ -457,7 +454,6 @@ function SubscribeCard() {
       <div className="absolute inset-0 bg-gradient-to-br from-neon-cyan/20 via-neon-magenta/10 to-neon-cyan/20" />
       <div className="absolute inset-0 backdrop-blur-sm bg-cyber-card/80" />
       
-      {/* Corner accents */}
       
       <div className="relative p-6">
         {status === 'success' ? (
