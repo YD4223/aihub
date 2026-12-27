@@ -170,7 +170,7 @@ export default function EditProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-2xl mx-auto px-4 py-8">
           <div className="text-center py-20 text-cyber-foreground/60">加载中...</div>
@@ -182,7 +182,7 @@ export default function EditProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-md mx-auto px-4 py-20 text-center">
           <div 
@@ -207,7 +207,7 @@ export default function EditProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
       
       <div className="max-w-2xl mx-auto px-4 py-8">

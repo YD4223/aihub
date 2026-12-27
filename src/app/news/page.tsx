@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowRight, Clock, Eye, Newspaper, Sparkles, ChevronLeft, ChevronRight, Mail, Check, Loader2 } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PageHero from '@/components/PageHero'
 import { formatDate } from '@/lib/utils'
 import { useState, useEffect } from 'react'
 
@@ -66,34 +67,16 @@ export default function NewsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
       
-      {/* Header - Cyberpunk Style */}
-      <div className="relative border-b border-cyber-border overflow-hidden">
-        {/* Background Effects */}
-        <div className="absolute inset-0 bg-gradient-to-br from-neon-cyan/10 via-transparent to-neon-magenta/10" />
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(var(--accent-cyan-rgb),0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-cyan-rgb),0.03) 1px, transparent 1px)',
-          backgroundSize: '40px 40px'
-        }} />
-        
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="relative">
-              <Newspaper className="w-8 h-8 text-neon-cyan" />
-              <div className="absolute inset-0 w-8 h-8 text-neon-magenta opacity-70 translate-x-[1px]" />
-            </div>
-            <span className="text-neon-cyan font-mono text-sm tracking-widest uppercase">Latest Intel</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-orbitron font-black text-cyber-foreground mb-4 tracking-wide">
-            <span className="text-neon-cyan">AI</span> 资讯
-          </h1>
-          <p className="text-cyber-muted-foreground font-mono max-w-2xl">
-            {'>'} 全球AI行业最新动态和深度报道 // 实时更新
-          </p>
-        </div>
-      </div>
+      {/* Header */}
+      <PageHero
+        icon={Newspaper}
+        eyebrow="Latest Intel"
+        title={<>AI <span className="text-gradient-hero">资讯</span></>}
+        subtitle="全球 AI 行业最新动态和深度报道 · 实时更新"
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -514,7 +497,7 @@ function SubscribeCard() {
                   placeholder="输入邮箱地址"
                   required
                   disabled={status === 'loading'}
-                  className="w-full pl-9 pr-4 py-2.5 bg-cyber-background border border-cyber-border rounded-lg text-cyber-foreground placeholder:text-cyber-muted-foreground focus:border-neon-cyan focus:outline-none transition-colors font-mono text-sm disabled:opacity-50"
+                  className="input-cyber-flat !pl-9 !py-2.5 text-sm disabled:opacity-50"
                 />
               </div>
               {status === 'error' && (

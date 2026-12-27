@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PageHero from '@/components/PageHero'
 import { Clock, Github, MessageSquare, ArrowUpRight, Sparkles, Shield, Zap, Bug, Wrench, Star } from 'lucide-react'
 
 export const revalidate = 14400
@@ -162,25 +163,17 @@ export const metadata = {
 
 export default function ChangelogPage() {
   return (
-    <div className="min-h-screen bg-cyber-background text-cyber-foreground">
+    <div className="min-h-screen text-cyber-foreground">
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-cyber-muted border border-cyber-border rounded-lg mb-6 font-mono text-sm">
-            <Clock className="w-4 h-4 text-neon-green" />
-            <span className="text-neon-green">更新日志</span>
-          </div>
-          <h1 className="text-4xl font-orbitron font-black mb-4">
-            <span className="text-neon-green">改</span>
-            <span className="text-neon-magenta">进</span>
-            <span className="text-cyber-foreground">日志</span>
-          </h1>
-          <p className="text-cyber-muted-foreground max-w-xl mx-auto">
-            记录 AI Hub 的每一次改进，让您清楚了解我们做了什么、正在做什么
-          </p>
-        </div>
+      <PageHero
+        icon={Clock}
+        eyebrow="Changelog"
+        align="center"
+        title={<>改进<span className="text-gradient-hero">日志</span></>}
+        subtitle="记录 AI Hub 的每一次改进，让您清楚了解我们做了什么、正在做什么"
+      />
 
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Timeline */}
         <div className="relative">
           {/* Timeline line */}
@@ -194,7 +187,7 @@ export default function ChangelogPage() {
               </div>
 
               {/* Card */}
-              <div className="bg-cyber-card border border-cyber-border rounded-xl p-6 hover:border-neon-green/50 transition-all duration-300">
+              <div className="card-cyber p-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className={`p-2 rounded-lg bg-cyber-muted ${update.color}`}>
                     <update.icon className="w-5 h-5" />

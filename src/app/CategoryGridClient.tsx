@@ -12,11 +12,11 @@ interface CategoryCardData {
 }
 
 function CategoryCard({ name, icon, count, href, color }: CategoryCardData) {
-  const colorMap: Record<string, { border: string; text: string; glow: string }> = {
-    green: { border: 'border-neon-green/35', text: 'text-neon-green', glow: 'hover:border-neon-green/60 hover:shadow-neon' },
-    magenta: { border: 'border-neon-magenta/35', text: 'text-neon-magenta', glow: 'hover:border-neon-magenta/60 hover:shadow-neon-secondary' },
-    cyan: { border: 'border-neon-cyan/35', text: 'text-neon-cyan', glow: 'hover:border-neon-cyan/60 hover:shadow-neon-tertiary' },
-    yellow: { border: 'border-neon-yellow/35', text: 'text-neon-yellow', glow: 'hover:border-neon-yellow/60 hover:shadow-neon-yellow' },
+  const colorMap: Record<string, { text: string; tile: string; halo: string }> = {
+    green: { text: 'text-neon-green', tile: 'border-neon-green/30 bg-neon-green/10', halo: 'from-neon-green/15' },
+    magenta: { text: 'text-neon-magenta', tile: 'border-neon-magenta/30 bg-neon-magenta/10', halo: 'from-neon-magenta/15' },
+    cyan: { text: 'text-neon-cyan', tile: 'border-neon-cyan/30 bg-neon-cyan/10', halo: 'from-neon-cyan/15' },
+    yellow: { text: 'text-neon-yellow', tile: 'border-neon-yellow/30 bg-neon-yellow/10', halo: 'from-neon-yellow/15' },
   }
 
   const colors = colorMap[color] || colorMap.green
@@ -24,13 +24,16 @@ function CategoryCard({ name, icon, count, href, color }: CategoryCardData) {
   return (
     <Link
       href={href}
-      className={`relative p-6 border ${colors.border} bg-cyber-card/70 rounded-2xl transition-all duration-300 hover:-translate-y-1 ${colors.glow} group`}
+      className="card-cyber group relative p-6"
     >
-      <div className="text-3xl mb-3">{icon}</div>
-      <div className={`font-orbitron font-bold ${colors.text} group-hover:text-cyber-foreground transition-colors`}>
+      <div className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${colors.halo} to-transparent blur-2xl opacity-50 transition-opacity duration-500 group-hover:opacity-100`} />
+      <div className={`relative flex h-11 w-11 items-center justify-center rounded-xl border text-2xl mb-4 transition-transform duration-300 group-hover:scale-105 ${colors.tile}`}>
+        {icon}
+      </div>
+      <div className={`relative font-orbitron font-bold ${colors.text} group-hover:text-cyber-foreground transition-colors`}>
         {name}
       </div>
-      <div className="text-sm text-cyber-muted-foreground font-mono mt-1">
+      <div className="relative text-sm text-cyber-muted-foreground font-mono mt-1">
         {Number(count) > 0 ? `${count} 个工具` : '即将上线'}
       </div>
     </Link>

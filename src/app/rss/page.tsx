@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Rss, Radio, Zap, Globe, Code2, Smartphone, BookOpen, ChevronRight, ExternalLink } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PageHero from '@/components/PageHero'
 import { prisma } from '@/lib/prisma'
 
 export const revalidate = 14400
@@ -9,29 +10,6 @@ export const revalidate = 14400
 export const metadata = {
   title: 'RSS 订阅 | AI Hub',
   description: '订阅 AI Hub 的 RSS 资讯源，第一时间获取最新AI工具收录、行业资讯更新，涵盖大语言模型、AI绘画、代码助手、视频生成等领域动态。',
-}
-
-function GlitchHeading({ text, className = '' }: { text: string; className?: string }) {
-  return (
-    <h1
-      className={`relative font-orbitron font-black uppercase tracking-wider ${className}`}
-      data-text={text}
-    >
-      <span className="relative z-10">{text}</span>
-      <span
-        className="absolute top-0 left-0 -z-10 text-neon-magenta opacity-70"
-        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 45%, 0 45%)', transform: 'translateX(-2px)' }}
-      >
-        {text}
-      </span>
-      <span
-        className="absolute top-0 left-0 -z-10 text-neon-cyan opacity-70"
-        style={{ clipPath: 'polygon(0 55%, 100% 55%, 100% 100%, 0 100%)', transform: 'translateX(2px)' }}
-      >
-        {text}
-      </span>
-    </h1>
-  )
 }
 
 function ReaderCard({ name, desc, platform, href, color }: {
@@ -54,15 +32,13 @@ function ReaderCard({ name, desc, platform, href, color }: {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`relative block p-5 border clip-chamfer bg-cyber-card/40 group transition-colors duration-200 ${colorMap[color]}`}
+      className={`card-cyber relative block p-5 group ${colorMap[color]}`}
     >
-      <div className={`absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 ${cornerColor[color]}`} />
-      <div className={`absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 ${cornerColor[color]}`} />
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="font-orbitron font-bold text-sm text-cyber-foreground group-hover:text-current transition-colors uppercase tracking-wide mb-1">{name}</div>
           <div className="text-xs text-cyber-muted-foreground font-mono mb-2">{desc}</div>
-          <div className={`inline-block text-xs px-2 py-0.5 border clip-chamfer ${colorMap[color]} border-current/30 bg-current/5`}>{platform}</div>
+          <div className={`inline-block text-xs px-2 py-0.5 rounded-full border ${colorMap[color]} border-current/30 bg-current/5`}>{platform}</div>
         </div>
         <ExternalLink className="w-4 h-4 flex-shrink-0 opacity-50 group-hover:opacity-100 transition-opacity mt-0.5" />
       </div>
@@ -94,31 +70,18 @@ export default async function RssPage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-16 overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-neon-green to-transparent opacity-60" />
-
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-neon-green/40 clip-chamfer bg-neon-green/5 mb-8">
-            <Rss className="w-3 h-3 text-neon-green animate-pulse" />
-            <span className="text-xs font-orbitron text-neon-green tracking-widest uppercase">RSS FEED</span>
-          </div>
-
-          <GlitchHeading text="RSS 订阅" className="text-4xl md:text-5xl text-cyber-foreground mb-6" />
-
-          <p className="text-lg text-cyber-muted-foreground font-mono leading-relaxed max-w-xl mx-auto">
-            订阅 AI Hub，第一时间收到最新 AI 工具上线通知和 AI 资讯更新。
-          </p>
-        </div>
-      </section>
+      <PageHero
+        icon={Rss}
+        eyebrow="RSS Feed"
+        align="center"
+        title={<>RSS <span className="text-gradient-hero">订阅</span></>}
+        subtitle="订阅 AI Hub，第一时间收到最新 AI 工具上线通知和 AI 资讯更新。"
+      />
 
       {/* RSS URL Box */}
       <section className="py-6 border-t border-cyber-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative p-6 border border-neon-green/50 clip-chamfer bg-cyber-card/40">
-            <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-neon-green" />
-            <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-neon-green" />
-            <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-neon-green" />
-            <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-neon-green" />
+          <div className="card-cyber relative p-6">
 
             <div className="flex items-center gap-2 mb-3">
               <Radio className="w-4 h-4 text-neon-green animate-pulse" />
@@ -126,14 +89,14 @@ export default async function RssPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex-1 bg-cyber-background/80 border border-cyber-border px-4 py-2.5 clip-chamfer">
+              <div className="flex-1 rounded-xl bg-cyber-background/50 border border-cyber-border/80 px-4 py-2.5 backdrop-blur-md">
                 <code className="font-mono text-sm text-neon-cyan break-all">{rssUrl}</code>
               </div>
               <a
                 href={rssUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 border border-neon-green clip-chamfer text-neon-green font-orbitron text-xs uppercase tracking-wider hover:bg-neon-green/10 transition-colors"
+                className="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-neon-green/45 bg-neon-green/10 text-neon-green font-orbitron text-xs uppercase tracking-wider hover:bg-neon-green hover:text-cyber-background transition-all duration-300"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 打开
@@ -156,7 +119,7 @@ export default async function RssPage() {
               { icon: Zap, label: 'AI 工具', value: '持续收录', color: 'text-neon-green border-neon-green' },
               { icon: Globe, label: '更新频率', value: '小时级', color: 'text-neon-magenta border-neon-magenta' },
             ].map(({ icon: Icon, label, value, color }) => (
-              <div key={label} className={`p-4 border clip-chamfer bg-cyber-card/30 ${color}`}>
+              <div key={label} className="card-cyber p-4">
                 <Icon className={`w-5 h-5 mb-2 ${color.split(' ')[0]}`} />
                 <div className={`font-orbitron font-bold text-sm ${color.split(' ')[0]}`}>{value}</div>
                 <div className="text-xs font-mono text-cyber-muted-foreground mt-0.5">{label}</div>
@@ -170,8 +133,7 @@ export default async function RssPage() {
       <section className="py-10 border-t border-cyber-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h2 className="font-orbitron font-bold text-xl uppercase tracking-wider text-cyber-foreground mb-2">
-              <span className="text-neon-cyan">{'>'}</span> 如何订阅
+            <h2 className="font-orbitron font-bold text-xl uppercase tracking-wider text-cyber-foreground mb-2"> 如何订阅
             </h2>
             <div className="w-16 h-px bg-gradient-to-r from-neon-cyan to-transparent" />
           </div>
@@ -199,8 +161,7 @@ export default async function RssPage() {
       <section className="py-10 border-t border-cyber-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <h2 className="font-orbitron font-bold text-xl uppercase tracking-wider text-cyber-foreground mb-2">
-              <span className="text-neon-magenta">{'>'}</span> 推荐阅读器
+            <h2 className="font-orbitron font-bold text-xl uppercase tracking-wider text-cyber-foreground mb-2"> 推荐阅读器
             </h2>
             <div className="w-16 h-px bg-gradient-to-r from-neon-magenta to-transparent" />
           </div>
@@ -257,8 +218,7 @@ export default async function RssPage() {
         <section className="py-10 border-t border-cyber-border">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-8">
-              <h2 className="font-orbitron font-bold text-xl uppercase tracking-wider text-cyber-foreground mb-2">
-                <span className="text-neon-green">{'>'}</span> 最新 Feed 内容预览
+              <h2 className="font-orbitron font-bold text-xl uppercase tracking-wider text-cyber-foreground mb-2"> 最新 Feed 内容预览
               </h2>
               <div className="w-16 h-px bg-gradient-to-r from-neon-green to-transparent" />
             </div>
@@ -272,7 +232,7 @@ export default async function RssPage() {
                       <Link
                         key={item.slug}
                         href="/news"
-                        className="flex items-start gap-2 group p-3 border border-cyber-border clip-chamfer bg-cyber-card/30 hover:border-neon-cyan/50 transition-colors"
+                        className="flex items-start gap-2 group p-3 rounded-xl border border-cyber-border/70 bg-cyber-card/45 backdrop-blur-md hover:border-neon-cyan/50 transition-colors"
                       >
                         <ChevronRight className="w-3 h-3 text-neon-cyan mt-0.5 flex-shrink-0" />
                         <div>
@@ -296,13 +256,13 @@ export default async function RssPage() {
                       <Link
                         key={tool.slug}
                         href={`/tools/${tool.slug}`}
-                        className="flex items-center gap-2 group p-3 border border-cyber-border clip-chamfer bg-cyber-card/30 hover:border-neon-green/50 transition-colors"
+                        className="flex items-center gap-2 group p-3 rounded-xl border border-cyber-border/70 bg-cyber-card/45 backdrop-blur-md hover:border-neon-green/50 transition-colors"
                       >
                         <ChevronRight className="w-3 h-3 text-neon-green flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           <span className="text-xs font-mono text-cyber-foreground group-hover:text-neon-green transition-colors">{tool.name}</span>
                         </div>
-                        <span className={`text-xs px-1.5 py-0.5 border clip-chamfer font-mono flex-shrink-0 ${
+                        <span className={`text-xs px-1.5 py-0.5 rounded-full border border-current/30 px-2 py-0.5 font-mono flex-shrink-0 ${
                           tool.pricingType === 'FREE' ? 'border-neon-green/30 text-neon-green/70' :
                           tool.pricingType === 'FREEMIUM' ? 'border-neon-cyan/30 text-neon-cyan/70' :
                           'border-neon-magenta/30 text-neon-magenta/70'

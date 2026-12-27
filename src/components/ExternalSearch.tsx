@@ -102,7 +102,7 @@ export default function ExternalSearch({ initialQuery = '', onClose }: ExternalS
   }
 
   return (
-    <div className="relative w-full max-w-2xl mx-4 bg-cyber-card border border-cyber-border shadow-[0_0_30px_rgba(var(--accent-cyan-rgb),0.15)] animate-in fade-in slide-in-from-top-4 duration-200">
+    <div className="relative w-full max-w-2xl mx-4 bg-cyber-card border border-cyber-border shadow-[0_0_30px_rgba(var(--accent-cyan-rgb),0.15)] animate-in fade-in slide-in-from-top-4 duration-200 rounded-2xl backdrop-blur-xl bg-cyber-card/85 shadow-[0_24px_64px_rgba(0,0,0,0.45)]">
       <div className="flex items-center gap-3 p-4 border-b border-cyber-border">
         <Search className="w-5 h-5 text-neon-cyan flex-shrink-0" />
         <input

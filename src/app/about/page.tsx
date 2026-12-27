@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { BrainCircuit, Github, Zap, Globe, Users, Shield, Code2, Cpu, Radio, Heart, Target, Eye } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PageHero from '@/components/PageHero'
 import ContactButton from '@/components/ContactButton'
 import { prisma } from '@/lib/prisma'
 
@@ -12,53 +13,22 @@ export const metadata = {
   description: 'AI Hub 致力于打造最全面的AI工具导航平台，收录800+优质AI工具，覆盖聊天对话、图像生成、代码助手等16大分类，帮助开发者和创作者发现并高效使用人工智能工具。',
 }
 
-function GlitchHeading({ text, className = '' }: { text: string; className?: string }) {
-  return (
-    <h1
-      className={`relative font-orbitron font-black uppercase tracking-wider ${className}`}
-      data-text={text}
-    >
-      <span className="relative z-10">{text}</span>
-      <span
-        className="absolute top-0 left-0 -z-10 text-neon-magenta opacity-70"
-        style={{ clipPath: 'polygon(0 0, 100% 0, 100% 45%, 0 45%)', transform: 'translateX(-2px)' }}
-      >
-        {text}
-      </span>
-      <span
-        className="absolute top-0 left-0 -z-10 text-neon-cyan opacity-70"
-        style={{ clipPath: 'polygon(0 55%, 100% 55%, 100% 100%, 0 100%)', transform: 'translateX(2px)' }}
-      >
-        {text}
-      </span>
-    </h1>
-  )
-}
-
 function FeatureCard({ icon: Icon, title, desc, color }: { icon: any; title: string; desc: string; color: 'cyan' | 'green' | 'magenta' | 'yellow' }) {
-  const colorMap = {
-    cyan: 'border-neon-cyan text-neon-cyan',
-    green: 'border-neon-green text-neon-green',
-    magenta: 'border-neon-magenta text-neon-magenta',
-    yellow: 'border-neon-yellow text-neon-yellow',
+  const toneMap = {
+    cyan: { tile: 'text-neon-cyan border-neon-cyan/30 bg-neon-cyan/10', halo: 'from-neon-cyan/15' },
+    green: { tile: 'text-neon-green border-neon-green/30 bg-neon-green/10', halo: 'from-neon-green/15' },
+    magenta: { tile: 'text-neon-magenta border-neon-magenta/30 bg-neon-magenta/10', halo: 'from-neon-magenta/15' },
+    yellow: { tile: 'text-neon-yellow border-neon-yellow/30 bg-neon-yellow/10', halo: 'from-neon-yellow/15' },
   }
-  const cornerMap = {
-    cyan: 'border-neon-cyan',
-    green: 'border-neon-green',
-    magenta: 'border-neon-magenta',
-    yellow: 'border-neon-yellow',
-  }
+  const tone = toneMap[color]
   return (
-    <div className={`relative p-6 border ${colorMap[color]} clip-chamfer bg-cyber-card/50 backdrop-blur-sm group hover:-translate-y-1 transition-transform duration-300`}>
-      {/* Corner accents */}
-      <div className={`absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 ${cornerMap[color]}`} />
-      <div className={`absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 ${cornerMap[color]}`} />
-      <div className={`absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 ${cornerMap[color]}`} />
-      <div className={`absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 ${cornerMap[color]}`} />
-
-      <Icon className={`w-8 h-8 mb-4 ${colorMap[color].split(' ')[1]}`} />
-      <h3 className="font-orbitron font-bold text-cyber-foreground mb-2 uppercase tracking-wide text-sm">{title}</h3>
-      <p className="text-cyber-muted-foreground text-sm font-mono leading-relaxed">{desc}</p>
+    <div className="card-cyber group relative p-6">
+      <div className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br ${tone.halo} to-transparent blur-2xl opacity-50 transition-opacity duration-500 group-hover:opacity-100`} />
+      <div className={`relative mb-4 flex h-11 w-11 items-center justify-center rounded-xl border ${tone.tile}`}>
+        <Icon className="w-5 h-5" />
+      </div>
+      <h3 className="relative font-orbitron font-bold text-cyber-foreground mb-2 uppercase tracking-wide text-sm">{title}</h3>
+      <p className="relative text-cyber-muted-foreground text-sm font-mono leading-relaxed">{desc}</p>
     </div>
   )
 }
@@ -89,58 +59,40 @@ export default async function AboutPage() {
   ])
   
   return (
-    <div className="min-h-screen bg-cyber-background text-cyber-foreground">
+    <div className="min-h-screen text-cyber-foreground">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative pt-28 pb-20 overflow-hidden">
-        {/* Decorative scan line */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-neon-cyan to-transparent opacity-60" />
-
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-neon-green/40 clip-chamfer bg-neon-green/5 mb-8">
-            <Radio className="w-3 h-3 text-neon-green animate-pulse" />
-            <span className="text-xs font-orbitron text-neon-green tracking-widest uppercase">ABOUT US</span>
-          </div>
-
-          <GlitchHeading text="关于 AI HUB" className="text-4xl md:text-6xl text-cyber-foreground mb-6" />
-
-          <p className="text-lg text-cyber-muted-foreground font-mono leading-relaxed max-w-2xl mx-auto">
-            我们是一群热爱 AI 技术的开发者。<br />
-            致力于为中文用户打造最好用的 AI 工具导航平台。
-          </p>
-
-          {/* Stats row */}
-          <div className="flex justify-center gap-8 mt-12">
-            {[
-              { value: toolCount + '+', label: 'AI 工具' },
-              { value: categoryCount + '+', label: '工具分类' },
-              { value: '日更', label: '资讯更新' },
-            ].map((s) => (
-              <div key={s.label} className="text-center">
-                <div className="text-2xl font-orbitron font-black text-neon-cyan">{s.value}</div>
-                <div className="text-xs font-mono text-cyber-muted-foreground mt-1 uppercase tracking-wider">{s.label}</div>
-              </div>
-            ))}
-          </div>
+      <PageHero
+        icon={Radio}
+        eyebrow="About Us"
+        align="center"
+        title={<>关于 <span className="text-gradient-hero">AI HUB</span></>}
+        subtitle={<>我们是一群热爱 AI 技术的开发者。致力于为中文用户打造最好用的 AI 工具导航平台。</>}
+      >
+        <div className="mt-10 flex justify-center gap-10">
+          {[
+            { value: toolCount + '+', label: 'AI 工具' },
+            { value: categoryCount + '+', label: '工具分类' },
+            { value: '日更', label: '资讯更新' },
+          ].map((s) => (
+            <div key={s.label} className="text-center">
+              <div className="text-2xl md:text-3xl font-orbitron font-black text-gradient-hero tabular-nums">{s.value}</div>
+              <div className="text-xs font-mono text-cyber-muted-foreground mt-1.5 uppercase tracking-[0.18em]">{s.label}</div>
+            </div>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       {/* Mission */}
       <section className="py-16 border-t border-cyber-border">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative p-8 border border-neon-green/30 clip-chamfer bg-cyber-card/30">
-            {/* Corner accents */}
-            <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-neon-green" />
-            <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-neon-green" />
-            <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-neon-green" />
-            <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-neon-green" />
+          <div className="card-cyber relative p-8">
 
             <div className="flex items-center gap-3 mb-4">
               <Target className="w-5 h-5 text-neon-green" />
-              <h2 className="font-orbitron font-bold text-lg uppercase tracking-wider text-cyber-foreground">
-                <span className="text-neon-green">{'>'}</span> 我们的使命
+              <h2 className="font-orbitron font-bold text-lg uppercase tracking-wider text-cyber-foreground heading-frost">
+                我们的使命
               </h2>
             </div>
             <p className="text-cyber-muted-foreground font-mono leading-relaxed text-sm">
@@ -155,8 +107,8 @@ export default async function AboutPage() {
       <section className="py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-orbitron font-bold text-2xl uppercase tracking-wider text-cyber-foreground mb-2">
-              <span className="text-neon-magenta">{'>'}</span> 平台特色
+            <h2 className="font-orbitron font-bold text-2xl uppercase tracking-wider text-cyber-foreground mb-4 heading-frost heading-frost-center">
+              平台特色
             </h2>
             <div className="w-16 h-px bg-gradient-to-r from-transparent via-neon-magenta to-transparent mx-auto" />
           </div>
@@ -206,8 +158,8 @@ export default async function AboutPage() {
       <section className="py-16 border-t border-cyber-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="font-orbitron font-bold text-2xl uppercase tracking-wider text-cyber-foreground mb-2">
-              <span className="text-neon-cyan">{'>'}</span> 发展历程
+            <h2 className="font-orbitron font-bold text-2xl uppercase tracking-wider text-cyber-foreground mb-4 heading-frost heading-frost-center">
+              发展历程
             </h2>
             <div className="w-16 h-px bg-gradient-to-r from-transparent via-neon-cyan to-transparent mx-auto" />
           </div>
@@ -246,12 +198,7 @@ export default async function AboutPage() {
       {/* Contact / CTA */}
       <section className="py-16 border-t border-cyber-border">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="relative p-10 border border-neon-magenta/30 clip-chamfer bg-cyber-card/20">
-            {/* Corner accents */}
-            <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-neon-magenta" />
-            <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-neon-magenta" />
-            <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-neon-magenta" />
-            <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-neon-magenta" />
+          <div className="card-cyber relative p-10">
 
             <Heart className="w-8 h-8 text-neon-magenta mx-auto mb-4" />
             <h2 className="font-orbitron font-bold text-xl uppercase tracking-wider text-cyber-foreground mb-3">
@@ -264,7 +211,7 @@ export default async function AboutPage() {
             <div className="flex items-center justify-center gap-4 flex-wrap">
               <Link
                 href="/submit"
-                className="inline-flex items-center gap-2 px-6 py-2.5 border border-neon-cyan rounded-lg text-neon-cyan font-orbitron text-sm uppercase tracking-wider hover:bg-neon-cyan/10 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-neon-cyan/40 bg-neon-cyan/10 text-neon-cyan font-orbitron text-sm uppercase tracking-wider hover:bg-neon-cyan hover:text-cyber-background transition-all duration-300"
               >
                 <Zap className="w-4 h-4" />
                 提交工具
@@ -273,7 +220,7 @@ export default async function AboutPage() {
                 href="https://github.com/YD4223"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-2.5 border border-cyber-border rounded-lg text-cyber-muted-foreground font-orbitron text-sm uppercase tracking-wider hover:border-neon-green hover:text-neon-green transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border border-cyber-border bg-cyber-card/50 text-cyber-muted-foreground font-orbitron text-sm uppercase tracking-wider hover:border-neon-green/60 hover:text-neon-green transition-all duration-300"
               >
                 <Github className="w-4 h-4" />
                 GitHub

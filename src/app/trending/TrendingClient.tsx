@@ -43,22 +43,21 @@ export default function TrendingClient({ data }: { data: TrendingTabsData }) {
 
   return (
     <>
-      {/* Tabs - Cyberpunk Style */}
+      {/* Tabs */}
       <div
         data-initial-view={tab === 'trending' ? '' : undefined}
-        className="sticky top-16 z-40 bg-cyber-background/95 backdrop-blur-md border-b border-cyber-border"
+        className="sticky top-16 z-40 border-b border-cyber-border/60 bg-cyber-background/60 backdrop-blur-xl"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex gap-2 py-3">
+          <div className="flex gap-2 py-3.5 overflow-x-auto scrollbar-hide">
             {TABS.map((t) => {
               const Icon = t.icon
               const isActive = tab === t.id
-              const colorClass = t.color === 'neon-magenta' ? 'text-neon-magenta border-neon-magenta' :
-                                t.color === 'neon-cyan' ? 'text-neon-cyan border-neon-cyan' :
-                                'text-neon-green border-neon-green'
-              const glowClass = t.color === 'neon-magenta' ? 'shadow-[0_0_15px_rgba(var(--accent-magenta-rgb),0.3)]' :
-                               t.color === 'neon-cyan' ? 'shadow-[0_0_15px_rgba(var(--accent-cyan-rgb),0.3)]' :
-                               'shadow-[0_0_15px_rgba(var(--accent-primary-rgb),0.3)]'
+              const activeCls = t.color === 'neon-magenta'
+                ? 'bg-gradient-to-r from-neon-magenta to-neon-yellow text-cyber-background border-transparent shadow-neon-secondary font-semibold'
+                : t.color === 'neon-cyan'
+                  ? 'bg-gradient-to-r from-neon-cyan to-neon-green text-cyber-background border-transparent shadow-neon-tertiary font-semibold'
+                  : 'bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background border-transparent shadow-neon font-semibold'
 
               return (
                 <a
@@ -69,12 +68,11 @@ export default function TrendingClient({ data }: { data: TrendingTabsData }) {
                     e.preventDefault()
                     navigateQuery({ tab: t.id }, { pathname: '/trending' })
                   }}
-                  className={`flex items-center gap-2 px-5 py-2.5 font-mono text-sm uppercase tracking-wider transition-all duration-200 ${
+                  className={`flex items-center gap-1.5 px-4 py-2 font-mono text-xs sm:text-sm whitespace-nowrap rounded-full border transition-all duration-200 ${
                     isActive
-                      ? `${colorClass} bg-${t.color}/10 border-2 ${glowClass}`
-                      : 'border border-cyber-border text-cyber-muted-foreground hover:border-cyber-muted-foreground hover:text-cyber-foreground'
+                      ? activeCls
+                      : 'bg-cyber-card/50 border-cyber-border/70 text-cyber-muted-foreground backdrop-blur-md hover:border-neon-cyan/50 hover:text-cyber-foreground'
                   }`}
-                  style={{ borderRadius: '8px' }}
                 >
                   <Icon className="w-4 h-4" />
                   {t.label}
@@ -91,7 +89,7 @@ export default function TrendingClient({ data }: { data: TrendingTabsData }) {
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
       >
         <div className="flex items-center gap-3 mb-6">
-          <h2 className="text-xl font-orbitron font-bold text-cyber-foreground">
+          <h2 className="text-xl font-orbitron font-bold text-cyber-foreground heading-frost">
             {tab === 'trending' && '本周热度飙升'}
             {tab === 'newest' && '最新发布工具'}
             {tab === 'rated' && '评分最高工具'}
@@ -103,8 +101,7 @@ export default function TrendingClient({ data }: { data: TrendingTabsData }) {
 
         {tools.length === 0 ? (
           <div
-            className="text-center py-12 text-cyber-muted-foreground font-mono bg-cyber-card border border-cyber-border"
-            style={{ borderRadius: '10px' }}
+            className="text-center py-12 text-cyber-muted-foreground font-mono card-cyber"
           >
             暂无数据
           </div>

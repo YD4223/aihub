@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PageHero from '@/components/PageHero'
 import { Zap, CheckCircle, Upload, X, Loader2, AlertCircle, Terminal, Cpu, Rocket } from 'lucide-react'
 import { validateToolLinks } from '@/lib/tool-links'
 import TurnstileWidget, { HoneypotInput } from '@/components/TurnstileWidget'
@@ -153,11 +154,11 @@ export default function SubmitToolPage() {
 
   if (submitSuccess) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
           <div 
-            className="bg-cyber-card border border-neon-green p-12 relative"
+            className="card-cyber p-12 relative"
             style={{
               clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))'
             }}
@@ -198,40 +199,17 @@ export default function SubmitToolPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
-      {/* Header - Cyberpunk Style */}
-      <div className="relative border-b border-cyber-border overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-neon-magenta/15 via-transparent to-neon-cyan/10" />
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px)',
-          backgroundSize: '50px 50px'
-        }} />
-        
-        {/* Scanline effect overlay */}
-        <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-magenta-rgb),0.1) 2px, rgba(var(--accent-magenta-rgb),0.1) 4px)'
-        }} />
-
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-neon-magenta/10 border border-neon-magenta/30 text-neon-magenta font-mono text-sm mb-6"
-            style={{
-              clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))'
-            }}
-          >
-            <Zap className="w-4 h-4" />
-            <span>免费提交 // 快速审核</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-orbitron font-black text-cyber-foreground mb-4 tracking-wide">
-            提交你的<span className="text-neon-magenta">AI工具</span>
-          </h1>
-          <p className="text-cyber-muted-foreground text-lg font-mono">
-            {'>'} 让全球用户发现你的产品，扩大影响力
-          </p>
-        </div>
-      </div>
+      {/* Header */}
+      <PageHero
+        icon={Zap}
+        eyebrow="Submit Tool"
+        align="center"
+        title={<>提交你的<span className="text-gradient-hero">AI工具</span></>}
+        subtitle="让全球用户发现你的产品，扩大影响力"
+      />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Steps */}
@@ -243,7 +221,7 @@ export default function SubmitToolPage() {
           ].map((step, i) => (
             <div 
               key={i} 
-              className="group bg-cyber-card border border-cyber-border p-6 text-center hover:border-neon-magenta/50 transition-all duration-300"
+              className="card-cyber group p-6 text-center"
               style={{
                 clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))'
               }}
@@ -263,7 +241,7 @@ export default function SubmitToolPage() {
 
         {/* Form */}
         <div 
-          className="bg-cyber-card border border-cyber-border p-8 relative"
+          className="card-cyber p-8 relative"
           style={{
             clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))'
           }}
@@ -304,7 +282,7 @@ export default function SubmitToolPage() {
                   value={formData.name}
                   onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="例如：ChatGPT"
-                  className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-magenta focus:outline-none transition-colors"
+                  className="input-cyber-flat"
                   style={{
                     clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                   }}
@@ -320,7 +298,7 @@ export default function SubmitToolPage() {
                   value={formData.websiteUrl}
                   onChange={e => setFormData(prev => ({ ...prev, websiteUrl: e.target.value }))}
                   placeholder="https://example.com"
-                  className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-magenta focus:outline-none transition-colors"
+                  className="input-cyber-flat"
                   style={{
                     clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                   }}
@@ -342,7 +320,7 @@ export default function SubmitToolPage() {
                 value={formData.shortDesc}
                 onChange={e => setFormData(prev => ({ ...prev, shortDesc: e.target.value }))}
                 placeholder="用一句话描述你的工具（不超过100字）"
-                className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-magenta focus:outline-none transition-colors"
+                className="input-cyber-flat"
                 style={{
                   clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                 }}
@@ -358,7 +336,7 @@ export default function SubmitToolPage() {
                 value={formData.description}
                 onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="详细介绍工具的功能、使用场景和特点..."
-                className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-magenta focus:outline-none transition-colors resize-none"
+                className="input-cyber-flat resize-none"
                 style={{
                   clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                 }}
@@ -434,7 +412,7 @@ export default function SubmitToolPage() {
                   required
                   value={formData.categoryId}
                   onChange={e => setFormData(prev => ({ ...prev, categoryId: e.target.value }))}
-                  className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono focus:border-neon-magenta focus:outline-none transition-colors appearance-none"
+                  className="input-cyber-flat appearance-none"
                   style={{
                     clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                   }}
@@ -453,7 +431,7 @@ export default function SubmitToolPage() {
                   required
                   value={formData.pricingType}
                   onChange={e => setFormData(prev => ({ ...prev, pricingType: e.target.value }))}
-                  className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono focus:border-neon-magenta focus:outline-none transition-colors appearance-none"
+                  className="input-cyber-flat appearance-none"
                   style={{
                     clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                   }}
@@ -477,7 +455,7 @@ export default function SubmitToolPage() {
                 value={formData.githubUrl}
                 onChange={e => setFormData(prev => ({ ...prev, githubUrl: e.target.value }))}
                 placeholder="https://github.com/..."
-                className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-magenta focus:outline-none transition-colors"
+                className="input-cyber-flat"
                 style={{
                   clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                 }}
@@ -491,7 +469,7 @@ export default function SubmitToolPage() {
               <label className="block text-sm font-mono text-cyber-muted-foreground mb-2">
                 话题标签 <span className="text-cyber-muted-foreground/60">（选填，最多5个，按 Enter 添加）</span>
               </label>
-              <div className="flex items-center gap-2 flex-wrap border border-cyber-border bg-cyber-input px-3 py-2"
+              <div className="flex items-center gap-2 flex-wrap rounded-xl border border-cyber-border bg-cyber-input/70 backdrop-blur-md px-3 py-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
               >
                 <span className="text-neon-cyan text-xs font-mono">#</span>
@@ -529,7 +507,7 @@ export default function SubmitToolPage() {
                 value={formData.logoUrl}
                 onChange={e => setFormData(prev => ({ ...prev, logoUrl: e.target.value }))}
                 placeholder="https://... (JPG/PNG)"
-                className="w-full px-4 py-3 bg-cyber-input border border-cyber-border text-cyber-foreground font-mono placeholder:text-cyber-muted-foreground focus:border-neon-magenta focus:outline-none transition-colors"
+                className="input-cyber-flat"
                 style={{
                   clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
                 }}

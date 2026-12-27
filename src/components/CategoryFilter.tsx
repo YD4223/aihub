@@ -139,9 +139,9 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
   }
 
   return (
-    <div className="bg-cyber-card border-b border-cyber-border">
+    <div className="sticky top-16 z-30 border-b border-cyber-border/60 bg-cyber-background/60 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2 py-4 overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-2 py-3.5 overflow-x-auto scrollbar-hide">
           {categoryList.map((cat) => {
             const Icon = iconMap[cat.icon || 'Sparkles'] || defaultIcon
             const active = isActive(cat)
@@ -154,19 +154,19 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
                 href={target.href}
                 onClick={(e) => handleClick(e, target)}
                 className={`
-                  flex items-center gap-2 px-4 py-2 text-sm font-mono uppercase tracking-wider whitespace-nowrap
-                  clip-chamfer-sm transition-all duration-200 border
+                  flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-mono tracking-wide whitespace-nowrap
+                  rounded-full border transition-all duration-200
                   ${active 
                     ? isSourceFilter
-                      ? 'bg-neon-green text-cyber-background border-neon-green shadow-neon'
-                      : 'bg-neon-cyan text-cyber-background border-neon-cyan shadow-neon-tertiary'
+                      ? 'bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background border-transparent shadow-neon font-semibold'
+                      : 'bg-gradient-to-r from-neon-cyan to-neon-green text-cyber-background border-transparent shadow-neon-tertiary font-semibold'
                     : isSourceFilter
-                      ? 'bg-cyber-muted/30 text-neon-green border-neon-green/30 hover:border-neon-green hover:shadow-neon'
-                      : 'bg-cyber-muted/30 text-cyber-muted-foreground border-cyber-border hover:border-neon-cyan hover:text-neon-cyan'
+                      ? 'bg-cyber-card/50 text-neon-green/90 border-neon-green/25 backdrop-blur-md hover:border-neon-green/60 hover:bg-neon-green/10'
+                      : 'bg-cyber-card/50 text-cyber-muted-foreground border-cyber-border/70 backdrop-blur-md hover:border-neon-cyan/50 hover:text-neon-cyan hover:bg-cyber-card/70'
                   }
                 `}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5" />
                 {cat.name}
               </a>
             )

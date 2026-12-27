@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import TrendingClient, { type TrendingTabsData } from './TrendingClient'
+import PageHero from '@/components/PageHero'
 import { Trophy } from 'lucide-react'
 
 export const metadata = {
@@ -66,34 +67,16 @@ export default async function TrendingPage() {
   const data = await getTrendingTabs()
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
-      {/* Header - Cyberpunk Style */}
-      <div className="relative border-b border-cyber-border overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-neon-magenta/15 via-transparent to-neon-yellow/10" />
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-magenta-rgb),0.02) 1px, transparent 1px)',
-          backgroundSize: '50px 50px'
-        }} />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="relative">
-              <Trophy className="w-8 h-8 text-neon-yellow" />
-              <div className="absolute inset-0 w-8 h-8 text-neon-magenta opacity-70 translate-x-[1px]" />
-            </div>
-            <span className="text-neon-magenta font-mono text-sm tracking-widest uppercase">Top Charts</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-orbitron font-black text-cyber-foreground mb-4 tracking-wide">
-            <span className="text-neon-yellow">趋势</span>榜单
-          </h1>
-          <p className="text-cyber-muted-foreground font-mono max-w-2xl">
-            {'>'} 发现近期增长最快的AI工具，把握技术趋势 // 实时排名
-          </p>
-        </div>
-      </div>
+      {/* Header */}
+      <PageHero
+        icon={Trophy}
+        eyebrow="Top Charts"
+        title={<>AI<span className="text-gradient-hero">趋势</span>榜单</>}
+        subtitle="发现近期增长最快的 AI 工具，把握技术趋势 · 实时排名"
+      />
 
       <TrendingClient data={data} />
 

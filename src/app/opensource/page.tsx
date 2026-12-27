@@ -3,6 +3,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { prisma } from '@/lib/prisma'
 import OpenSourceClient, { type OpenSourceTool } from './OpenSourceClient'
+import PageHero from '@/components/PageHero'
 
 export const metadata = {
   title: '开源AI项目 | AI Hub',
@@ -53,68 +54,35 @@ export default async function OpenSourcePage() {
   }))
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
-      {/* Header - Cyberpunk Style */}
-      <div className="relative border-b border-cyber-border overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-neon-green/15 via-transparent to-neon-cyan/10" />
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(var(--accent-primary-rgb),0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--accent-primary-rgb),0.02) 1px, transparent 1px)',
-          backgroundSize: '50px 50px'
-        }} />
-
-        {/* Code rain effect overlay */}
-        <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-primary-rgb),0.1) 2px, rgba(var(--accent-primary-rgb),0.1) 4px)'
-        }} />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="relative">
-              <Code2 className="w-8 h-8 text-neon-green" />
-              <div className="absolute inset-0 w-8 h-8 text-neon-cyan opacity-70 translate-x-[1px]" />
+      {/* Header */}
+      <PageHero
+        icon={Code2}
+        eyebrow="Open Source"
+        title={<>开源<span className="text-gradient-hero">AI项目</span></>}
+        subtitle="精选 GitHub 上最受欢迎的开源 AI 工具 · 完全免费 · 可本地部署"
+      >
+        {/* 统计条 */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 lg:min-w-[420px]">
+          {[
+            { value: totalCount, label: '开源工具', icon: Terminal },
+            { value: categoryList.length, label: '覆盖分类', icon: Cpu },
+            { value: '100%', label: '免费使用', icon: Star },
+            { value: '每日', label: '自动更新', icon: GitFork },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="group relative overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/50 backdrop-blur-md p-4 shadow-neon-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-neon-green/45"
+            >
+              <stat.icon className="w-4 h-4 text-neon-green mb-2" />
+              <div className="text-2xl font-orbitron font-black text-cyber-foreground tabular-nums leading-none">{stat.value}</div>
+              <div className="text-xs text-cyber-muted-foreground font-mono mt-1.5">{stat.label}</div>
             </div>
-            <span className="text-neon-green font-mono text-sm tracking-widest uppercase">Open Source</span>
-          </div>
-
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <div>
-              <h1 className="text-4xl md:text-5xl font-orbitron font-black text-cyber-foreground mb-4 tracking-wide">
-                <span className="text-neon-green">开源</span>AI项目
-              </h1>
-              <p className="text-cyber-muted-foreground font-mono max-w-2xl">
-                {'>'} 精选GitHub上最受欢迎的开源AI工具 // 完全免费 // 可本地部署
-              </p>
-            </div>
-
-            {/* Stats - Holographic Cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[
-                { value: totalCount, label: '开源工具', icon: Terminal },
-                { value: categoryList.length, label: '覆盖分类', icon: Cpu },
-                { value: '100%', label: '免费使用', icon: Star },
-                { value: '每日', label: '自动更新', icon: GitFork },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="relative group"
-                  style={{
-                    clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
-                  }}
-                >
-                  <div className="bg-cyber-card/80 border border-cyber-border p-4 hover:border-neon-green/50 transition-all duration-300">
-                    <stat.icon className="w-5 h-5 text-neon-green mb-2" />
-                    <div className="text-2xl font-orbitron font-bold text-cyber-foreground">{stat.value}</div>
-                    <div className="text-xs text-cyber-muted-foreground font-mono">{stat.label}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
-      </div>
+      </PageHero>
 
       <OpenSourceClient
         initialTools={initialTools}

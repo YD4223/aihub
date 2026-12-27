@@ -103,11 +103,8 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
       style={{ zIndex: 99999 }}
     >
       <div 
-        className="bg-cyber-card border border-cyber-border w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 relative"
-        style={{ 
-          clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))',
-          zIndex: 99999
-        }}
+        className="rounded-2xl border border-cyber-border bg-cyber-card/85 backdrop-blur-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 relative shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+        style={{ zIndex: 99999 }}
       >
         {/* 头部 */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-cyber-border bg-gradient-to-r from-neon-red/10 to-transparent">

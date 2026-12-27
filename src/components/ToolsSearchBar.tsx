@@ -111,7 +111,7 @@ export default function ToolsSearchBar() {
       <div className="relative flex-shrink-0" ref={dropdownRef}>
         <button
           onClick={() => setSortOpen(!sortOpen)}
-          className="flex items-center gap-2 px-4 py-3 bg-cyber-input border border-cyber-border text-neon-green font-mono text-sm hover:border-neon-green hover:shadow-neon focus:border-neon-green focus:shadow-neon focus:outline-none transition-all duration-200 cursor-pointer whitespace-nowrap min-w-[130px]"
+          className="flex items-center gap-2 px-4 py-3 rounded-xl bg-cyber-card/55 backdrop-blur-md border border-cyber-border text-neon-green font-mono text-sm hover:border-neon-green/60 hover:shadow-neon-sm focus:border-neon-green focus:outline-none transition-all duration-200 cursor-pointer whitespace-nowrap min-w-[130px] shadow-[inset_0_1px_0_var(--glass-highlight)]"
         >
           <span className={currentSort ? 'text-neon-green' : 'text-cyber-muted-foreground'}>
             {currentLabel}
@@ -122,7 +122,7 @@ export default function ToolsSearchBar() {
         </button>
 
         {sortOpen && (
-          <div className="absolute right-0 top-full mt-1 z-50 min-w-full bg-cyber-card border border-cyber-border shadow-[0_0_20px_rgba(var(--accent-primary-rgb),0.15)]">
+          <div className="absolute right-0 top-full mt-2 z-50 min-w-full rounded-xl overflow-hidden bg-cyber-card/95 backdrop-blur-xl border border-cyber-border shadow-[0_18px_48px_rgba(0,0,0,0.35)]">
             {sortOptions.map((opt, i) => (
               <button
                 key={opt.value}
@@ -130,9 +130,9 @@ export default function ToolsSearchBar() {
                 className={`w-full text-left px-4 py-2.5 font-mono text-sm transition-all duration-150
                   ${currentSort === opt.value
                     ? 'text-neon-green bg-neon-green/10 border-l-2 border-neon-green'
-                    : 'text-cyber-foreground hover:bg-cyber-muted/30 hover:text-neon-green hover:pl-5'
+                    : 'text-cyber-foreground hover:bg-cyber-muted/40 hover:text-neon-green hover:pl-5'
                   }
-                  ${i < sortOptions.length - 1 ? 'border-b border-cyber-border/50' : ''}
+                  ${i < sortOptions.length - 1 ? 'border-b border-cyber-border/40' : ''}
                 `}
               >
                 {opt.label}

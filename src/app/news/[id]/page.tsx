@@ -71,7 +71,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
   )
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
       {/* Header - Cyberpunk Style */}
@@ -98,14 +98,9 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Article */}
           <div className="lg:col-span-2">
-            <article 
-              className="relative overflow-hidden"
-              style={{
-                clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))'
-              }}
-            >
+            <article className="card-cyber relative overflow-hidden">
               {/* Terminal Header */}
-              <div className="bg-cyber-muted px-4 py-2 flex items-center gap-2 border-b border-cyber-border">
+              <div className="bg-cyber-muted/60 backdrop-blur-md px-4 py-2.5 flex items-center gap-2 border-b border-cyber-border/70">
                 <div className="flex gap-1.5">
                   <span className="w-3 h-3 rounded-full bg-red-500/80" />
                   <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
@@ -119,7 +114,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
                 className="h-56 flex items-center justify-center relative overflow-hidden"
                 style={{ 
                   background: `linear-gradient(135deg, ${stringToColor(news.title)}30, ${stringToColor(news.title)}50)`,
-                  borderBottom: '1px solid rgba(42,42,58,0.5)'
+                  borderBottom: '1px solid rgba(var(--cyber-border-rgb), 0.6)'
                 }}
               >
                 <div className="absolute inset-0 opacity-20" style={{
@@ -128,7 +123,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
                 <span className="text-7xl relative z-10">📰</span>
               </div>
 
-              <div className="p-8 bg-cyber-card border-x border-b border-cyber-border">
+              <div className="p-6 sm:p-8">
                 {/* Tags */}
                 {tags.length > 0 && (
                   <div className="flex flex-wrap gap-2 mb-4">

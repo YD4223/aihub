@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import { Trophy } from 'lucide-react'
+import PageHero from '@/components/PageHero'
 import LeaderboardClient, {
   type LeaderboardData,
   type LeaderboardShare,
@@ -143,23 +145,17 @@ export default async function LeaderboardPage() {
   const data: LeaderboardData = { shares, users, trending }
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative pt-24 pb-12 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-neon-green/5 via-transparent to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center">
-            <h1 className="text-3xl md:text-5xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider mb-4">
-              <span className="text-neon-magenta">{'>'}</span> 动态排行榜
-            </h1>
-            <p className="text-cyber-muted-foreground font-mono text-sm max-w-2xl mx-auto">
-              实时统计社区数据，发现最受欢迎的工具、最活跃的分享和用户
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        icon={Trophy}
+        eyebrow="Leaderboard"
+        align="center"
+        title={<>动态<span className="text-gradient-hero">排行榜</span></>}
+        subtitle="实时统计社区数据，发现最受欢迎的工具、最活跃的分享和用户"
+      />
 
       <LeaderboardClient data={data} renderedAt={new Date().toISOString()} />
 

@@ -278,7 +278,7 @@ export default function UserProfilePage() {
   // 加载中
   if (loading) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-4xl mx-auto px-4 py-12">
           <div className="text-center text-cyber-muted-foreground font-mono flex items-center justify-center gap-3">
@@ -294,7 +294,7 @@ export default function UserProfilePage() {
   // 错误/不存在
   if (error && !profile) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-md mx-auto px-4 py-20 text-center">
           <div className="bg-cyber-card border border-cyber-border p-8"
@@ -324,14 +324,14 @@ export default function UserProfilePage() {
   const showStatsBar = isSelf || !!profile.showStats
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
       
       <div className="max-w-5xl mx-auto px-4">
         {/* ====== B站风格：顶部封面横幅 ====== */}
         <div className="relative mt-4 rounded-lg overflow-hidden">
           {/* 封面图区域 */}
-          <div className="h-36 sm:h-44 md:h-52 relative bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
+          <div className="h-36 sm:h-44 md:h-52 relative bg-gradient-to-br from-[#0b1b2e] via-[#0f2a42] to-[#124559]">
             {/* 赛博朋克网格纹理 */}
             <div className="absolute inset-0 opacity-20"
               style={{
@@ -348,17 +348,16 @@ export default function UserProfilePage() {
                 backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--accent-cyan-rgb),.05) 2px, rgba(var(--accent-cyan-rgb),.05) 4px)'
               }}
             />
-            {/* 左上角装饰线 */}
-            <div className="absolute top-0 left-0 w-20 h-20 border-l-2 border-t-2 border-neon-green/40" />
-            {/* 右下角装饰 */}
-            <div className="absolute bottom-0 right-0 w-16 h-16 border-r-2 border-b-2 border-neon-magenta/30" />
+            {/* 极光高光 */}
+            <div className="absolute -left-16 -top-24 h-72 w-72 rounded-full bg-neon-cyan/25 blur-3xl" aria-hidden="true" />
+            <div className="absolute -right-10 -bottom-24 h-64 w-64 rounded-full bg-neon-magenta/20 blur-3xl" aria-hidden="true" />
             
             {/* 封面底部渐变 */}
             <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-cyber-card to-transparent" />
           </div>
 
           {/* ====== 信息主体区 ====== */}
-          <div className="bg-cyber-card border-x border-b border-cyber-border pb-0">
+          <div className="bg-cyber-card/70 backdrop-blur-xl border-x border-b border-cyber-border pb-0">
             <div className="px-5 sm:px-8">
               {/* 头像 - 悬浮在封面和信息的交界处 */}
               <div className="relative -mt-14 sm:-mt-16 mb-3">

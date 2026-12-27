@@ -440,7 +440,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 bg-cyber-background/80 backdrop-blur-md border-b border-cyber-border">
+      <nav className="nav-glass">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 xl:px-8">
           <div className="flex items-center justify-between h-16 gap-2 lg:gap-3">
             {/* Logo */}
@@ -454,10 +454,10 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative px-1.5 xl:px-2.5 py-2 font-mono text-xs xl:text-sm uppercase tracking-wider transition-all duration-200 whitespace-nowrap ${
+                  className={`relative px-1.5 xl:px-2.5 py-1.5 rounded-lg font-mono text-xs xl:text-sm uppercase tracking-wider transition-all duration-200 whitespace-nowrap ${
                     isActive(item.href)
                       ? 'text-neon-green bg-neon-green/10 border border-neon-green/30'
-                      : 'text-cyber-foreground/70 hover:text-neon-green hover:bg-neon-green/5'
+                      : 'text-cyber-foreground/70 border border-transparent hover:text-neon-green hover:bg-neon-green/5'
                   }`}
                 >
                   {item.label}
@@ -747,7 +747,7 @@ export default function Navbar() {
           />
           
           {/* Drawer */}
-          <div className="fixed top-0 right-0 bottom-0 w-[280px] bg-cyber-card border-l border-cyber-border z-[70] lg:hidden">
+          <div className="fixed top-0 right-0 bottom-0 w-[280px] bg-cyber-card/90 backdrop-blur-xl border-l border-cyber-border z-[70] lg:hidden shadow-[-12px_0_40px_rgba(0,0,0,0.35)]">
             <div className="flex items-center justify-between p-4 border-b border-cyber-border">
               <span className="text-lg font-orbitron font-bold text-cyber-foreground">菜单</span>
               <button

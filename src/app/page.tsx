@@ -42,37 +42,26 @@ export async function generateMetadata() {
   }
 }
 
-// 冬季版标题：干净的粗体大字（去掉故障双影，更轻更耐看）
-function HeroHeading({ text, className = '' }: { text: string; className?: string }) {
-  return (
-    <h1 className={`relative font-orbitron font-black tracking-tight ${className}`}>
-      {text}
-    </h1>
-  )
-}
-
-// Neon Stat Card
+// 工具栏数据卡片（玻璃拟态 + 局部辉光）
 function StatCard({ value, label, icon: Icon, color }: { value: string; label: string; icon: any; color: string }) {
-  const colorMap: Record<string, string> = {
-    green: 'border-neon-green text-neon-green shadow-neon',
-    cyan: 'border-neon-cyan text-neon-cyan shadow-neon-tertiary',
-    magenta: 'border-neon-magenta text-neon-magenta shadow-neon-secondary',
-    yellow: 'border-neon-yellow text-neon-yellow shadow-neon-yellow',
+  const toneMap: Record<string, { icon: string; halo: string }> = {
+    green: { icon: 'text-neon-green border-neon-green/35 bg-neon-green/10', halo: 'from-neon-green/20' },
+    cyan: { icon: 'text-neon-cyan border-neon-cyan/35 bg-neon-cyan/10', halo: 'from-neon-cyan/20' },
+    magenta: { icon: 'text-neon-magenta border-neon-magenta/35 bg-neon-magenta/10', halo: 'from-neon-magenta/20' },
+    yellow: { icon: 'text-neon-yellow border-neon-yellow/35 bg-neon-yellow/10', halo: 'from-neon-yellow/20' },
   }
-  
+  const tone = toneMap[color] || toneMap.green
+
   return (
-    <div className={`relative p-6 border ${colorMap[color]} bg-cyber-card/70 backdrop-blur-sm rounded-2xl group hover:-translate-y-1 transition-all duration-300`}>  
-      <div className="flex items-center gap-3 mb-2">
-        <Icon className={`w-5 h-5 ${color === 'green' ? 'text-neon-green' : color === 'cyan' ? 'text-neon-cyan' : color === 'magenta' ? 'text-neon-magenta' : 'text-neon-yellow'}`} />
-        <span className="text-3xl font-orbitron font-black text-cyber-foreground">{value}</span>
+    <div className="card-cyber group relative p-6">
+      <div className={`pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-gradient-to-br ${tone.halo} to-transparent blur-2xl opacity-60 transition-opacity duration-500 group-hover:opacity-100`} />
+      <div className="relative flex items-center gap-3 mb-2.5">
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl border ${tone.icon}`}>
+          <Icon className="w-4 h-4" />
+        </span>
+        <span className="text-3xl font-orbitron font-black text-cyber-foreground tabular-nums tracking-tight">{value}</span>
       </div>
-      <span className="text-sm text-cyber-muted-foreground font-mono uppercase tracking-wider">{label}</span>
-      
-      {/* Corner Accents */}
-      <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-current opacity-50" />
-      <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-current opacity-50" />
-      <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-current opacity-50" />
-      <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-current opacity-50" />
+      <span className="relative text-xs text-cyber-muted-foreground font-mono uppercase tracking-[0.18em]">{label}</span>
     </div>
   )
 }
@@ -194,53 +183,62 @@ export default async function HomePage() {
       
       {/* Hero Section */}
       <section className="relative overflow-hidden">
-        {/* Background Effects */}
-        <div className="absolute inset-0 bg-gradient-to-b from-cyber-background via-cyber-muted/20 to-cyber-background" />
-        <div className="absolute inset-0" style={{
-          background: 'radial-gradient(ellipse 85% 60% at 50% 0%, rgba(var(--accent-cyan-rgb),0.16) 0%, transparent 62%), radial-gradient(ellipse 40% 40% at 86% 24%, rgba(var(--accent-magenta-rgb),0.08) 0%, transparent 70%)'
-        }} />
-        
+        {/* 极光氛围层（纯 CSS 光晕缓慢漂移） */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="aurora-blob aurora-mint" />
+          <div className="aurora-blob aurora-sky" />
+          <div className="aurora-blob aurora-rose" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyber-background/15 to-cyber-background" />
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative">
           <div className="text-center max-w-4xl mx-auto">
-            {/* Terminal Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-neon-cyan/35 bg-cyber-card/70 backdrop-blur-sm mb-8 shadow-neon-sm">
-              <Snowflake className="w-4 h-4 text-neon-cyan" />
+            {/* 玻璃雪花徽章 */}
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-neon-cyan/30 bg-cyber-card/50 backdrop-blur-md mb-8 shadow-neon-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-cyan opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-neon-cyan" />
+              </span>
+              <Snowflake className="w-3.5 h-3.5 text-neon-cyan" />
               <span className="text-sm font-mono text-cyber-foreground/90 tracking-wide">
                 已收录 {totalTools}+ AI工具
               </span>
             </div>
-            
-            <HeroHeading
-              text="发现全球最新AI工具"
-              className="text-4xl md:text-6xl lg:text-7xl mb-6 text-cyber-foreground"
-            />
-            
-            <p className="text-base md:text-xl text-cyber-muted-foreground mb-9 font-mono max-w-2xl mx-auto leading-relaxed">
+
+            <h1 className="font-orbitron font-black tracking-tight leading-[1.08] text-4xl md:text-6xl lg:text-7xl mb-6">
+              <span className="text-cyber-foreground">发现全球最新</span>
+              <span className="text-gradient-hero">AI工具</span>
+            </h1>
+
+            <p className="text-base md:text-xl text-cyber-muted-foreground mb-9 font-mono max-w-2xl mx-auto leading-relaxed tracking-wide">
               聚合全球 AI 软件、开源项目与最新资讯
             </p>
-            
+
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="inline-flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/tools"
-                className="btn-cyber-glow inline-flex items-center justify-center gap-2 text-base md:text-lg px-8 py-4"
+                className="btn-cyber-glow inline-flex items-center justify-center gap-2 text-base md:text-lg px-9 py-4"
               >
                 浏览工具
                 <ArrowRight className="w-5 h-5" />
               </Link>
               <Link
                 href="/news"
-                className="btn-cyber-outline-neon inline-flex items-center justify-center gap-2 text-base md:text-lg px-8 py-4"
+                className="btn-cyber-outline-neon inline-flex items-center justify-center gap-2 text-base md:text-lg px-9 py-4"
               >
                 最新资讯
               </Link>
             </div>
           </div>
         </div>
-        
+
+        {/* 首屏底部发丝光带 */}
+        <div className="hero-horizon" aria-hidden="true" />
+
         {/* Stats Section */}
-        <div className="border-t border-cyber-border">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="relative">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <StatCard value={`${totalTools}+`} label="AI工具" icon={Cpu} color="green" />
               <StatCard value={`${totalOpensource}+`} label="开源项目" icon={Terminal} color="cyan" />
@@ -256,7 +254,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider"> 热门工具
+              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider heading-frost"> 热门工具
               </h2>
               <p className="text-cyber-muted-foreground mt-1 font-mono text-sm">本周最受欢迎的AI工具</p>
             </div>
@@ -280,7 +278,7 @@ export default async function HomePage() {
       <section id="categories-section" className="py-16 relative">
         <div className="absolute inset-0 bg-cyber-muted/10" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider text-center mb-12"> 探索AI工具分类
+          <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider text-center heading-frost heading-frost-center mb-14"> 探索AI工具分类
           </h2>
           <CategoryGridClient categories={categoryCards} />
         </div>
@@ -325,7 +323,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider"> 用户分享
+              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider heading-frost"> 用户分享
               </h2>
               <p className="text-cyber-muted-foreground mt-1 font-mono text-sm">工具分享、技术交流、社区问答，最新社区动态</p>
             </div>
@@ -470,7 +468,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="flex items-center justify-between mb-8">
             <div>
-              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider"> AI资讯
+              <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider heading-frost"> AI资讯
               </h2>
               <p className="text-cyber-muted-foreground mt-1 font-mono text-sm">全球AI行业最新动态</p>
             </div>

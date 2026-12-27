@@ -55,8 +55,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-cyber-background text-cyber-foreground font-mono relative transition-colors duration-300">
         <script dangerouslySetInnerHTML={{ __html: INITIAL_QUERY_GUARD_SCRIPT }} />
-        {/* 冬季背景：霜线网格 + 雪点纹样 + 纯 CSS 飘雪（无 JS/图片，走合成层） */}
-        <div className="fixed inset-0 grid-pattern pointer-events-none" />
+        {/* 冬季背景：环境光 + 渐隐霜线网格 + 雪点纹样 + 纯 CSS 飘雪（无 JS/图片，走合成层） */}
+        <div className="fixed inset-0 seasonal-ambient pointer-events-none" aria-hidden="true" />
+        <div className="fixed inset-0 grid-pattern grid-fade pointer-events-none" />
         <div className="fixed inset-0 circuit-pattern pointer-events-none opacity-60" />
         <div className="snow-field" aria-hidden="true" />
         

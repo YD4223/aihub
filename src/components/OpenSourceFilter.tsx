@@ -35,71 +35,59 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
   }
 
   return (
-    <div className="space-y-6">
-      {/* Category Filter - Cyberpunk Style */}
-      <div 
-        className="bg-cyber-card border border-cyber-border overflow-hidden"
-        style={{
-          clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))'
-        }}
-      >
-        <div className="px-5 py-4 border-b border-cyber-border bg-cyber-muted/50">
-          <h3 className="font-orbitron font-semibold text-cyber-foreground flex items-center gap-2">
-            <FolderGit2 className="w-4 h-4 text-neon-green" />
+    <div className="space-y-5">
+      {/* 分类筛选 */}
+      <div className="card-cyber overflow-hidden">
+        <div className="px-5 py-4 border-b border-cyber-border/70">
+          <h3 className="font-orbitron font-bold text-sm text-cyber-foreground flex items-center gap-2 tracking-wide">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-neon-green/30 bg-neon-green/10">
+              <FolderGit2 className="w-3.5 h-3.5 text-neon-green" />
+            </span>
             工具分类
           </h3>
         </div>
-        <div className="p-4 space-y-1">
+        <div className="p-3 space-y-1">
           <a
             href="/opensource"
             onClick={(e) => go(e, {})}
-            className={`w-full flex items-center justify-between px-3 py-2.5 text-left transition-all duration-200 font-mono text-sm ${
-              !lang 
-                ? 'bg-neon-green/10 text-neon-green border border-neon-green/50' 
-                : 'text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted'
+            className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-all duration-200 font-mono text-sm ${
+              !lang
+                ? 'bg-neon-green/10 text-neon-green border border-neon-green/35 shadow-neon-sm'
+                : 'text-cyber-muted-foreground border border-transparent hover:text-cyber-foreground hover:bg-cyber-muted/40'
             }`}
-            style={{
-              clipPath: !lang ? 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' : undefined
-            }}
           >
             <span>全部</span>
-            <span className="text-xs text-cyber-muted-foreground">{totalCount}</span>
+            <span className="text-xs opacity-70 tabular-nums">{totalCount}</span>
           </a>
           {categories.map((cat) => (
             <a
               key={cat.id}
               href={buildHref(cat.slug)}
               onClick={(e) => go(e, { lang: cat.slug })}
-              className={`w-full flex items-center justify-between px-3 py-2.5 text-left transition-all duration-200 font-mono text-sm ${
-                lang === cat.slug 
-                  ? 'bg-neon-green/10 text-neon-green border border-neon-green/50' 
-                  : 'text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted'
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-all duration-200 font-mono text-sm ${
+                lang === cat.slug
+                  ? 'bg-neon-green/10 text-neon-green border border-neon-green/35 shadow-neon-sm'
+                  : 'text-cyber-muted-foreground border border-transparent hover:text-cyber-foreground hover:bg-cyber-muted/40'
               }`}
-              style={{
-                clipPath: lang === cat.slug ? 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' : undefined
-              }}
             >
               <span>{cat.name}</span>
-              <span className="text-xs text-cyber-muted-foreground">{categoryCountMap[cat.id] || 0}</span>
+              <span className="text-xs opacity-70 tabular-nums">{categoryCountMap[cat.id] || 0}</span>
             </a>
           ))}
         </div>
       </div>
 
-      {/* Sort - Cyberpunk Style */}
-      <div 
-        className="bg-cyber-card border border-cyber-border overflow-hidden"
-        style={{
-          clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))'
-        }}
-      >
-        <div className="px-5 py-4 border-b border-cyber-border bg-cyber-muted/50">
-          <h3 className="font-orbitron font-semibold text-cyber-foreground flex items-center gap-2">
-            <ArrowUpDown className="w-4 h-4 text-neon-cyan" />
+      {/* 排序 */}
+      <div className="card-cyber overflow-hidden">
+        <div className="px-5 py-4 border-b border-cyber-border/70">
+          <h3 className="font-orbitron font-bold text-sm text-cyber-foreground flex items-center gap-2 tracking-wide">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-neon-cyan/30 bg-neon-cyan/10">
+              <ArrowUpDown className="w-3.5 h-3.5 text-neon-cyan" />
+            </span>
             排序方式
           </h3>
         </div>
-        <div className="p-4 space-y-1">
+        <div className="p-3 space-y-1">
           {[
             { label: 'Star 最多', value: '', icon: Star },
             { label: '最新发布', value: 'newest', icon: Clock },
@@ -109,14 +97,11 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
               key={s.value}
               href={buildHref(lang || undefined, s.value)}
               onClick={(e) => go(e, { lang, sort: s.value })}
-              className={`w-full flex items-center gap-2 px-3 py-2.5 text-left transition-all duration-200 font-mono text-sm ${
-                sort === s.value 
-                  ? 'bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/50' 
-                  : 'text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted'
+              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all duration-200 font-mono text-sm border ${
+                sort === s.value
+                  ? 'bg-neon-cyan/10 text-neon-cyan border-neon-cyan/35 shadow-neon-sm'
+                  : 'text-cyber-muted-foreground border-transparent hover:text-cyber-foreground hover:bg-cyber-muted/40'
               }`}
-              style={{
-                clipPath: sort === s.value ? 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))' : undefined
-              }}
             >
               <s.icon className="w-4 h-4" />
               {s.label}
@@ -125,30 +110,15 @@ export default function OpenSourceFilter({ categories, categoryCountMap, totalCo
         </div>
       </div>
 
-      {/* Info Card - Holographic Style */}
-      <div 
-        className="relative overflow-hidden"
-        style={{
-          clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))'
-        }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-neon-green/20 via-transparent to-neon-cyan/20" />
-        <div className="absolute inset-0 backdrop-blur-sm bg-cyber-card/80" />
-        
-        {/* Corner accents */}
-        <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-neon-green" />
-        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-neon-green" />
-        <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-neon-cyan" />
-        <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-neon-cyan" />
-        
-        <div className="relative p-5">
-          <h4 className="font-orbitron font-semibold text-cyber-foreground mb-2 text-sm">开源精神</h4>
-          <p className="text-cyber-muted-foreground text-xs font-mono leading-relaxed">
-            {'>'} 开源软件让AI技术更加民主化<br/>
-            {'>'} 自由使用、修改和分发<br/>
-            {'>'} 社区驱动的持续创新
-          </p>
-        </div>
+      {/* 开源精神 */}
+      <div className="card-cyber relative overflow-hidden p-5">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-neon-green/15 blur-2xl" aria-hidden="true" />
+        <h4 className="relative font-orbitron font-bold text-cyber-foreground mb-2.5 text-sm tracking-wide">开源精神</h4>
+        <p className="relative text-cyber-muted-foreground text-xs font-mono leading-relaxed space-y-1">
+          <span className="block">开源软件让 AI 技术更加民主化</span>
+          <span className="block">自由使用、修改和分发</span>
+          <span className="block">社区驱动的持续创新</span>
+        </p>
       </div>
     </div>
   )

@@ -89,20 +89,14 @@ function SkeletonGrid() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div
-          key={i}
-          className="bg-cyber-card border border-cyber-border p-5 space-y-3 animate-pulse"
-          style={{
-            clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
-          }}
-        >
+        <div key={i} className="card-cyber p-5 space-y-3 animate-pulse">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-cyber-muted" />
-            <div className="h-4 w-1/2 bg-cyber-muted" />
+            <div className="w-12 h-12 rounded-xl bg-cyber-muted/70" />
+            <div className="h-4 w-1/2 rounded-lg bg-cyber-muted/70" />
           </div>
-          <div className="h-3 w-full bg-cyber-muted/60" />
-          <div className="h-3 w-4/5 bg-cyber-muted/60" />
-          <div className="h-3 w-2/3 bg-cyber-muted/40" />
+          <div className="h-3 w-full rounded-lg bg-cyber-muted/50" />
+          <div className="h-3 w-4/5 rounded-lg bg-cyber-muted/50" />
+          <div className="h-3 w-2/3 rounded-lg bg-cyber-muted/40" />
         </div>
       ))}
     </div>
@@ -193,19 +187,19 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
 
     return (
       <div className="flex justify-center mt-12">
-        <div className="flex gap-2 items-center flex-wrap">
+        <div className="flex gap-2 items-center flex-wrap rounded-2xl border border-cyber-border/70 bg-cyber-card/40 backdrop-blur-md p-1.5 shadow-neon-sm">
           {current > 1 ? (
             <a
               href={getPageHref(current - 1)}
               onClick={(e) => handlePageClick(e, current - 1)}
-              className="btn-cyber-outline py-2 px-4 text-xs flex items-center gap-1"
+              className="px-3.5 py-2 rounded-xl text-xs font-mono text-cyber-muted-foreground hover:text-neon-cyan hover:bg-neon-cyan/10 transition-all flex items-center gap-1"
             >
               <ChevronLeft className="w-4 h-4" />
               上一页
             </a>
           ) : (
-            <button disabled className="px-4 py-2 border border-cyber-border text-cyber-muted-foreground clip-chamfer-sm opacity-50 cursor-not-allowed font-mono text-xs">
-              <ChevronLeft className="w-4 h-4 inline" />
+            <button disabled className="px-3.5 py-2 rounded-xl text-xs font-mono text-cyber-muted-foreground/40 cursor-not-allowed flex items-center gap-1">
+              <ChevronLeft className="w-4 h-4" />
               上一页
             </button>
           )}
@@ -215,17 +209,17 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
             .map((p, index, arr) => (
               <span key={p} className="flex items-center">
                 {index > 0 && arr[index - 1] !== p - 1 && (
-                  <span className="px-2 text-cyber-muted-foreground font-mono">...</span>
+                  <span className="px-1.5 text-cyber-muted-foreground font-mono">…</span>
                 )}
                 {p === current ? (
-                  <span className="px-4 py-2 bg-neon-green text-cyber-background font-mono font-bold clip-chamfer-sm text-sm">
+                  <span className="min-w-[36px] h-9 px-3 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background font-mono font-bold text-sm shadow-neon-sm">
                     {p}
                   </span>
                 ) : (
                   <a
                     href={getPageHref(p)}
                     onClick={(e) => handlePageClick(e, p)}
-                    className="px-4 py-2 border border-cyber-border text-cyber-foreground hover:border-neon-green hover:text-neon-green clip-chamfer-sm transition-colors font-mono text-sm"
+                    className="min-w-[36px] h-9 px-3 inline-flex items-center justify-center rounded-xl text-cyber-foreground/80 hover:text-neon-cyan hover:bg-neon-cyan/10 transition-all font-mono text-sm"
                   >
                     {p}
                   </a>
@@ -237,20 +231,20 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
             <a
               href={getPageHref(current + 1)}
               onClick={(e) => handlePageClick(e, current + 1)}
-              className="btn-cyber-outline py-2 px-4 text-xs flex items-center gap-1"
+              className="px-3.5 py-2 rounded-xl text-xs font-mono text-cyber-muted-foreground hover:text-neon-cyan hover:bg-neon-cyan/10 transition-all flex items-center gap-1"
             >
               下一页
               <ChevronRight className="w-4 h-4" />
             </a>
           ) : (
-            <button disabled className="px-4 py-2 border border-cyber-border text-cyber-muted-foreground clip-chamfer-sm opacity-50 cursor-not-allowed font-mono text-xs">
+            <button disabled className="px-3.5 py-2 rounded-xl text-xs font-mono text-cyber-muted-foreground/40 cursor-not-allowed flex items-center gap-1">
               下一页
-              <ChevronRight className="w-4 h-4 inline" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           )}
 
-          <span className="ml-4 text-sm text-cyber-muted-foreground font-mono">
-            第 {current} / {totalPages} 页
+          <span className="ml-2 px-2 text-xs text-cyber-muted-foreground font-mono whitespace-nowrap">
+            {current} / {totalPages} 页
           </span>
         </div>
       </div>
@@ -263,7 +257,7 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
         <span className="text-cyber-muted-foreground font-mono">
           {loading ? (
             <>
-              <span className="text-neon-green">{'>'}</span> 加载中...
+              正在加载工具列表…
             </>
           ) : search ? (
             <>
@@ -272,7 +266,7 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
             </>
           ) : (
             <>
-              <span className="text-neon-green">{'>'}</span> 共 <strong className="text-cyber-foreground">{view.total}</strong> 个工具
+              共 <strong className="text-cyber-foreground">{view.total}</strong> 个工具
             </>
           )}
         </span>
@@ -281,7 +275,7 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
       {loading ? (
         <SkeletonGrid />
       ) : errorKey === key ? (
-        <div className="text-center py-20 bg-cyber-card border border-cyber-border clip-chamfer">
+        <div className="card-cyber text-center py-16">
           <p className="text-cyber-muted-foreground font-mono mb-4">加载失败，请稍后重试</p>
           <button
             onClick={() => {
@@ -298,7 +292,7 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
         </div>
       ) : view.tools.length === 0 ? (
         <div className="text-center py-24">
-          <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center border-2 border-neon-magenta clip-chamfer">
+          <div className="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl border border-neon-magenta/35 bg-neon-magenta/10">
             <Terminal className="w-10 h-10 text-neon-magenta" />
           </div>
           <h3 className="text-xl font-orbitron font-bold text-cyber-foreground mb-2 uppercase tracking-wider">

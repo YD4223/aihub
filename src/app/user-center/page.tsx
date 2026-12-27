@@ -1792,7 +1792,7 @@ export default function UserCenterPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="text-center py-20 text-cyber-foreground font-mono">{'>'} 加载中...</div>
@@ -1804,7 +1804,7 @@ export default function UserCenterPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-md mx-auto px-4 py-20 text-center">
           <div className="bg-cyber-card border border-cyber-border p-8 relative"
@@ -1845,7 +1845,7 @@ export default function UserCenterPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       {/* 修复 Chrome autofill 黄色背景 */}
       <style>{`
         input:-webkit-autofill,

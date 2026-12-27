@@ -179,7 +179,7 @@ export default function ShareDetailClient({ shareId, shareType }: Props) {
               onChange={e => setNewComment(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSubmit()}
               placeholder="写下你的评论..."
-              className="flex-1 px-4 py-2.5 bg-cyber-background border border-cyber-border text-sm font-mono text-cyber-foreground rounded-lg focus:outline-none focus:border-neon-green focus:ring-1 focus:ring-neon-green/30"
+              className="input-cyber-flat flex-1 !py-2.5"
               maxLength={500}
             />
             <button

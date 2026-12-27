@@ -38,14 +38,17 @@ export default function EmptyState({
   const defaultText = defaults[type]
 
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-        <Icon className="w-10 h-10 text-gray-400" />
+    <div className="relative flex flex-col items-center justify-center py-16 px-4 text-center">
+      <div className="relative mb-5">
+        <div className="absolute -inset-4 rounded-full bg-neon-cyan/10 blur-xl" aria-hidden="true" />
+        <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-cyber-border/80 bg-cyber-card/60 backdrop-blur-md shadow-neon-sm">
+          <Icon className="w-9 h-9 text-neon-cyan/80" />
+        </div>
       </div>
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+      <h3 className="text-lg font-orbitron font-bold text-cyber-foreground mb-2">
         {title || defaultText.title}
       </h3>
-      <p className="text-gray-500 max-w-sm mb-6">
+      <p className="text-cyber-muted-foreground max-w-sm mb-6 font-mono text-sm leading-relaxed">
         {description || defaultText.description}
       </p>
       {action}

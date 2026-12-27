@@ -130,8 +130,8 @@ export default function LoginPage() {
   const neonGreen = 'rgb(var(--accent-primary-rgb))'
   const magenta = 'rgb(var(--accent-magenta-rgb))'
   const cyan = 'rgb(var(--accent-cyan-rgb))'
-  const cardBg = 'var(--cyber-card)'
-  const inputBg = 'var(--cyber-input)'
+  const cardBg = 'linear-gradient(160deg, var(--glass-bg-a) 0%, var(--glass-bg-b) 58%, var(--glass-bg-a) 100%)'
+  const inputBg = 'rgba(var(--cyber-input-rgb) / 0.55)'
   const borderColor = 'var(--cyber-border)'
 
   return (
@@ -148,7 +148,7 @@ export default function LoginPage() {
       ` }} />
     <div style={{ 
       minHeight: '100vh', 
-      background: 'var(--cyber-background)',
+      background: 'transparent',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -174,8 +174,11 @@ export default function LoginPage() {
       <div style={{
         width: '100%', maxWidth: '440px', padding: '44px 36px',
         background: cardBg,
-        borderRadius: '16px',
-        border: `1px solid ${borderColor}`,
+        backdropFilter: 'blur(18px) saturate(140%)',
+        WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+        borderRadius: '24px',
+        border: '1px solid ' + borderColor,
+        boxShadow: 'inset 0 1px 0 var(--glass-highlight), var(--glass-shadow)',
         position: 'relative',
         zIndex: 1,
       }}>

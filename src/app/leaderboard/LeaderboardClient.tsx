@@ -147,14 +147,15 @@ export default function LeaderboardClient({ data, renderedAt }: { data: Leaderbo
     <section data-initial-view={validTab === 'shares' ? '' : undefined} className="pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Tab 切换 - 霓虹渐变按钮 */}
-        <div className="bg-cyber-card/50 border border-cyber-border clip-chamfer p-1.5 mb-8">
+        <div className="card-cyber p-1.5 mb-8">
           <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
             {(Object.entries(TAB_CONFIG) as [TabKey, typeof TAB_CONFIG[TabKey]][]).map(([key, item]) => (
               <a
                 key={key}
                 href={tabHref(key)}
                 onClick={(e) => handleTabClick(e, key)}
-                className={`flex-shrink-0 md:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-5 py-3 clip-chamfer-sm text-sm font-mono uppercase tracking-wider transition-all duration-300 relative overflow-hidden group ${
+                className={`flex-shrink-0 md:flex-1 whitespace-nowrap flex items-center justify-center gap-2 px-5 py-3
+                rounded-xl text-sm font-mono uppercase tracking-wider transition-all duration-300 relative overflow-hidden group ${
                   validTab === key
                     ? item.activeBg + ' font-bold scale-[1.02]'
                     : 'text-cyber-muted-foreground hover:text-cyber-foreground hover:bg-cyber-muted/50 border border-transparent hover:border-cyber-border'
@@ -178,7 +179,7 @@ export default function LeaderboardClient({ data, renderedAt }: { data: Leaderbo
         {/* 排行榜榜单 */}
         <div className="space-y-3">
           {items.length === 0 && (
-            <div className="bg-cyber-card border border-cyber-border clip-chamfer p-12 text-center">
+            <div className="card-cyber p-12 text-center">
               {validTab === 'trending' ? (
                 <>
                   <p className="text-cyber-muted-foreground font-mono mb-2">暂无工具数据</p>
@@ -194,7 +195,7 @@ export default function LeaderboardClient({ data, renderedAt }: { data: Leaderbo
             <Link
               key={item.id}
               href={`/share/${item.id}`}
-              className={`block bg-cyber-card border ${getRankBg(index)} clip-chamfer p-4 hover:bg-cyber-muted/50 hover:scale-[1.01] transition-all duration-200 group`}
+              className={`block rounded-2xl border bg-cyber-card/70 backdrop-blur-md ${getRankBg(index)} p-4 hover:shadow-neon-sm hover:scale-[1.005] transition-all duration-200 group`}
             >
               <div className="flex items-center gap-4">
                 {/* 排名 - 金牌样式 */}

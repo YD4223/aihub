@@ -28,9 +28,11 @@ export default function TodayHot() {
   if (loading || tools.length === 0) return null
 
   return (
-    <div className="bg-cyber-card border border-cyber-border rounded-lg p-4">
+    <div className="card-cyber p-4">
       <div className="flex items-center gap-2 mb-3">
-        <Flame className="w-4 h-4 text-neon-yellow" />
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-neon-yellow/30 bg-neon-yellow/10">
+          <Flame className="w-3.5 h-3.5 text-neon-yellow" />
+        </span>
         <span className="text-xs font-orbitron font-bold text-cyber-foreground uppercase tracking-wider">
           今日最热
         </span>

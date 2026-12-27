@@ -32,9 +32,9 @@ function XIcon({ className }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer className="bg-cyber-card border-t border-cyber-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="footer-glass">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="col-span-1 md:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4 group">
@@ -63,43 +63,46 @@ export default function Footer() {
 
           {/* Links */}
           <div>
-            <h3 className="text-cyber-foreground font-orbitron font-bold mb-4 uppercase tracking-wider text-sm">
-              <span className="text-neon-cyan">{'>'}</span> 导航
+            <h3 className="text-cyber-foreground font-orbitron font-bold mb-4 tracking-[0.16em] text-xs uppercase flex items-center gap-2">
+              <span className="h-3 w-1 rounded-full bg-gradient-to-b from-neon-cyan to-neon-green" />
+              导航
             </h3>
-            <ul className="space-y-2 text-sm font-mono">
-              <li><Link href="/tools" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">AI工具</Link></li>
-              <li><Link href="/news" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">AI资讯</Link></li>
-              <li><Link href="/leaderboard" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">排行榜</Link></li>
-              <li><Link href="/user-share" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">用户分享</Link></li>
-              <li><Link href="/trending" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">趋势榜</Link></li>
-              <li><Link href="/opensource" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">开源项目</Link></li>
+            <ul className="space-y-2.5 text-sm font-mono">
+              <li><Link href="/tools" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">AI工具</Link></li>
+              <li><Link href="/news" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">AI资讯</Link></li>
+              <li><Link href="/leaderboard" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">排行榜</Link></li>
+              <li><Link href="/user-share" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">用户分享</Link></li>
+              <li><Link href="/trending" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">趋势榜</Link></li>
+              <li><Link href="/opensource" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">开源项目</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-cyber-foreground font-orbitron font-bold mb-4 uppercase tracking-wider text-sm">
-              <span className="text-neon-magenta">{'>'}</span> 资源
+            <h3 className="text-cyber-foreground font-orbitron font-bold mb-4 tracking-[0.16em] text-xs uppercase flex items-center gap-2">
+              <span className="h-3 w-1 rounded-full bg-gradient-to-b from-neon-magenta to-neon-yellow" />
+              资源
             </h3>
-            <ul className="space-y-2 text-sm font-mono">
-              <li><Link href="/about" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">关于我们</Link></li>
-              <li><Link href="/submit" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">提交工具</Link></li>
-              <li><Link href="/changelog" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">更新日志</Link></li>
-              <li><Link href="/community" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">社区公约</Link></li>
-              <li><Link href="/rss" className="text-cyber-muted-foreground hover:text-neon-green transition-colors">RSS订阅</Link></li>
+            <ul className="space-y-2.5 text-sm font-mono">
+              <li><Link href="/about" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">关于我们</Link></li>
+              <li><Link href="/submit" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">提交工具</Link></li>
+              <li><Link href="/changelog" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">更新日志</Link></li>
+              <li><Link href="/community" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">社区公约</Link></li>
+              <li><Link href="/rss" className="inline-block text-cyber-muted-foreground hover:text-neon-green hover:translate-x-0.5 transition-all">RSS订阅</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-cyber-foreground font-orbitron font-bold mb-4 uppercase tracking-wider text-sm">
-              <span className="text-neon-yellow">{'>'}</span> 关注我
+            <h3 className="text-cyber-foreground font-orbitron font-bold mb-4 tracking-[0.16em] text-xs uppercase flex items-center gap-2">
+              <span className="h-3 w-1 rounded-full bg-gradient-to-b from-neon-yellow to-neon-magenta" />
+              关注我
             </h3>
-            <div className="flex gap-4">
+            <div className="flex gap-2.5">
               <a 
                 href="https://github.com/YD4223" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 title="GitHub"
-                className="text-cyber-muted-foreground hover:text-neon-green transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyber-border/70 bg-cyber-card/40 text-cyber-muted-foreground hover:text-neon-green hover:border-neon-green/50 hover:-translate-y-0.5 transition-all"
               >
                 <Github className="w-5 h-5" />
               </a>
@@ -108,7 +111,7 @@ export default function Footer() {
                 target="_blank" 
                 rel="noopener noreferrer" 
                 title="X (Twitter)"
-                className="text-cyber-muted-foreground hover:text-neon-green transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyber-border/70 bg-cyber-card/40 text-cyber-muted-foreground hover:text-neon-green hover:border-neon-green/50 hover:-translate-y-0.5 transition-all"
               >
                 <XIcon className="w-5 h-5" />
               </a>
@@ -117,7 +120,7 @@ export default function Footer() {
                 target="_blank" 
                 rel="noopener noreferrer" 
                 title="Bilibili"
-                className="text-cyber-muted-foreground hover:text-neon-green transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyber-border/70 bg-cyber-card/40 text-cyber-muted-foreground hover:text-neon-green hover:border-neon-green/50 hover:-translate-y-0.5 transition-all"
               >
                 <BilibiliIcon className="w-5 h-5" />
               </a>
@@ -126,14 +129,14 @@ export default function Footer() {
                 target="_blank" 
                 rel="noopener noreferrer" 
                 title="Telegram"
-                className="text-cyber-muted-foreground hover:text-neon-green transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyber-border/70 bg-cyber-card/40 text-cyber-muted-foreground hover:text-neon-green hover:border-neon-green/50 hover:-translate-y-0.5 transition-all"
               >
                 <TelegramIcon className="w-5 h-5" />
               </a>
               <a 
                 href="mailto:aihub@office.bo.edu.kg" 
                 title="商务合作"
-                className="text-cyber-muted-foreground hover:text-neon-green transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyber-border/70 bg-cyber-card/40 text-cyber-muted-foreground hover:text-neon-green hover:border-neon-green/50 hover:-translate-y-0.5 transition-all"
               >
                 <Mail className="w-5 h-5" />
               </a>
@@ -149,7 +152,7 @@ export default function Footer() {
 
         <FriendLinksBar />
 
-        <div className="border-t border-cyber-border pt-6">
+        <div className="mt-10 border-t border-cyber-border/70 pt-6">
           {/* 免责声明 */}
           <p className="text-xs text-cyber-muted-foreground/60 text-center mb-4 px-4 font-mono">
             免责声明：本站所有工具和资源均来源于网络收集和网友分享，仅供学习交流使用。如有侵权或不妥之处，请联系我们及时处理。使用本站工具产生的任何风险和后果由用户自行承担，本站不承担任何责任。

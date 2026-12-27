@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PageHero from '@/components/PageHero'
+import { BookOpen } from 'lucide-react'
 
 export const revalidate = 14400
 
@@ -12,21 +14,18 @@ export const metadata: Metadata = {
 
 export default function CommunityPage() {
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
       
-      <section className="relative pt-24 pb-12 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-neon-magenta/5 via-transparent to-transparent" />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-12">
-            <h1 className="text-3xl md:text-4xl font-orbitron font-bold text-cyber-foreground uppercase tracking-wider mb-4">
-              <span className="text-neon-magenta">{'>'}</span> 社区公约
-            </h1>
-            <p className="text-cyber-muted-foreground font-mono text-sm">
-              共同维护一个友好、专业、有价值的AI工具社区
-            </p>
-          </div>
+      <PageHero
+        icon={BookOpen}
+        eyebrow="Community Guidelines"
+        align="center"
+        title={<>社区<span className="text-gradient-hero">公约</span></>}
+        subtitle="共同维护一个友好、专业、有价值的 AI 工具社区"
+      />
 
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="space-y-8">
             {/* 总则 */}
             <Section icon="📜" title="总则" color="border-neon-green/50">
@@ -140,8 +139,7 @@ export default function CommunityPage() {
               </div>
             </Section>
           </div>
-        </div>
-      </section>
+      </div>
 
       <Footer />
     </div>
@@ -149,8 +147,9 @@ export default function CommunityPage() {
 }
 
 function Section({ icon, title, color, children }: { icon: string; title: string; color: string; children: React.ReactNode }) {
+  void color
   return (
-    <div className={`bg-cyber-card border ${color} clip-chamfer p-6`}>
+    <div className="card-cyber p-6">
       <h2 className="text-lg font-orbitron font-bold text-cyber-foreground uppercase tracking-wider mb-4 flex items-center gap-3">
         <span className="text-xl">{icon}</span>
         <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyber-foreground to-cyber-muted-foreground">

@@ -137,7 +137,7 @@ export default function NotificationsPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-cyber-background">
+      <div className="min-h-screen">
         <Navbar />
         <div className="max-w-2xl mx-auto px-4 pt-32 pb-12 text-center">
           <div className="w-20 h-20 mx-auto mb-6 flex items-center justify-center border-2 border-neon-magenta clip-chamfer">
@@ -157,7 +157,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
@@ -166,14 +166,14 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-4">
             <button
               onClick={() => router.back()}
-              className="p-2 border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green transition-all"
+              className="p-2 rounded-xl bg-cyber-card/50 backdrop-blur-md border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green/60 transition-all"
               style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
               <h1 className="text-2xl font-orbitron font-black text-cyber-foreground uppercase tracking-wider">
-                <span className="text-neon-green">#</span> 通知
+                <span className="text-gradient-hero">通知</span>
               </h1>
               <p className="text-sm text-cyber-muted-foreground font-mono mt-1">
                 <Terminal className="w-3 h-3 inline mr-1" />
@@ -185,7 +185,7 @@ export default function NotificationsPage() {
           {notifications.some(n => !n.isRead) && (
             <button
               onClick={handleMarkAllRead}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-mono border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green transition-all"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-mono bg-cyber-card/50 backdrop-blur-md border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green/60 transition-all"
               style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
             >
               <CheckCheck className="w-4 h-4" />
@@ -200,7 +200,7 @@ export default function NotificationsPage() {
             <Loader2 className="w-8 h-8 text-neon-green animate-spin" />
           </div>
         ) : notifications.length === 0 ? (
-          <div className="text-center py-20 bg-cyber-card border border-cyber-border clip-chamfer">
+          <div className="card-cyber text-center py-20">
             <div className="w-16 h-16 mx-auto mb-4 flex items-center justify-center border border-neon-green/30 clip-chamfer-sm bg-neon-green/5">
               <Bell className="w-8 h-8 text-neon-green" />
             </div>

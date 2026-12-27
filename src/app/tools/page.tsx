@@ -5,6 +5,7 @@ import Footer from '@/components/Footer'
 import CategoryFilter from '@/components/CategoryFilter'
 import ToolsSearchBar from '@/components/ToolsSearchBar'
 import ToolsClient, { type ToolListItem } from './ToolsClient'
+import PageHero from '@/components/PageHero'
 import { Terminal } from 'lucide-react'
 
 const ITEMS_PER_PAGE = 12
@@ -77,28 +78,20 @@ export default async function ToolsPage() {
   ])
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
       {/* Header */}
-      <div className="bg-cyber-card border-b border-cyber-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Terminal className="w-8 h-8 text-neon-green" />
-            <h1 className="text-3xl font-orbitron font-black text-cyber-foreground uppercase tracking-wider">
-              AI工具库
-            </h1>
-          </div>
-          <p className="text-cyber-muted-foreground font-mono">
-            <span className="text-neon-green">{'>'}</span> 发现和探索全球最新的AI工具
-          </p>
-
-          {/* Search Bar */}
-          <div className="mt-6">
-            <ToolsSearchBar />
-          </div>
+      <PageHero
+        icon={Terminal}
+        eyebrow="AI Toolbox"
+        title={<>AI<span className="text-gradient-hero">工具库</span></>}
+        subtitle="发现和探索全球最新的 AI 工具，按分类、来源与热度自由筛选"
+      >
+        <div className="w-full lg:w-[440px]">
+          <ToolsSearchBar />
         </div>
-      </div>
+      </PageHero>
 
       <CategoryFilter categories={categories} />
 

@@ -3,7 +3,7 @@ import { Home, Search, AlertTriangle } from 'lucide-react'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-cyber-background flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <div className="max-w-md w-full">
         {/* 错误码 */}
         <div className="text-center mb-8">

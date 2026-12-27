@@ -416,7 +416,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
     tab === 'tool' ? '提交工具' : tab === 'tech' ? '写技术分享' : tab === 'lottery' ? '发布抽奖' : '发布动态'
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 lg:px-8">
@@ -431,7 +431,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
               Community Feed
             </div>
             <h1 className="font-orbitron text-2xl font-black tracking-tight text-cyber-foreground md:text-[30px]">
-              发现与<span className="text-neon-green">分享</span>
+              发现与<span className="text-gradient-hero">分享</span>
             </h1>
             <p className="mt-1.5 font-mono text-[13px] text-cyber-muted-foreground">
               探索社区精选的 AI 工具，分享你的生活点滴
@@ -761,7 +761,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
 // 未登录时显示的登录提示页（高级版 v2）
 function LoginPrompt() {
   return (
-    <div className="min-h-screen bg-cyber-background flex flex-col relative overflow-hidden">
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
       {/* ===== 背景装饰层 ===== */}
       <div className="absolute inset-0 pointer-events-none">
         {/* 网格线 */}

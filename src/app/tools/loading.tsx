@@ -2,7 +2,7 @@ import ToolCardSkeleton from '@/components/ToolCardSkeleton'
 
 export default function ToolsLoading() {
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       {/* Header Skeleton */}
       <div className="bg-cyber-card border-b border-cyber-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

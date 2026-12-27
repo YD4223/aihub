@@ -119,7 +119,7 @@ export default async function ToolPage(props: ToolPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-cyber-background">
+    <div className="min-h-screen">
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -136,21 +136,16 @@ export default async function ToolPage(props: ToolPageProps) {
           {/* Main Content */}
           <div className="lg:col-span-2">
             {/* Header Card */}
-            <div className="bg-cyber-card border border-cyber-border p-8 relative"
+            <div className="card-cyber p-8 relative"
               style={{ clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))' }}>
-              {/* 四角装饰 */}
-              <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-neon-cyan" />
-              <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-neon-cyan" />
-              <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-neon-cyan" />
-              <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-neon-cyan" />
               
               <div className="flex items-start gap-6">
                 {/* Logo - 使用首字母彩色图标 */}
                 <div 
                   className="w-24 h-24 flex items-center justify-center flex-shrink-0"
                   style={{ 
-                    background: 'linear-gradient(135deg, rgba(0,255,255,0.1), rgba(var(--accent-magenta-rgb),0.1))',
-                    border: '2px solid rgba(0,255,255,0.3)',
+                    background: 'linear-gradient(135deg, rgba(var(--accent-cyan-rgb),0.1), rgba(var(--accent-magenta-rgb),0.1))',
+                    border: '2px solid rgba(var(--accent-cyan-rgb),0.3)',
                     clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))'
                   }}
                 >

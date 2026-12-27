@@ -73,8 +73,9 @@ export default function ToolCard({ tool }: ToolCardProps) {
             className="w-14 h-14 flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:scale-105"
             style={{ 
               background: brandColor.bg,
-              border: `2px solid ${brandColor.border}`,
-              boxShadow: `0 0 10px ${brandColor.border}`,
+              border: `1.5px solid ${brandColor.border}`,
+              borderRadius: '0.9rem',
+              boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18), 0 6px 18px ${brandColor.border}`,
             }}
           >
             <span 

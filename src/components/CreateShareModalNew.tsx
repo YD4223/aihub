@@ -308,7 +308,7 @@ export default function CreateShareModalNew({ isOpen, onClose, mode = 'life', on
       onClick={onClose}
     >
       <div 
-        className="bg-cyber-card border border-cyber-border w-[90%] max-w-[500px] min-h-[400px] max-h-[80vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
+        className="rounded-2xl border border-cyber-border bg-cyber-card/88 backdrop-blur-xl shadow-[0_24px_64px_rgba(0,0,0,0.45)] w-[90%] max-w-[500px] min-h-[400px] max-h-[80vh] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200"
         style={{
           clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))'
         }}
