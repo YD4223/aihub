@@ -174,7 +174,11 @@ export default function Navbar() {
     setUser(parsed)
     // 老用户没有 sessionToken 的话尝试获取
     const doVerify = (token: string) => {
-      fetch(`/api/auth/verify?userId=${parsed.id}&token=${token}`)
+      fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: parsed.id, token }),
+      })
         .then(res => res.json())
         .then(data => {
           if (!data?.valid) {
