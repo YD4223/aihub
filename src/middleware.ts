@@ -1,9 +1,11 @@
 /**
- * 全局中间件（免费防机器人 / 防爬 / 防刷第一层）
- * 功能1：拦截脚本/扫描器/无头浏览器等可疑 User-Agent
- * 功能2：按路由分桶限流（认证写接口、搜索、写操作、普通 API、页面）
- * 功能3：安全响应头兜底
- * 说明：真正的分布式防护建议配合 Cloudflare 免费 Bot Fight Mode + WAF 规则；本中间件在应用层兜底。
+ * API 中间件（仅作用于 /api/*，见文件末尾 matcher）
+ *
+ * 为什么只拦 API：页面全部是静态 / ISR，直接由 CDN 出；以前 matcher 覆盖几乎所有页面，
+ * 每个页面请求都会触发一次中间件（计入 Function Invocations / Active CPU），是最大的一笔隐形消耗。
+ * 页面层的防爬交给 Cloudflare 验证 + Vercel Bot Protection，安全响应头由 next.config.mjs 对 /:path* 全局下发。
+ *
+ * 这里保留：拦截脚本/扫描器 UA、按路由分桶限流（认证写接口、搜索、写操作、普通 API）、CORS 兜底。
  */
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -84,19 +86,7 @@ export function middleware(request: NextRequest) {
     return block(403, '请求被拒绝')
   }
 
-  // === 2. 页面级限流（防批量扒站） ===
-  if (!pathname.startsWith('/api/')) {
-    const pageLimit = isBrowser ? 240 : 60
-    if (hitLimit(`page:${ip}`, pageLimit, now)) {
-      console.warn(`⚠️ 页面限流: ${ip} - ${pathname}`)
-      return block(429, '请求过于频繁，请稍后再试')
-    }
-    const response = NextResponse.next()
-    for (const [key, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(key, value)
-    return response
-  }
-
-  // === 3. API：OPTIONS 预检直接放行 ===
+  // === 2. CORS 预检直接放行 ===
   if (method === 'OPTIONS') {
     return new NextResponse(null, { status: 204, headers: { ...CORS_HEADERS, ...SECURITY_HEADERS } })
   }
@@ -137,8 +127,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // 覆盖全部页面与 API（排除静态资源，减少无谓调用）
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff|woff2|ttf|eot|txt|xml)$).*)',
-  ],
+  // 只拦 API：页面全部静态/ISR 走 CDN，不再为每条页面请求支付一次函数调用与 CPU
+  matcher: ['/api/:path*'],
 }
