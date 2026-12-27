@@ -19,7 +19,7 @@ export default function NotFound() {
             页面未找到
           </h1>
           <p className="text-cyber-muted-foreground font-mono text-sm mt-2">
-            {'>'} 你访问的页面不存在或已被移除
+            你访问的页面不存在或已被移除
           </p>
         </div>
 

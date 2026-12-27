@@ -499,10 +499,6 @@ export default function Navbar() {
                 }`} />
                 
                 {/* 角落装饰 */}
-                <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-neon-magenta" />
-                <span className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-neon-magenta" />
-                <span className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-neon-magenta" />
-                <span className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-neon-magenta" />
                 
                 {/* 内容 */}
                 <span className="relative flex items-center gap-2">
@@ -716,7 +712,7 @@ export default function Navbar() {
           </div>
           <div className="p-4">
             <p className="text-sm text-cyber-muted-foreground mb-3 font-mono">
-              <span className="text-neon-green">{'>'}</span> 热门搜索
+              热门搜索
             </p>
             <div className="flex flex-wrap gap-2">
               {['ChatGPT', 'Midjourney', 'Claude', 'Stable Diffusion', 'Copilot'].map((term) => (
@@ -798,10 +794,6 @@ export default function Navbar() {
                 }`} />
                 
                 {/* 角落装饰 */}
-                <span className="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-neon-cyan" />
-                <span className="absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-neon-cyan" />
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-neon-cyan" />
-                <span className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 border-neon-cyan" />
                 
                 <span className="relative flex items-center gap-3">
                   <span className="relative flex h-3 w-3">

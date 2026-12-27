@@ -545,12 +545,12 @@ export default function UserProfilePage() {
                   <Loader2 className="w-7 h-7 animate-spin text-neon-green" />
                 </div>
               ) : shares.filter(s => s.status === 'approved').length === 0 ? (
-                <div className="text-center py-16">
-                  <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-cyber-muted/20 flex items-center justify-center">
-                    <Share2 className="w-8 h-8 text-cyber-muted-foreground/30" />
+                <div className="mx-auto max-w-md rounded-2xl border border-dashed border-cyber-border/70 bg-cyber-card/30 px-6 py-14 text-center">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-cyber-border/70 bg-cyber-muted/25 text-cyber-muted-foreground">
+                    <Share2 className="h-7 w-7" />
                   </div>
-                  <p className="text-cyber-muted-foreground font-mono mb-1">还没有发布过任何动态</p>
-                  <p className="text-xs text-cyber-muted-foreground/40 font-mono">快去分享你的第一个AI工具吧！</p>
+                  <p className="mb-1.5 font-mono text-cyber-foreground/85">还没有发布过任何动态</p>
+                  <p className="font-mono text-xs text-cyber-muted-foreground">快去分享你的第一个 AI 工具吧！</p>
                 </div>
               ) : (
                 <div className="divide-y divide-cyber-border/50">

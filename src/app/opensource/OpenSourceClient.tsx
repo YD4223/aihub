@@ -160,9 +160,9 @@ export default function OpenSourceClient({
           <div className="flex items-center justify-between mb-6">
             <span className="text-cyber-muted-foreground font-mono">
               {loading ? (
-                <>{'>'} 加载中...</>
+                <>加载中...</>
               ) : (
-                <>{'>'} 共 <strong className="text-neon-green">{tools.length}</strong> 个开源项目</>
+                <>共 <strong className="text-neon-green">{tools.length}</strong> 个开源项目</>
               )}
             </span>
           </div>

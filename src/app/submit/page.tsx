@@ -163,31 +163,20 @@ export default function SubmitToolPage() {
               clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))'
             }}
           >
-            {/* Corner accents */}
-            <div className="absolute top-0 left-0 w-6 h-6 border-l-2 border-t-2 border-neon-green" />
-            <div className="absolute top-0 right-0 w-6 h-6 border-r-2 border-t-2 border-neon-green" />
-            <div className="absolute bottom-0 left-0 w-6 h-6 border-l-2 border-b-2 border-neon-green" />
-            <div className="absolute bottom-0 right-0 w-6 h-6 border-r-2 border-b-2 border-neon-green" />
             
             <div 
-              className="w-20 h-20 bg-neon-green/10 border border-neon-green flex items-center justify-center mx-auto mb-6"
-              style={{
-                clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
-              }}
+              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-neon-green/40 bg-neon-green/10 shadow-[0_0_28px_rgba(var(--accent-primary-rgb),0.2)]"
             >
               <CheckCircle className="w-10 h-10 text-neon-green" />
             </div>
             <h2 className="text-2xl font-orbitron font-bold text-cyber-foreground mb-4">提交成功！</h2>
             <p className="text-cyber-muted-foreground mb-8 font-mono">
-              {'>'} 感谢你的分享，我们会在1-3个工作日内完成审核。<br/>
-              {'>'} 审核通过后，你的工具将展示在平台上。
+              感谢你的分享，我们会在1-3个工作日内完成审核。<br/>
+              审核通过后，你的工具将展示在平台上。
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-8 py-3 bg-neon-green text-cyber-background font-mono font-semibold hover:shadow-neon transition-all duration-200"
-              style={{
-                clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
-              }}
+              className="btn-cyber-glow px-8 py-3 font-semibold"
             >
               继续提交
             </button>
@@ -246,11 +235,6 @@ export default function SubmitToolPage() {
             clipPath: 'polygon(0 16px, 16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px))'
           }}
         >
-          {/* Corner accents */}
-          <div className="absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 border-neon-magenta/50" />
-          <div className="absolute top-0 right-0 w-8 h-8 border-r-2 border-t-2 border-neon-magenta/50" />
-          <div className="absolute bottom-0 left-0 w-8 h-8 border-l-2 border-b-2 border-neon-magenta/50" />
-          <div className="absolute bottom-0 right-0 w-8 h-8 border-r-2 border-b-2 border-neon-magenta/50" />
 
           <h2 className="text-xl font-orbitron font-bold text-cyber-foreground mb-6 flex items-center gap-2">
             <Terminal className="w-5 h-5 text-neon-magenta" />
@@ -259,10 +243,7 @@ export default function SubmitToolPage() {
           
           {submitError && (
             <div 
-              className="flex items-center gap-2 bg-neon-red/10 border border-neon-red text-neon-red px-4 py-3 mb-6 font-mono"
-              style={{
-                clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
-              }}
+              className="mb-6 flex items-center gap-2 rounded-xl border border-neon-red/35 bg-neon-red/10 px-4 py-3 font-mono text-neon-red"
             >
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span>{submitError}</span>
@@ -304,7 +285,7 @@ export default function SubmitToolPage() {
                   }}
                 />
                 <p className="text-xs text-cyber-muted-foreground mt-2 font-mono">
-                  {'>'} 必填，请填写工具官网地址，不能填写 github.com 地址（GitHub 请填在下方）
+                  必填，请填写工具官网地址，不能填写 github.com 地址（GitHub 请填在下方）
                 </p>
               </div>
             </div>
@@ -379,10 +360,7 @@ export default function SubmitToolPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-cyber-border text-cyber-muted-foreground hover:border-neon-magenta hover:text-neon-magenta transition-colors font-mono"
-                  style={{
-                    clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
-                  }}
+                  className="flex items-center gap-2 rounded-xl border border-dashed border-cyber-border/80 bg-cyber-card/40 px-4 py-3 font-mono text-cyber-muted-foreground backdrop-blur-sm transition-colors hover:border-neon-magenta/60 hover:text-neon-magenta"
                 >
                   <Upload className="w-5 h-5" />
                   <span>点击上传图片</span>
@@ -399,7 +377,7 @@ export default function SubmitToolPage() {
               />
               
               <p className="text-xs text-cyber-muted-foreground mt-2 font-mono">
-                {'>'} 支持 JPG、PNG 格式，单张图片不超过 5MB
+                支持 JPG、PNG 格式，单张图片不超过 5MB
               </p>
             </div>
 
@@ -461,7 +439,7 @@ export default function SubmitToolPage() {
                 }}
               />
               <p className="text-xs text-cyber-muted-foreground mt-2 font-mono">
-                {'>'} 必填，需填写 github.com 上的项目地址，例如 https://github.com/用户名/仓库
+                必填，需填写 github.com 上的项目地址，例如 https://github.com/用户名/仓库
               </p>
             </div>
 
@@ -521,7 +499,7 @@ export default function SubmitToolPage() {
                 clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))'
               }}
             >
-              <p className="text-sm font-mono text-cyber-foreground mb-3">{'>'} 提交须知：</p>
+              <p className="text-sm font-mono text-cyber-foreground mb-3">提交须知：</p>
               {[
                 '工具必须与AI相关',
                 '不接受违法、诈骗类工具',

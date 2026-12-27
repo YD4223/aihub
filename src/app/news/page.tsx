@@ -388,8 +388,8 @@ export default function NewsPage() {
               </div>
               <div className="px-5 py-4 border-t border-cyber-border bg-cyber-muted/30">
                 <p className="text-xs text-cyber-muted-foreground font-mono">
-                  {'>'} 每小时自动更新<br/>
-                  {'>'} 上次: {formatDate(new Date())}
+                  每小时自动更新<br/>
+                  上次: {formatDate(new Date())}
                 </p>
               </div>
             </div>
@@ -452,21 +452,12 @@ function SubscribeCard() {
   }
 
   return (
-    <div 
-      className="relative overflow-hidden"
-      style={{
-        clipPath: 'polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px))'
-      }}
-    >
+    <div className="relative overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/60">
       {/* Holographic background */}
       <div className="absolute inset-0 bg-gradient-to-br from-neon-cyan/20 via-neon-magenta/10 to-neon-cyan/20" />
       <div className="absolute inset-0 backdrop-blur-sm bg-cyber-card/80" />
       
       {/* Corner accents */}
-      <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-neon-cyan" />
-      <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-neon-cyan" />
-      <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-neon-magenta" />
-      <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-neon-magenta" />
       
       <div className="relative p-6">
         {status === 'success' ? (

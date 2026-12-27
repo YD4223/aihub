@@ -140,14 +140,14 @@ export default function NotificationsPage() {
       <div className="min-h-screen">
         <Navbar />
         <div className="max-w-2xl mx-auto px-4 pt-32 pb-12 text-center">
-          <div className="w-20 h-20 mx-auto mb-6 flex items-center justify-center border-2 border-neon-magenta clip-chamfer">
-            <Bell className="w-10 h-10 text-neon-magenta" />
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-neon-magenta/35 bg-neon-magenta/10 shadow-[0_0_32px_rgba(var(--accent-magenta-rgb),0.16)] backdrop-blur-md">
+            <Bell className="h-9 w-9 text-neon-magenta" />
           </div>
           <p className="text-cyber-foreground text-lg mb-2 font-orbitron">请先登录</p>
           <p className="text-sm text-cyber-muted-foreground font-mono mb-6">
             登录后即可查看通知
           </p>
-          <Link href="/login" className="btn-cyber px-6 py-3">
+          <Link href="/login" className="btn-cyber-glow px-6 py-3">
             去登录
           </Link>
         </div>

@@ -528,7 +528,7 @@ export default function UserCenterPage() {
     return (
       <div className="flex items-center justify-between mt-6 pt-4 border-t border-cyber-border">
         <span className="text-sm text-cyber-muted-foreground font-mono">
-          {'>'} 共 {totalCount} 条，第 {currentPage}/{totalPages} 页
+          共 {totalCount} 条，第 {currentPage}/{totalPages} 页
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -768,7 +768,7 @@ export default function UserCenterPage() {
           href={`/tools/${share.tool.slug}`}
           className="text-sm text-neon-cyan hover:text-neon-cyan/80 font-mono"
         >
-          {'>'} 查看工具
+          查看工具
         </Link>
         <button
           onClick={onRemove}
@@ -1495,7 +1495,7 @@ export default function UserCenterPage() {
               {/* 通知分类 */}
               <div className="space-y-2 bg-cyber-muted/20 p-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">{'>'} 邮件通知</div>
+                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">邮件通知</div>
                 <ToggleSwitch
                   label="邮件通知"
                   description="重要更新、账号安全等信息将发送到你的邮箱"
@@ -1507,7 +1507,7 @@ export default function UserCenterPage() {
 
               <div className="space-y-2 bg-cyber-muted/20 p-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">{'>'} 站内通知</div>
+                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">站内通知</div>
                 <ToggleSwitch
                   label="站内消息提醒"
                   description="在网站上显示通知徽章和弹窗提醒"
@@ -1519,7 +1519,7 @@ export default function UserCenterPage() {
 
               <div className="space-y-2 bg-cyber-muted/20 p-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">{'>'} 互动通知</div>
+                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">互动通知</div>
                 <ToggleSwitch
                   label="评论通知"
                   description="有人评论你的分享时通知你"
@@ -1625,7 +1625,7 @@ export default function UserCenterPage() {
               {/* 个人资料可见性 */}
               <div className="space-y-2 bg-cyber-muted/20 p-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">{'>'} 个人资料可见性</div>
+                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">个人资料可见性</div>
                 <ToggleSwitch
                   label="公开个人资料"
                   description="允许其他用户查看你的个人主页"
@@ -1648,7 +1648,7 @@ export default function UserCenterPage() {
               {/* 信息显示设置 */}
               <div className="space-y-2 bg-cyber-muted/20 p-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">{'>'} 信息显示设置</div>
+                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">信息显示设置</div>
                 <ToggleSwitch
                   label="显示邮箱"
                   description="在个人主页显示你的邮箱地址"
@@ -1678,7 +1678,7 @@ export default function UserCenterPage() {
               {/* 互动权限 */}
               <div className="space-y-2 bg-cyber-muted/20 p-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">{'>'} 互动权限</div>
+                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">互动权限</div>
                 <ToggleSwitch
                   label="允许评论"
                   description="允许其他用户评论你的分享"
@@ -1691,7 +1691,7 @@ export default function UserCenterPage() {
               {/* 显示控制 */}
               <div className="space-y-2 bg-cyber-muted/20 p-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">{'>'} 主页显示控制</div>
+                <div className="px-4 py-2 text-sm font-medium text-cyber-muted-foreground font-mono">主页显示控制</div>
                 <ToggleSwitch
                   label="显示统计数据"
                   description="在个人主页展示分享数、获赞数、关注数（关闭后他人看不到这些数据）"
@@ -1718,7 +1718,7 @@ export default function UserCenterPage() {
                   <div>
                     <div className="font-orbitron font-medium text-cyber-foreground">预览效果</div>
                     <div className="text-sm text-cyber-muted-foreground mt-1 font-mono">
-                      {'>'} 其他用户看到的你的资料：
+                      其他用户看到的你的资料：
                       {privacySettings.profilePublic ? (
                         <ul className="mt-2 space-y-1 list-disc list-inside">
                           <li>用户名、头像、简介：可见</li>
@@ -1776,7 +1776,7 @@ export default function UserCenterPage() {
           />
           {/* 危险操作区域 */}
           <div className="pt-6 border-t border-neon-red/20">
-            <h4 className="font-orbitron font-semibold text-neon-red mb-3 text-sm tracking-wider">{'>'} 危险区域</h4>
+            <h4 className="font-orbitron font-semibold text-neon-red mb-3 text-sm tracking-wider">危险区域</h4>
             <SettingCard
               title="注销账户"
               description="永久删除账户及其所有数据"
@@ -1795,7 +1795,7 @@ export default function UserCenterPage() {
       <div className="min-h-screen">
         <Navbar />
         <div className="max-w-6xl mx-auto px-4 py-8">
-          <div className="text-center py-20 text-cyber-foreground font-mono">{'>'} 加载中...</div>
+          <div className="text-center py-20 text-cyber-foreground font-mono">加载中...</div>
         </div>
         <Footer />
       </div>
@@ -1820,7 +1820,7 @@ export default function UserCenterPage() {
               <User className="w-8 h-8 text-neon-cyan" />
             </div>
             <h2 className="text-xl font-orbitron font-bold text-cyber-foreground mb-2">请先登录</h2>
-            <p className="text-cyber-muted-foreground mb-6 font-mono">{'>'} 登录后查看你的个人中心</p>
+            <p className="text-cyber-muted-foreground mb-6 font-mono">登录后查看你的个人中心</p>
             <Link
               href="/login"
               className="inline-block bg-neon-cyan text-cyber-background px-8 py-3 font-orbitron font-semibold hover:shadow-neon-cyan transition-all"
@@ -1929,7 +1929,7 @@ export default function UserCenterPage() {
                 )}
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-neon-cyan" />
-                  {'>'} 加入于 {new Date(user.createdAt).toLocaleDateString('zh-CN')}
+                  加入于 {new Date(user.createdAt).toLocaleDateString('zh-CN')}
                 </div>
               </div>
 
@@ -2065,7 +2065,7 @@ export default function UserCenterPage() {
                       <div className="text-center py-12">
                         <div className="inline-block w-8 h-8 border-2 border-neon-cyan border-t-transparent animate-spin" 
                           style={{ clipPath: 'polygon(0 2px, 2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px))' }} />
-                        <p className="text-cyber-muted-foreground mt-2 font-mono">{'>'} 加载中...</p>
+                        <p className="text-cyber-muted-foreground mt-2 font-mono">加载中...</p>
                       </div>
                     ) : submittedTools.length === 0 ? (
                       <EmptyState
@@ -2255,7 +2255,7 @@ export default function UserCenterPage() {
                       <div className="text-center py-12">
                         <div className="inline-block w-8 h-8 border-2 border-neon-cyan border-t-transparent animate-spin"
                           style={{ clipPath: 'polygon(0 2px, 2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px))' }} />
-                        <p className="text-cyber-muted-foreground mt-2 font-mono">{'>'} 加载中...</p>
+                        <p className="text-cyber-muted-foreground mt-2 font-mono">加载中...</p>
                       </div>
                     ) : notifList.length === 0 ? (
                       <EmptyState
@@ -2422,21 +2422,21 @@ export default function UserCenterPage() {
                 </div>
                 <div>
                   <h3 className="font-orbitron font-bold text-neon-red text-lg">注销账户</h3>
-                  <p className="text-sm text-cyber-muted-foreground font-mono">{'>'} 此操作不可恢复</p>
+                  <p className="text-sm text-cyber-muted-foreground font-mono">此操作不可恢复</p>
                 </div>
               </div>
 
               {/* 警告内容 */}
               <div className="bg-neon-red/5 border border-neon-red/20 p-4 space-y-2"
                 style={{ clipPath: 'polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px))' }}>
-                <p className="text-sm text-cyber-foreground font-mono font-medium">{'>'} 注销后将会永久删除以下数据：</p>
+                <p className="text-sm text-cyber-foreground font-mono font-medium">注销后将会永久删除以下数据：</p>
                 <ul className="text-sm text-cyber-muted-foreground font-mono space-y-1 list-disc list-inside">
                   <li>所有发布的分享</li>
                   <li>所有评论和回复</li>
                   <li>所有收藏和点赞</li>
                   <li>个人资料和设置</li>
                 </ul>
-                <p className="text-xs text-neon-red font-mono mt-2">{'>'} 注销后邮箱可重新注册使用</p>
+                <p className="text-xs text-neon-red font-mono mt-2">注销后邮箱可重新注册使用</p>
               </div>
 
               {/* 密码验证 */}
@@ -2444,7 +2444,7 @@ export default function UserCenterPage() {
                 {user?.githubId ? (
                   <div className="bg-neon-green/5 border border-neon-green/20 p-3 text-center"
                     style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}>
-                    <p className="text-sm text-neon-green font-mono">{'>'} GitHub 用户直接确认即可注销</p>
+                    <p className="text-sm text-neon-green font-mono">GitHub 用户直接确认即可注销</p>
                   </div>
                 ) : (
                   <>

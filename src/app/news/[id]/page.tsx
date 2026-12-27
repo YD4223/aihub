@@ -89,7 +89,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
             className="inline-flex items-center gap-2 text-cyber-muted-foreground hover:text-neon-cyan mb-4 font-mono text-sm transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            {'>'} 返回资讯列表
+            返回资讯列表
           </Link>
         </div>
       </div>
@@ -201,7 +201,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
 
                 {/* Share */}
                 <div className="flex items-center gap-3 mt-8 pt-6 border-t border-cyber-border">
-                  <span className="text-sm text-cyber-muted-foreground font-mono">{'>'} 分享：</span>
+                  <span className="text-sm text-cyber-muted-foreground font-mono">分享：</span>
                   <button className="flex items-center gap-2 px-4 py-2 bg-cyber-muted text-cyber-foreground border border-cyber-border hover:border-neon-cyan/50 hover:text-neon-cyan transition-colors text-sm font-mono">
                     <Share2 className="w-4 h-4" />
                     复制链接

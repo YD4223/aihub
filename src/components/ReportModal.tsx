@@ -125,7 +125,7 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
         <div className="p-6">
           {targetTitle && (
             <p className="text-sm text-cyber-muted-foreground mb-4 line-clamp-2 font-mono">
-              <span className="text-neon-cyan">{'>'}</span> 举报对象：{targetTitle}
+              举报对象：{targetTitle}
             </p>
           )}
 

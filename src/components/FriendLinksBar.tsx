@@ -27,7 +27,7 @@ export default function FriendLinksBar() {
     <div className="mt-6 pt-3 pb-3">
       <div className="flex items-center gap-3 mb-2">
         <span className="text-xs font-orbitron font-bold text-cyber-muted-foreground uppercase tracking-wider">
-          <span className="text-neon-cyan">{'>'}</span> 友情链接
+          友情链接
         </span>
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
