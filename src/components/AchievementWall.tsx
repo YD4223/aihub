@@ -72,7 +72,7 @@ export default function AchievementWall({ userId }: { userId: number }) {
             <button
               key={ach.id}
               onClick={() => setSelected(ach)}
-              className={`group relative flex flex-col items-center gap-2 rounded-2xl border p-4 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 ${
+              className={`group relative flex flex-col items-center gap-2 rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 ${
                 ach.unlocked
                   ? 'border-neon-green/40 bg-neon-green/[0.07] shadow-[inset_0_1px_0_var(--glass-highlight),0_8px_20px_rgba(var(--accent-primary-rgb),0.12)] hover:border-neon-green/70 hover:bg-neon-green/10'
                   : 'cursor-pointer border-cyber-border/50 bg-cyber-card/40 shadow-[inset_0_1px_0_var(--glass-highlight)] hover:border-cyber-muted-foreground/40'
@@ -119,9 +119,9 @@ export default function AchievementWall({ userId }: { userId: number }) {
 
       {/* 详情弹窗 */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setSelected(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setSelected(null)}>
           <div
-            className="relative mx-4 w-full max-w-sm rounded-2xl border border-cyber-border/70 bg-cyber-card/90 p-6 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_64px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
+            className="relative mx-4 w-full max-w-sm rounded-2xl border border-cyber-border/70 bg-cyber-card/90 p-6 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_64px_rgba(0,0,0,0.5)]"
             onClick={e => e.stopPropagation()}
           >
             <button

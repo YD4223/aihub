@@ -445,7 +445,7 @@ export default async function UserSharePage(props: UserSharePageProps) {
           <div className="min-w-0">
             {/* 吸顶工具栏：圈子切换 + 发布按钮 */}
             <div className="sticky top-16 z-30 -mx-2 mb-4 px-2 py-2">
-              <div className="flex items-center gap-2 rounded-2xl border border-cyber-border bg-cyber-card/90 p-1.5 shadow-lg shadow-black/20 backdrop-blur-md">
+              <div className="flex items-center gap-2 rounded-2xl border border-cyber-border bg-cyber-card/90 p-1.5 shadow-lg shadow-black/20">
                 <div className="flex flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {TABS.map((t) => {
                     const active = t.key === tab

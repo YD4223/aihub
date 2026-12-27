@@ -89,7 +89,7 @@ export default async function RssPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="flex-1 rounded-xl bg-cyber-background/50 border border-cyber-border/80 px-4 py-2.5 backdrop-blur-md">
+              <div className="flex-1 rounded-xl bg-cyber-background/50 border border-cyber-border/80 px-4 py-2.5">
                 <code className="font-mono text-sm text-neon-cyan break-all">{rssUrl}</code>
               </div>
               <a
@@ -232,7 +232,7 @@ export default async function RssPage() {
                       <Link
                         key={item.slug}
                         href="/news"
-                        className="flex items-start gap-2 group p-3 rounded-xl border border-cyber-border/70 bg-cyber-card/45 backdrop-blur-md hover:border-neon-cyan/50 transition-colors"
+                        className="flex items-start gap-2 group p-3 rounded-xl border border-cyber-border/70 bg-cyber-card/45 hover:border-neon-cyan/50 transition-colors"
                       >
                         <ChevronRight className="w-3 h-3 text-neon-cyan mt-0.5 flex-shrink-0" />
                         <div>
@@ -256,7 +256,7 @@ export default async function RssPage() {
                       <Link
                         key={tool.slug}
                         href={`/tools/${tool.slug}`}
-                        className="flex items-center gap-2 group p-3 rounded-xl border border-cyber-border/70 bg-cyber-card/45 backdrop-blur-md hover:border-neon-green/50 transition-colors"
+                        className="flex items-center gap-2 group p-3 rounded-xl border border-cyber-border/70 bg-cyber-card/45 hover:border-neon-green/50 transition-colors"
                       >
                         <ChevronRight className="w-3 h-3 text-neon-green flex-shrink-0" />
                         <div className="flex-1 min-w-0">

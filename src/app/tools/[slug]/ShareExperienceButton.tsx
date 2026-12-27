@@ -38,7 +38,7 @@ export default function ShareExperienceButton({ tool }: ShareExperienceButtonPro
     <>
       <button
         onClick={handleClick}
-        className="flex items-center gap-2 rounded-xl border border-neon-magenta/50 bg-neon-magenta/10 px-5 py-3 font-mono text-sm font-semibold text-neon-magenta shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-neon-magenta hover:text-cyber-background"
+        className="flex items-center gap-2 rounded-xl border border-neon-magenta/50 bg-neon-magenta/10 px-5 py-3 font-mono text-sm font-semibold text-neon-magenta shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-neon-magenta hover:text-cyber-background"
       >
         <MessageSquare className="w-5 h-5" />
         分享体验

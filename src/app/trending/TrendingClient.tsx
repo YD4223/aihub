@@ -46,7 +46,7 @@ export default function TrendingClient({ data }: { data: TrendingTabsData }) {
       {/* Tabs */}
       <div
         data-initial-view={tab === 'trending' ? '' : undefined}
-        className="sticky top-16 z-40 border-b border-cyber-border/60 bg-cyber-background/60 backdrop-blur-xl"
+        className="sticky top-16 z-40 border-b border-cyber-border/60 bg-cyber-background/92"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-2 py-3.5 overflow-x-auto scrollbar-hide">
@@ -71,7 +71,7 @@ export default function TrendingClient({ data }: { data: TrendingTabsData }) {
                   className={`flex items-center gap-1.5 px-4 py-2 font-mono text-xs sm:text-sm whitespace-nowrap rounded-full border transition-all duration-200 ${
                     isActive
                       ? activeCls
-                      : 'bg-cyber-card/50 border-cyber-border/70 text-cyber-muted-foreground backdrop-blur-md hover:border-neon-cyan/50 hover:text-cyber-foreground'
+                      : 'bg-cyber-card/50 border-cyber-border/70 text-cyber-muted-foreground hover:border-neon-cyan/50 hover:text-cyber-foreground'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

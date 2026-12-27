@@ -1026,7 +1026,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
                 }}
               />
               {/* 视频标签 */}
-              <div className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-neon-green/30 bg-black/70 px-2 py-1 font-mono text-[11px] font-medium text-neon-green backdrop-blur-sm">
+              <div className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-neon-green/30 bg-black/70 px-2 py-1 font-mono text-[11px] font-medium text-neon-green">
                 <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z" />
                 </svg>
@@ -1208,7 +1208,7 @@ export default function UserShareCard({ share }: UserShareCardProps) {
             onClick={(e) => e.stopPropagation()}
           >
             {/* 弹窗头部 */}
-            <div className="px-6 py-4 border-b border-cyber-border flex items-center justify-between bg-cyber-card/50 backdrop-blur-sm flex-shrink-0">
+            <div className="px-6 py-4 border-b border-cyber-border flex items-center justify-between bg-cyber-card/50 flex-shrink-0">
               <div className="flex items-center gap-3">
                 <MessageCircle className="w-5 h-5 text-neon-green" />
                 <span className="text-lg font-bold text-cyber-foreground font-orbitron">

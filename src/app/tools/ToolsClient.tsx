@@ -187,7 +187,7 @@ export default function ToolsClient({ initialTools, initialTotal }: ToolsClientP
 
     return (
       <div className="flex justify-center mt-12">
-        <div className="flex gap-2 items-center flex-wrap rounded-2xl border border-cyber-border/70 bg-cyber-card/40 backdrop-blur-md p-1.5 shadow-neon-sm">
+        <div className="flex gap-2 items-center flex-wrap rounded-2xl border border-cyber-border/70 bg-cyber-card/70 p-1.5 shadow-neon-sm">
           {current > 1 ? (
             <a
               href={getPageHref(current - 1)}

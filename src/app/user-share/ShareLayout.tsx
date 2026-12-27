@@ -61,7 +61,7 @@ export default function ShareLayout({ initialLayout, children }: ShareLayoutProp
           type="button"
           aria-label="向左翻阅"
           onClick={() => scrollPage(-1)}
-          className="absolute left-1 top-[44%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-border bg-cyber-card/95 text-cyber-foreground shadow-lg shadow-black/40 backdrop-blur transition-colors hover:border-neon-green/60 hover:text-neon-green sm:flex"
+          className="absolute left-1 top-[44%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-border bg-cyber-card/95 text-cyber-foreground shadow-lg shadow-black/40 transition-colors hover:border-neon-green/60 hover:text-neon-green sm:flex"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -69,7 +69,7 @@ export default function ShareLayout({ initialLayout, children }: ShareLayoutProp
           type="button"
           aria-label="向右翻阅"
           onClick={() => scrollPage(1)}
-          className="absolute right-1 top-[44%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-border bg-cyber-card/95 text-cyber-foreground shadow-lg shadow-black/40 backdrop-blur transition-colors hover:border-neon-green/60 hover:text-neon-green sm:flex"
+          className="absolute right-1 top-[44%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-cyber-border bg-cyber-card/95 text-cyber-foreground shadow-lg shadow-black/40 transition-colors hover:border-neon-green/60 hover:text-neon-green sm:flex"
         >
           <ArrowRight className="h-5 w-5" />
         </button>

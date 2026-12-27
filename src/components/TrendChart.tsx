@@ -106,9 +106,9 @@ export default function TrendChart({ toolId, toolName, onClose }: TrendChartProp
   const trend = calculateTrend()
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
       <div
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/90 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_64px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/90 shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_64px_rgba(0,0,0,0.45)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-cyber-border/70 p-5">

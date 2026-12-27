@@ -357,7 +357,7 @@ export default function UserProfilePage() {
           </div>
 
           {/* ====== 信息主体区 ====== */}
-          <div className="bg-cyber-card/70 backdrop-blur-xl border-x border-b border-cyber-border pb-0">
+          <div className="bg-cyber-card/70 border-x border-b border-cyber-border pb-0">
             <div className="px-5 sm:px-8">
               {/* 头像 - 悬浮在封面和信息的交界处 */}
               <div className="relative -mt-14 sm:-mt-16 mb-3">
@@ -575,7 +575,7 @@ export default function UserProfilePage() {
       {/* ====== 获赞弹窗 ====== */}
       {likesModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setLikesModalOpen(false)}>
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/60" />
           <div 
             className="relative w-full max-w-lg bg-cyber-card border border-cyber-border max-h-[80vh] flex flex-col"
             style={{ clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))' }}
@@ -639,7 +639,7 @@ export default function UserProfilePage() {
       {/* ====== 关注/粉丝弹窗 ====== */}
       {followModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setFollowModalOpen(false)}>
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/60" />
           <div 
             className="relative w-full max-w-lg bg-cyber-card border border-cyber-border max-h-[80vh] flex flex-col"
             style={{ clipPath: 'polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px))' }}

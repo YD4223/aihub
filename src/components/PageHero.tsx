@@ -47,7 +47,7 @@ export default function PageHero({
             {eyebrow && (
               <div className={`flex items-center gap-2.5 mb-4 ${centered ? 'justify-center' : ''}`}>
                 {Icon && (
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyber-border/80 bg-cyber-card/50 backdrop-blur-md shadow-neon-sm">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyber-border/80 bg-cyber-card/50 shadow-neon-sm">
                     <Icon className="w-4 h-4 text-neon-cyan" />
                   </span>
                 )}

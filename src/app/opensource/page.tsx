@@ -74,7 +74,7 @@ export default async function OpenSourcePage() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="group relative overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/50 backdrop-blur-md p-4 shadow-neon-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-neon-green/45"
+              className="group relative overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/50 p-4 shadow-neon-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-neon-green/45"
             >
               <stat.icon className="w-4 h-4 text-neon-green mb-2" />
               <div className="text-2xl font-orbitron font-black text-cyber-foreground tabular-nums leading-none">{stat.value}</div>

@@ -195,7 +195,7 @@ export default function LeaderboardClient({ data, renderedAt }: { data: Leaderbo
             <Link
               key={item.id}
               href={`/share/${item.id}`}
-              className={`block rounded-2xl border bg-cyber-card/70 backdrop-blur-md ${getRankBg(index)} p-4 hover:shadow-neon-sm hover:scale-[1.005] transition-all duration-200 group`}
+              className={`block rounded-2xl border bg-cyber-card/70 ${getRankBg(index)} p-4 hover:shadow-neon-sm hover:scale-[1.005] transition-all duration-200 group`}
             >
               <div className="flex items-center gap-4">
                 {/* 排名 - 金牌样式 */}

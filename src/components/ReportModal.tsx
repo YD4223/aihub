@@ -99,11 +99,11 @@ export default function ReportModal({ isOpen, onClose, type, targetId, targetTit
 
   return createPortal(
     <div 
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 flex items-center justify-center p-4 bg-black/80"
       style={{ zIndex: 99999 }}
     >
       <div 
-        className="rounded-2xl border border-cyber-border bg-cyber-card/85 backdrop-blur-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 relative shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
+        className="rounded-2xl border border-cyber-border bg-cyber-card/85 w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 relative shadow-[0_24px_64px_rgba(0,0,0,0.45)]"
         style={{ zIndex: 99999 }}
       >
         {/* 头部 */}

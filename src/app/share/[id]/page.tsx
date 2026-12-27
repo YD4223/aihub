@@ -50,7 +50,7 @@ export default async function ShareDetailPage(props: Props) {
         {/* 返回按钮 */}
         <Link
           href="/user-share"
-          className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-xl text-sm font-mono text-cyber-muted-foreground bg-cyber-card/50 backdrop-blur-md border border-cyber-border hover:text-neon-green hover:border-neon-green/60 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 mb-6 rounded-xl text-sm font-mono text-cyber-muted-foreground bg-cyber-card/50 border border-cyber-border hover:text-neon-green hover:border-neon-green/60 transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
           返回社区

@@ -140,7 +140,7 @@ export default function NotificationsPage() {
       <div className="min-h-screen">
         <Navbar />
         <div className="max-w-2xl mx-auto px-4 pt-32 pb-12 text-center">
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-neon-magenta/35 bg-neon-magenta/10 shadow-[0_0_32px_rgba(var(--accent-magenta-rgb),0.16)] backdrop-blur-md">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-neon-magenta/35 bg-neon-magenta/10 shadow-[0_0_32px_rgba(var(--accent-magenta-rgb),0.16)]">
             <Bell className="h-9 w-9 text-neon-magenta" />
           </div>
           <p className="text-cyber-foreground text-lg mb-2 font-orbitron">请先登录</p>
@@ -166,7 +166,7 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-4">
             <button
               onClick={() => router.back()}
-              className="p-2 rounded-xl bg-cyber-card/50 backdrop-blur-md border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green/60 transition-all"
+              className="p-2 rounded-xl bg-cyber-card/50 border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green/60 transition-all"
               style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -185,7 +185,7 @@ export default function NotificationsPage() {
           {notifications.some(n => !n.isRead) && (
             <button
               onClick={handleMarkAllRead}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-mono bg-cyber-card/50 backdrop-blur-md border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green/60 transition-all"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-mono bg-cyber-card/50 border border-cyber-border text-cyber-foreground hover:text-neon-green hover:border-neon-green/60 transition-all"
               style={{ clipPath: 'polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px))' }}
             >
               <CheckCheck className="w-4 h-4" />

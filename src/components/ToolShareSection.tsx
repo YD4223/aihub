@@ -273,7 +273,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
                 const isLong = comment.content.length > 100
                 const isExpanded = expandedComments.has(comment.id)
                 return (
-                <div key={comment.id} className="flex gap-3 rounded-xl border border-cyber-border/70 bg-cyber-card/40 p-4 backdrop-blur-sm transition-colors hover:border-neon-cyan/35">
+                <div key={comment.id} className="flex gap-3 rounded-xl border border-cyber-border/70 bg-cyber-card/40 p-4 transition-colors hover:border-neon-cyan/35">
                   {/* 头像 */}
                   <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border border-neon-cyan/30 bg-neon-cyan/10">
                     {comment.user.avatarUrl ? (
@@ -325,7 +325,7 @@ export default function ToolShareSection({ toolId, toolName }: ToolShareSectionP
                 <div className="text-center pt-4">
                   <button
                     onClick={() => setShowAllComments(true)}
-                    className="rounded-xl border border-cyber-border/80 bg-cyber-card/50 px-6 py-2 font-mono text-sm text-neon-cyan backdrop-blur-sm transition-colors hover:border-neon-cyan/50 hover:text-neon-cyan"
+                    className="rounded-xl border border-cyber-border/80 bg-cyber-card/50 px-6 py-2 font-mono text-sm text-neon-cyan transition-colors hover:border-neon-cyan/50 hover:text-neon-cyan"
                   >
                     查看全部 {filteredComments.length} 条评论 ↓
                   </button>

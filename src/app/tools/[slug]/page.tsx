@@ -136,7 +136,7 @@ export default async function ToolPage(props: ToolPageProps) {
           {/* Breadcrumb */}
           <Link
             href="/tools"
-            className="group mb-6 inline-flex items-center gap-2 rounded-xl border border-cyber-border/70 bg-cyber-card/50 px-3.5 py-2 font-mono text-sm text-cyber-muted-foreground backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-neon-cyan/50 hover:text-neon-cyan"
+            className="group mb-6 inline-flex items-center gap-2 rounded-xl border border-cyber-border/70 bg-cyber-card/50 px-3.5 py-2 font-mono text-sm text-cyber-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-neon-cyan/50 hover:text-neon-cyan"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
             返回工具列表

@@ -139,7 +139,7 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
   }
 
   return (
-    <div className="sticky top-16 z-30 border-b border-cyber-border/60 bg-cyber-background/60 backdrop-blur-xl">
+    <div className="sticky top-16 z-30 border-b border-cyber-border/60 bg-cyber-background/92">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 py-3.5 overflow-x-auto scrollbar-hide">
           {categoryList.map((cat) => {
@@ -161,8 +161,8 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
                       ? 'bg-gradient-to-r from-neon-green to-neon-cyan text-cyber-background border-transparent shadow-neon font-semibold'
                       : 'bg-gradient-to-r from-neon-cyan to-neon-green text-cyber-background border-transparent shadow-neon-tertiary font-semibold'
                     : isSourceFilter
-                      ? 'bg-cyber-card/50 text-neon-green/90 border-neon-green/25 backdrop-blur-md hover:border-neon-green/60 hover:bg-neon-green/10'
-                      : 'bg-cyber-card/50 text-cyber-muted-foreground border-cyber-border/70 backdrop-blur-md hover:border-neon-cyan/50 hover:text-neon-cyan hover:bg-cyber-card/70'
+                      ? 'bg-cyber-card/50 text-neon-green/90 border-neon-green/25 hover:border-neon-green/60 hover:bg-neon-green/10'
+                      : 'bg-cyber-card/50 text-cyber-muted-foreground border-cyber-border/70 hover:border-neon-cyan/50 hover:text-neon-cyan hover:bg-cyber-card/70'
                   }
                 `}
               >

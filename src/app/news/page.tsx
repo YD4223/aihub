@@ -452,7 +452,7 @@ function SubscribeCard() {
     <div className="relative overflow-hidden rounded-2xl border border-cyber-border/70 bg-cyber-card/60">
       {/* Holographic background */}
       <div className="absolute inset-0 bg-gradient-to-br from-neon-cyan/20 via-neon-magenta/10 to-neon-cyan/20" />
-      <div className="absolute inset-0 backdrop-blur-sm bg-cyber-card/80" />
+      <div className="absolute inset-0 bg-cyber-card/80" />
       
       
       <div className="relative p-6">

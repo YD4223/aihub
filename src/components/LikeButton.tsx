@@ -65,7 +65,7 @@ export default function LikeButton({ toolId, toolData }: LikeButtonProps) {
     <button
       onClick={handleLike}
       disabled={loading}
-      className={`flex items-center gap-2 rounded-xl border px-5 py-3 font-mono text-sm font-semibold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60 ${
+      className={`flex items-center gap-2 rounded-xl border px-5 py-3 font-mono text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60 ${
         isLiked
           ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_22px_rgba(var(--accent-cyan-rgb),0.22)]'
           : 'border-cyber-border bg-cyber-card/55 text-cyber-foreground shadow-[inset_0_1px_0_var(--glass-highlight)] hover:border-neon-cyan/60 hover:text-neon-cyan'

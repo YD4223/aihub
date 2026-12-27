@@ -194,7 +194,7 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28 relative">
           <div className="text-center max-w-4xl mx-auto">
             {/* 玻璃雪花徽章 */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-neon-cyan/30 bg-cyber-card/50 backdrop-blur-md mb-8 shadow-neon-sm">
+            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-neon-cyan/30 bg-cyber-card/50 mb-8 shadow-neon-sm">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-cyan opacity-60" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-neon-cyan" />

@@ -360,7 +360,7 @@ export default function SubmitToolPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2 rounded-xl border border-dashed border-cyber-border/80 bg-cyber-card/40 px-4 py-3 font-mono text-cyber-muted-foreground backdrop-blur-sm transition-colors hover:border-neon-magenta/60 hover:text-neon-magenta"
+                  className="flex items-center gap-2 rounded-xl border border-dashed border-cyber-border/80 bg-cyber-card/40 px-4 py-3 font-mono text-cyber-muted-foreground transition-colors hover:border-neon-magenta/60 hover:text-neon-magenta"
                 >
                   <Upload className="w-5 h-5" />
                   <span>点击上传图片</span>
@@ -447,7 +447,7 @@ export default function SubmitToolPage() {
               <label className="block text-sm font-mono text-cyber-muted-foreground mb-2">
                 话题标签 <span className="text-cyber-muted-foreground/60">（选填，最多5个，按 Enter 添加）</span>
               </label>
-              <div className="flex items-center gap-2 flex-wrap rounded-xl border border-cyber-border bg-cyber-input/70 backdrop-blur-md px-3 py-2"
+              <div className="flex items-center gap-2 flex-wrap rounded-xl border border-cyber-border bg-cyber-input/70 px-3 py-2"
                 style={{ clipPath: 'polygon(0 6px, 6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px))' }}
               >
                 <span className="text-neon-cyan text-xs font-mono">#</span>

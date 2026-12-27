@@ -62,8 +62,8 @@
 
     /* 玻璃拟态（雪夜玻璃橱窗）：半透磨砂 + 顶部高光 + 冷光描边 */
     --glass-blur: 14px;
-    --glass-bg-a: rgba(24, 43, 70, 0.66);
-    --glass-bg-b: rgba(10, 21, 36, 0.48);
+    --glass-bg-a: rgba(24, 43, 70, 0.80);
+    --glass-bg-b: rgba(10, 21, 36, 0.62);
     --glass-highlight: rgba(255, 255, 255, 0.10);
     --glass-edge: rgba(255, 255, 255, 0.14);
     --glass-sheen: rgba(255, 255, 255, 0.14);
@@ -118,8 +118,8 @@
 
     /* 玻璃拟态（雪霁冰面晨光）：乳白磨砂 + 冰蓝细边 */
     --glass-blur: 14px;
-    --glass-bg-a: rgba(255, 255, 255, 0.80);
-    --glass-bg-b: rgba(255, 255, 255, 0.56);
+    --glass-bg-a: rgba(255, 255, 255, 0.90);
+    --glass-bg-b: rgba(255, 255, 255, 0.72);
     --glass-highlight: rgba(255, 255, 255, 0.95);
     --glass-edge: rgba(255, 255, 255, 0.95);
     --glass-sheen: rgba(255, 255, 255, 0.65);
@@ -218,8 +218,6 @@
            border border-neon-cyan/40 text-neon-cyan rounded-xl
            transition-all duration-300 hover:border-neon-cyan/80 hover:-translate-y-0.5;
     background: linear-gradient(160deg, var(--glass-bg-a), var(--glass-bg-b));
-    -webkit-backdrop-filter: blur(12px) saturate(130%);
-    backdrop-filter: blur(12px) saturate(130%);
     box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 22px rgba(0, 0, 0, 0.14);
   }
   .btn-cyber-outline-neon:hover {
@@ -237,8 +235,6 @@
            border border-cyber-border text-cyber-foreground rounded-xl
            transition-all duration-300 hover:border-neon-cyan/60 hover:text-neon-cyan hover:-translate-y-0.5;
     background: linear-gradient(160deg, var(--glass-bg-a), var(--glass-bg-b));
-    -webkit-backdrop-filter: blur(12px) saturate(130%);
-    backdrop-filter: blur(12px) saturate(130%);
     box-shadow: inset 0 1px 0 var(--glass-highlight), 0 6px 18px rgba(0, 0, 0, 0.12);
   }
   .btn-cyber-outline:hover {
@@ -263,8 +259,6 @@
     @apply rounded-2xl;
     border: 1px solid transparent;
     background: linear-gradient(160deg, var(--glass-bg-a) 0%, var(--glass-bg-b) 56%, var(--glass-bg-a) 100%) padding-box;
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(135%);
     box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
     transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
     overflow: hidden;
@@ -329,8 +323,6 @@
     @apply rounded-2xl;
     border: 1px solid rgba(var(--accent-cyan-rgb), 0.22);
     background: linear-gradient(160deg, var(--glass-bg-a), var(--glass-bg-b));
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
     box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-neon-sm);
   }
 
@@ -343,8 +335,6 @@
            focus:border-neon-cyan/70 focus:outline-none
            transition-all duration-200;
     background: linear-gradient(180deg, var(--glass-bg-b), var(--glass-bg-a));
-    -webkit-backdrop-filter: blur(10px) saturate(130%);
-    backdrop-filter: blur(10px) saturate(130%);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
   }
   .input-cyber:hover { border-color: rgba(var(--accent-cyan-rgb), 0.4); }
@@ -361,8 +351,6 @@
            focus:border-neon-cyan/70 focus:outline-none
            transition-all duration-200;
     background: linear-gradient(180deg, var(--glass-bg-b), var(--glass-bg-a));
-    -webkit-backdrop-filter: blur(10px) saturate(130%);
-    backdrop-filter: blur(10px) saturate(130%);
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
   }
   .input-cyber-flat:hover { border-color: rgba(var(--accent-cyan-rgb), 0.4); }
@@ -373,9 +361,7 @@
   /* ===== 页脚：玻璃底 + 顶部流光丝线 ===== */
   .footer-glass {
     position: relative;
-    background: linear-gradient(180deg, rgba(var(--cyber-card-rgb) / 0.5), rgba(var(--cyber-background-rgb) / 0.86));
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    backdrop-filter: blur(18px) saturate(130%);
+    background: linear-gradient(180deg, rgba(var(--cyber-card-rgb) / 0.78), rgba(var(--cyber-background-rgb) / 0.94));
     border-top: 1px solid rgba(var(--cyber-border-rgb) / 0.7);
   }
   .footer-glass::before {
@@ -395,8 +381,8 @@
     top: 0;
     z-index: 50;
     background: linear-gradient(180deg, var(--nav-bg-a), var(--nav-bg-b));
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
     box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 30px rgba(0, 0, 0, 0.12);
   }
   .nav-glass::after {
@@ -448,7 +434,6 @@
     position: absolute;
     border-radius: 9999px;
     pointer-events: none;
-    will-change: transform;
   }
   .aurora-mint {
     width: 520px;
@@ -456,7 +441,6 @@
     left: 4%;
     top: -200px;
     background: radial-gradient(closest-side, rgba(var(--accent-primary-rgb), 0.34), transparent 70%);
-    animation: auroraDrift 22s ease-in-out infinite alternate;
   }
   .aurora-sky {
     width: 680px;
@@ -464,7 +448,6 @@
     left: calc(50% - 340px);
     top: -170px;
     background: radial-gradient(closest-side, rgba(var(--accent-cyan-rgb), 0.3), transparent 72%);
-    animation: auroraDrift 27s ease-in-out -7s infinite alternate-reverse;
   }
   .aurora-rose {
     width: 360px;
@@ -472,7 +455,6 @@
     right: 3%;
     top: -90px;
     background: radial-gradient(closest-side, rgba(var(--accent-magenta-rgb), 0.24), transparent 70%);
-    animation: auroraDrift 19s ease-in-out -3s infinite alternate;
   }
   html.light-mode .aurora-blob { opacity: 0.45; }
 
@@ -481,7 +463,6 @@
     position: absolute;
     border-radius: 9999px;
     pointer-events: none;
-    will-change: transform;
   }
   .page-aurora-a {
     width: 620px;
@@ -489,7 +470,6 @@
     left: -8%;
     top: -190px;
     background: radial-gradient(closest-side, rgba(var(--accent-cyan-rgb), 0.22), transparent 72%);
-    animation: auroraDrift 26s ease-in-out infinite alternate;
   }
   .page-aurora-b {
     width: 460px;
@@ -497,7 +477,6 @@
     right: -6%;
     top: -150px;
     background: radial-gradient(closest-side, rgba(var(--accent-primary-rgb), 0.16), transparent 72%);
-    animation: auroraDrift 21s ease-in-out -5s infinite alternate-reverse;
   }
   html.light-mode .page-aurora { opacity: 0.55; }
 
@@ -634,7 +613,7 @@
   }
 
   .glass {
-    @apply backdrop-blur-md bg-cyber-card/60;
+    @apply bg-cyber-card/75;
   }
 
   .terminal-text {
@@ -1119,8 +1098,6 @@ html.has-query [data-initial-view] {
 /* 旧平面卡片（bg-cyber-card + border）统一为玻璃面 */
 .bg-cyber-card.border:not(.card-cyber):not(.input-cyber):not(input):not(select):not(textarea):not(button) {
   background: linear-gradient(160deg, var(--glass-bg-a) 0%, var(--glass-bg-b) 58%, var(--glass-bg-a) 100%) !important;
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(135%);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
   transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
 }

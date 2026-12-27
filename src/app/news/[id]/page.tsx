@@ -100,7 +100,7 @@ export default async function NewsDetailPage(props: NewsDetailPageProps) {
           <div className="lg:col-span-2">
             <article className="card-cyber relative overflow-hidden">
               {/* Terminal Header */}
-              <div className="bg-cyber-muted/60 backdrop-blur-md px-4 py-2.5 flex items-center gap-2 border-b border-cyber-border/70">
+              <div className="bg-cyber-muted/60 px-4 py-2.5 flex items-center gap-2 border-b border-cyber-border/70">
                 <div className="flex gap-1.5">
                   <span className="w-3 h-3 rounded-full bg-red-500/80" />
                   <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
