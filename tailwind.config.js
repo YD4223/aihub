@@ -10,24 +10,24 @@ module.exports = {
       colors: {
         // Cyberpunk Design System Colors - Dark Mode (Default)
         cyber: {
-          background: 'rgb(var(--cyber-background-rgb) / <alpha-value>)',
-          foreground: 'rgb(var(--cyber-foreground-rgb) / <alpha-value>)',
-          card: 'rgb(var(--cyber-card-rgb) / <alpha-value>)',
-          muted: 'rgb(var(--cyber-muted-rgb) / <alpha-value>)',
-          'muted-foreground': 'rgb(var(--cyber-muted-foreground-rgb) / <alpha-value>)',
-          border: 'rgb(var(--cyber-border-rgb) / <alpha-value>)',
-          input: 'rgb(var(--cyber-input-rgb) / <alpha-value>)',
-          ring: 'rgb(var(--cyber-ring-rgb) / <alpha-value>)',
-          destructive: 'rgb(var(--cyber-destructive-rgb) / <alpha-value>)',
+          background: 'rgba(var(--cyber-background-rgb), <alpha-value>)',
+          foreground: 'rgba(var(--cyber-foreground-rgb), <alpha-value>)',
+          card: 'rgba(var(--cyber-card-rgb), <alpha-value>)',
+          muted: 'rgba(var(--cyber-muted-rgb), <alpha-value>)',
+          'muted-foreground': 'rgba(var(--cyber-muted-foreground-rgb), <alpha-value>)',
+          border: 'rgba(var(--cyber-border-rgb), <alpha-value>)',
+          input: 'rgba(var(--cyber-input-rgb), <alpha-value>)',
+          ring: 'rgba(var(--cyber-ring-rgb), <alpha-value>)',
+          destructive: 'rgba(var(--cyber-destructive-rgb), <alpha-value>)',
         },
         // Neon accent colors
         // 冬季主题强调色：跟随 CSS 变量（白昼/黑夜自动切换）
         neon: {
-          green: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
-          magenta: 'rgb(var(--accent-magenta-rgb) / <alpha-value>)',
-          cyan: 'rgb(var(--accent-cyan-rgb) / <alpha-value>)',
-          yellow: 'rgb(var(--accent-yellow-rgb) / <alpha-value>)',
-          red: 'rgb(var(--accent-red-rgb) / <alpha-value>)',
+          green: 'rgba(var(--accent-primary-rgb), <alpha-value>)',
+          magenta: 'rgba(var(--accent-magenta-rgb), <alpha-value>)',
+          cyan: 'rgba(var(--accent-cyan-rgb), <alpha-value>)',
+          yellow: 'rgba(var(--accent-yellow-rgb), <alpha-value>)',
+          red: 'rgba(var(--accent-red-rgb), <alpha-value>)',
         },
         // Legacy primary (keep for compatibility)
         primary: {
