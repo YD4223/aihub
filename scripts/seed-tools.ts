@@ -255,6 +255,15 @@ const tools = [
     pricing: 'FREEMIUM',
     source: 'crawler',
   },
+  {
+    name: 'HealthVietnam',
+    slug: 'healthvietnam',
+    description: '免费、浏览器本地隐私优先的医学参考与健康工具平台，提供60款临床计算器（支持MCP调用）、52项循证健康测评、免鉴权只读远程MCP服务（https://healthvietnam.com/mcp）、134,700+医疗机构目录、5个Clinical Agent Skills与15种语言入口（仅作科普参考，Zero-PHI）',
+    url: 'https://healthvietnam.com',
+    categoryId: 'productivity',
+    pricing: 'FREE',
+    source: 'crawler',
+  },
 ];
 
 async function main() {
