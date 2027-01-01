@@ -2,9 +2,9 @@ import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
 
-// 使用 Clearbit Logo API 获取品牌logo
+// 使用 LoadLogo API 获取品牌logo (Clearbit Logo API 已于 2025-12-08 下线)
 function getClearbitLogoUrl(domain: string): string {
-  return `https://logo.clearbit.com/${domain}`
+  return `https://img.loadlogo.com/${domain}`
 }
 
 // 使用 Google Favicon 作为备选
@@ -43,7 +43,7 @@ async function main() {
       const url = new URL(tool.websiteUrl!)
       const domain = url.hostname.replace(/^www\./, '')
       
-      // 优先使用 Clearbit Logo API
+      // 优先使用 LoadLogo API (免 API Key)
       const logoUrl = getClearbitLogoUrl(domain)
       
       // 更新数据库
