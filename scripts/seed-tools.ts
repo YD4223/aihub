@@ -190,6 +190,15 @@ const tools = [
     pricing: 'PAID',
     source: 'crawler',
   },
+  {
+    name: 'GenPlenty',
+    slug: 'genplenty',
+    description: '用文字或参考图生成短视频，可描述主体动作和镜头运动，生成前可查看预计积分消耗',
+    url: 'https://genplenty.com/',
+    categoryId: 'video',
+    pricing: 'PAID',
+    source: 'crawler',
+  },
   // AI音频
   {
     name: 'ElevenLabs',
